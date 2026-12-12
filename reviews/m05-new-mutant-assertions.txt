@@ -1,0 +1,1807 @@
+MUTANT 25
+status=1
+build: production (AdvSIMD matmul, A=2)
+math functions (quick mode)
+  expf: 65536 inputs (every 65537th float bit pattern), max 0 ulp vs (float)glibc exp((double)x), 0 disagreements
+  exp (double): 250000 inputs on [-745.2, 709.79], max 1 ulp vs glibc exp
+  sincos: 60000 inputs on |x| < 2^20 (incl. near k*pi/2), max abs error 1.11e-16 vs glibc sin/cos
+  rope stories15M (hs 48, ctx 256)      12288 entries: max |err| vs binary128 2.98e-08 (1.00 of bound); vs run.c 9.54e-06 (0.26 of bound)
+  rope rope_hs150.bin (hs 150, ctx 112)     16800 entries: max |err| vs binary128 2.98e-08 (1.00 of bound); vs run.c 7.21e-06 (0.28 of bound)
+  rope hs 128, ctx 4096 (Llama-2)      524288 entries: max |err| vs binary128 2.98e-08 (1.00 of bound); vs run.c 0.000239 (0.22 of bound)
+kernels
+  guarded matmul: 1306 cases (x, w, xout against PROT_NONE pages, end- and start-flush), 841 bad
+  guarded attention: 80 cases (q, K/V cache, att, xb against PROT_NONE pages), 0 bad
+forward pass
+  forward valid_gqa_unshared.bin  16 positions: logits bit-identical to the exact model at 0/16, KV at 0/16; argmax mismatches vs run.c 0
+    max |err| vs double oracle   logits: asm 1.01e-05 run.c 2.19e-05 (|max| 9.27)   KV: asm 6.26e-06 run.c 1.28e-05   att: asm 4.13e-06 run.c 9.03e-06
+    per-position checks: 16 logit vectors, 64 KV rows, 128 attention rows; 0 non-finite values
+    largest local relative error (err/max|value|), asm vs run.c:  logits 1.8e-06 / 3.6e-06   KV 1e-06 / 1.8e-06   att 6.8e-06 / 1.6e-05   (floor 2^-16 = 1.5e-05)
+    vs scalar engine: max |err| vs double  logits 1.01e-05 / 1.75e-05   KV 6.26e-06 / 1.21e-05   att 4.13e-06 / 9.45e-06  (this build / scalar);  argmax differences 0 (unexplained 0)
+  forward valid_mqa_shared.bin   8 positions: logits bit-identical to the exact model at 0/8, KV at 0/8; argmax mismatches vs run.c 0
+    max |err| vs double oracle   logits: asm 1.95e-06 run.c 3.03e-06 (|max| 5.6)   KV: asm 4.62e-07 run.c 5.46e-07   att: asm 1.9e-07 run.c 3.25e-07
+    per-position checks: 8 logit vectors, 16 KV rows, 32 attention rows; 0 non-finite values
+    largest local relative error (err/max|value|), asm vs run.c:  logits 7.8e-07 / 1e-06   KV 1.9e-07 / 3e-07   att 3.4e-07 / 5.1e-07   (floor 2^-16 = 1.5e-05)
+    vs scalar engine: max |err| vs double  logits 1.95e-06 / 2.57e-06   KV 4.62e-07 / 5.46e-07   att 1.9e-07 / 3.25e-07  (this build / scalar);  argmax differences 0 (unexplained 0)
+  forward stories15M        16 positions: logits bit-identical to the exact model at 0/16, KV at 0/16; argmax mismatches vs run.c 0
+    max |err| vs double oracle   logits: asm 1.99e-05 run.c 3.45e-05 (|max| 25.4)   KV: asm 5.47e-06 run.c 1.11e-05   att: asm 9.95e-07 run.c 6.66e-07
+    per-position checks: 16 logit vectors, 192 KV rows, 96 attention rows; 0 non-finite values
+    largest local relative error (err/max|value|), asm vs run.c:  logits 1.2e-06 / 2.8e-06   KV 1.3e-06 / 2e-06   att 2e-06 / 2.3e-06   (floor 2^-16 = 1.5e-05)
+    vs scalar engine: max |err| vs double  logits 1.99e-05 / 3.65e-05   KV 5.47e-06 / 8.2e-06   att 9.95e-07 / 1.11e-06  (this build / scalar);  argmax differences 0 (unexplained 0)
+kernel tests: 452 passed, 16 failed, 204 ABI-checked calls into assembly
+FAIL tests/harness/kernel_test.c:645: matmul 16x16 not bit-identical to its exact model
+FAIL tests/harness/kernel_test.c:645: matmul 17x33 not bit-identical to its exact model
+FAIL tests/harness/kernel_test.c:645: matmul 288x288 not bit-identical to its exact model
+FAIL tests/harness/kernel_test.c:645: matmul 288x768 not bit-identical to its exact model
+FAIL tests/harness/kernel_test.c:645: matmul 768x288 not bit-identical to its exact model
+FAIL tests/harness/kernel_test.c:645: matmul 288x1000 not bit-identical to its exact model
+FAIL tests/harness/kernel_test.c:682: matmul with every buffer at offset 1 floats
+FAIL tests/harness/kernel_test.c:682: matmul with every buffer at offset 2 floats
+FAIL tests/harness/kernel_test.c:682: matmul with every buffer at offset 3 floats
+    guarded matmul n=12 d=1 end-flush: fault or mismatch
+    guarded matmul n=12 d=3 end-flush: fault or mismatch
+    guarded matmul n=12 d=4 end-flush: fault or mismatch
+    guarded matmul n=12 d=5 end-flush: fault or mismatch
+    guarded matmul n=12 d=7 end-flush: fault or mismatch
+FAIL tests/harness/kernel_test.c:770: guarded matmul: 841 of 1306 cases faulted or mismatched
+FAIL tests/harness/kernel_test.c:1124: valid_gqa_unshared.bin: logits not bit-identical to the exact model
+FAIL tests/harness/kernel_test.c:1125: valid_gqa_unshared.bin: KV cache not bit-identical to the exact model
+FAIL tests/harness/kernel_test.c:1124: valid_mqa_shared.bin: logits not bit-identical to the exact model
+FAIL tests/harness/kernel_test.c:1125: valid_mqa_shared.bin: KV cache not bit-identical to the exact model
+FAIL tests/harness/kernel_test.c:1124: stories15M: logits not bit-identical to the exact model
+FAIL tests/harness/kernel_test.c:1125: stories15M: KV cache not bit-identical to the exact model
+
+MUTANT 92
+status=1
+build: production (AdvSIMD matmul, A=2)
+math functions (quick mode)
+  expf: 65536 inputs (every 65537th float bit pattern), max 0 ulp vs (float)glibc exp((double)x), 0 disagreements
+  exp (double): 250000 inputs on [-745.2, 709.79], max 1 ulp vs glibc exp
+  sincos: 60000 inputs on |x| < 2^20 (incl. near k*pi/2), max abs error 1.11e-16 vs glibc sin/cos
+  rope stories15M (hs 48, ctx 256)      12288 entries: max |err| vs binary128 2.98e-08 (1.00 of bound); vs run.c 9.54e-06 (0.26 of bound)
+  rope rope_hs150.bin (hs 150, ctx 112)     16800 entries: max |err| vs binary128 2.98e-08 (1.00 of bound); vs run.c 7.21e-06 (0.28 of bound)
+  rope hs 128, ctx 4096 (Llama-2)      524288 entries: max |err| vs binary128 2.98e-08 (1.00 of bound); vs run.c 0.000239 (0.22 of bound)
+kernels
+  guarded matmul: 1306 cases (x, w, xout against PROT_NONE pages, end- and start-flush), 574 bad
+  guarded attention: 80 cases (q, K/V cache, att, xb against PROT_NONE pages), 0 bad
+forward pass
+  forward valid_gqa_unshared.bin  16 positions: logits bit-identical to the exact model at 16/16, KV at 16/16; argmax mismatches vs run.c 0
+    max |err| vs double oracle   logits: asm 1.03e-05 run.c 2.19e-05 (|max| 9.27)   KV: asm 5.55e-06 run.c 1.28e-05   att: asm 4.07e-06 run.c 9.03e-06
+    per-position checks: 16 logit vectors, 64 KV rows, 128 attention rows; 0 non-finite values
+    largest local relative error (err/max|value|), asm vs run.c:  logits 1.9e-06 / 3.6e-06   KV 1.2e-06 / 1.8e-06   att 8.1e-06 / 1.6e-05   (floor 2^-16 = 1.5e-05)
+    vs scalar engine: max |err| vs double  logits 1.03e-05 / 1.75e-05   KV 5.55e-06 / 1.21e-05   att 4.07e-06 / 9.45e-06  (this build / scalar);  argmax differences 0 (unexplained 0)
+  forward valid_mqa_shared.bin   8 positions: logits bit-identical to the exact model at 8/8, KV at 8/8; argmax mismatches vs run.c 0
+    max |err| vs double oracle   logits: asm 2.4e-06 run.c 3.03e-06 (|max| 5.6)   KV: asm 4.79e-07 run.c 5.46e-07   att: asm 2.05e-07 run.c 3.25e-07
+    per-position checks: 8 logit vectors, 16 KV rows, 32 attention rows; 0 non-finite values
+    largest local relative error (err/max|value|), asm vs run.c:  logits 1.1e-06 / 1e-06   KV 1.9e-07 / 3e-07   att 4.3e-07 / 5.1e-07   (floor 2^-16 = 1.5e-05)
+    vs scalar engine: max |err| vs double  logits 2.4e-06 / 2.57e-06   KV 4.79e-07 / 5.46e-07   att 2.05e-07 / 3.25e-07  (this build / scalar);  argmax differences 0 (unexplained 0)
+  forward stories15M        16 positions: logits bit-identical to the exact model at 16/16, KV at 16/16; argmax mismatches vs run.c 0
+    max |err| vs double oracle   logits: asm 1.36e-05 run.c 3.45e-05 (|max| 25.4)   KV: asm 4.75e-06 run.c 1.11e-05   att: asm 1.03e-06 run.c 6.66e-07
+    per-position checks: 16 logit vectors, 192 KV rows, 96 attention rows; 0 non-finite values
+    largest local relative error (err/max|value|), asm vs run.c:  logits 1e-06 / 2.8e-06   KV 9.9e-07 / 2e-06   att 2.1e-06 / 2.3e-06   (floor 2^-16 = 1.5e-05)
+    vs scalar engine: max |err| vs double  logits 1.36e-05 / 3.65e-05   KV 4.75e-06 / 8.2e-06   att 1.03e-06 / 1.11e-06  (this build / scalar);  argmax differences 0 (unexplained 0)
+kernel tests: 464 passed, 4 failed, 204 ABI-checked calls into assembly
+FAIL tests/harness/kernel_test.c:645: matmul 3x1 not bit-identical to its exact model
+FAIL tests/harness/kernel_test.c:654: matmul 3x1 outside 2nuS bound vs run.c
+FAIL tests/harness/kernel_test.c:661: matmul overflow/NaN behaviour matches its exact model
+    guarded matmul n=2 d=1 end-flush: fault or mismatch
+    guarded matmul n=2 d=2 end-flush: fault or mismatch
+    guarded matmul n=2 d=3 end-flush: fault or mismatch
+    guarded matmul n=2 d=4 end-flush: fault or mismatch
+    guarded matmul n=2 d=5 end-flush: fault or mismatch
+FAIL tests/harness/kernel_test.c:770: guarded matmul: 574 of 1306 cases faulted or mismatched
+
+MUTANT 93
+status=1
+build: production (AdvSIMD matmul, A=2)
+math functions (quick mode)
+  expf: 65536 inputs (every 65537th float bit pattern), max 0 ulp vs (float)glibc exp((double)x), 0 disagreements
+  exp (double): 250000 inputs on [-745.2, 709.79], max 1 ulp vs glibc exp
+  sincos: 60000 inputs on |x| < 2^20 (incl. near k*pi/2), max abs error 1.11e-16 vs glibc sin/cos
+  rope stories15M (hs 48, ctx 256)      12288 entries: max |err| vs binary128 2.98e-08 (1.00 of bound); vs run.c 9.54e-06 (0.26 of bound)
+  rope rope_hs150.bin (hs 150, ctx 112)     16800 entries: max |err| vs binary128 2.98e-08 (1.00 of bound); vs run.c 7.21e-06 (0.28 of bound)
+  rope hs 128, ctx 4096 (Llama-2)      524288 entries: max |err| vs binary128 2.98e-08 (1.00 of bound); vs run.c 0.000239 (0.22 of bound)
+kernels
+  guarded matmul: 1306 cases (x, w, xout against PROT_NONE pages, end- and start-flush), 1036 bad
+  guarded attention: 80 cases (q, K/V cache, att, xb against PROT_NONE pages), 0 bad
+forward pass
+  forward valid_gqa_unshared.bin  16 positions: logits bit-identical to the exact model at 0/16, KV at 0/16; argmax mismatches vs run.c 14
+    max |err| vs double oracle   logits: asm 12.2 run.c 2.19e-05 (|max| 9.27)   KV: asm 12 run.c 1.28e-05   att: asm 1 run.c 9.03e-06
+    per-position checks: 16 logit vectors, 64 KV rows, 128 attention rows; 0 non-finite values
+    largest local relative error (err/max|value|), asm vs run.c:  logits 1.7 / 3.6e-06   KV 2 / 1.8e-06   att 1.9 / 1.6e-05   (floor 2^-16 = 1.5e-05)
+    vs scalar engine: max |err| vs double  logits 12.2 / 1.75e-05   KV 12 / 1.21e-05   att 1 / 9.45e-06  (this build / scalar);  argmax differences 14 (unexplained 2)
+  forward valid_mqa_shared.bin   8 positions: logits bit-identical to the exact model at 0/8, KV at 0/8; argmax mismatches vs run.c 6
+    max |err| vs double oracle   logits: asm 6.61 run.c 3.03e-06 (|max| 5.6)   KV: asm 4.01 run.c 5.46e-07   att: asm 0.897 run.c 3.25e-07
+    per-position checks: 8 logit vectors, 16 KV rows, 32 attention rows; 0 non-finite values
+    largest local relative error (err/max|value|), asm vs run.c:  logits 1.7 / 1e-06   KV 1.3 / 3e-07   att 1.2 / 5.1e-07   (floor 2^-16 = 1.5e-05)
+    vs scalar engine: max |err| vs double  logits 6.61 / 2.57e-06   KV 4.01 / 5.46e-07   att 0.897 / 3.25e-07  (this build / scalar);  argmax differences 6 (unexplained 2)
+  forward stories15M        16 positions: logits bit-identical to the exact model at 0/16, KV at 0/16; argmax mismatches vs run.c 16
+    max |err| vs double oracle   logits: asm 23.7 run.c 3.45e-05 (|max| 25.4)   KV: asm 10.1 run.c 1.11e-05   att: asm 0.786 run.c 6.66e-07
+    per-position checks: 16 logit vectors, 192 KV rows, 96 attention rows; 0 non-finite values
+    largest local relative error (err/max|value|), asm vs run.c:  logits 1.2 / 2.8e-06   KV 2.2 / 2e-06   att 0.95 / 2.3e-06   (floor 2^-16 = 1.5e-05)
+    vs scalar engine: max |err| vs double  logits 23.7 / 3.65e-05   KV 10.1 / 8.2e-06   att 0.786 / 1.11e-06  (this build / scalar);  argmax differences 16 (unexplained 7)
+kernel tests: 424 passed, 44 failed, 204 ABI-checked calls into assembly
+FAIL tests/harness/kernel_test.c:645: matmul 16x16 not bit-identical to its exact model
+FAIL tests/harness/kernel_test.c:654: matmul 16x16 outside 2nuS bound vs run.c
+FAIL tests/harness/kernel_test.c:645: matmul 17x33 not bit-identical to its exact model
+FAIL tests/harness/kernel_test.c:654: matmul 17x33 outside 2nuS bound vs run.c
+FAIL tests/harness/kernel_test.c:645: matmul 288x288 not bit-identical to its exact model
+FAIL tests/harness/kernel_test.c:654: matmul 288x288 outside 2nuS bound vs run.c
+FAIL tests/harness/kernel_test.c:645: matmul 288x768 not bit-identical to its exact model
+FAIL tests/harness/kernel_test.c:654: matmul 288x768 outside 2nuS bound vs run.c
+FAIL tests/harness/kernel_test.c:645: matmul 768x288 not bit-identical to its exact model
+FAIL tests/harness/kernel_test.c:654: matmul 768x288 outside 2nuS bound vs run.c
+FAIL tests/harness/kernel_test.c:645: matmul 288x1000 not bit-identical to its exact model
+FAIL tests/harness/kernel_test.c:654: matmul 288x1000 outside 2nuS bound vs run.c
+FAIL tests/harness/kernel_test.c:669: matmul +inf and -inf in different lanes give NaN (inf)
+FAIL tests/harness/kernel_test.c:682: matmul with every buffer at offset 1 floats
+FAIL tests/harness/kernel_test.c:682: matmul with every buffer at offset 2 floats
+FAIL tests/harness/kernel_test.c:682: matmul with every buffer at offset 3 floats
+    guarded matmul n=8 d=1 end-flush: fault or mismatch
+    guarded matmul n=8 d=2 end-flush: fault or mismatch
+    guarded matmul n=8 d=3 end-flush: fault or mismatch
+    guarded matmul n=8 d=4 end-flush: fault or mismatch
+    guarded matmul n=8 d=5 end-flush: fault or mismatch
+FAIL tests/harness/kernel_test.c:770: guarded matmul: 1036 of 1306 cases faulted or mismatched
+    attention row pos 1 head 0: asm 0.393 run.c 2.66e-08 max 0.996 (limit 1.53e-05)
+    attention row pos 1 head 1: asm 0.598 run.c 1.24e-06 max 0.946 (limit 1.69e-05)
+    attention row pos 1 head 2: asm 0.638 run.c 2.73e-07 max 0.983 (limit 1.55e-05)
+    attention row pos 1 head 3: asm 0.245 run.c 3.16e-07 max 0.637 (limit 1.03e-05)
+    attention row pos 1 head 4: asm 0.277 run.c 1.81e-08 max 1 (limit 1.53e-05)
+    attention row pos 1 head 5: asm 0.431 run.c 2.5e-07 max 0.926 (limit 1.46e-05)
+    attention row pos 1 head 6: asm 0.871 run.c 2.78e-08 max 1 (limit 1.53e-05)
+    attention row pos 1 head 7: asm 0.935 run.c 1.14e-07 max 0.992 (limit 1.54e-05)
+    attention row pos 2 head 0: asm 0.0127 run.c 6.35e-07 max 0.965 (limit 1.6e-05)
+    attention row pos 2 head 1: asm 0.998 run.c 2.44e-08 max 1 (limit 1.53e-05)
+    attention row pos 2 head 2: asm 0.961 run.c 2.14e-08 max 0.986 (limit 1.51e-05)
+    attention row pos 2 head 3: asm 0.954 run.c 5.29e-08 max 0.997 (limit 1.53e-05)
+    attention row pos 2 head 4: asm 0.998 run.c 7.18e-08 max 1 (limit 1.54e-05)
+    attention row pos 2 head 5: asm 0.288 run.c 1.64e-08 max 1 (limit 1.53e-05)
+    attention row pos 2 head 6: asm 0.9 run.c 2.6e-07 max 0.899 (limit 1.42e-05)
+    attention row pos 2 head 7: asm 0.997 run.c 8.19e-08 max 0.992 (limit 1.53e-05)
+    attention row pos 3 head 0: asm 0.911 run.c 3.01e-08 max 0.997 (limit 1.53e-05)
+    attention row pos 3 head 1: asm 0.892 run.c 2.03e-07 max 0.893 (limit 1.4e-05)
+    attention row pos 3 head 2: asm 0.44 run.c 4.99e-06 max 0.539 (limit 1.82e-05)
+    attention row pos 3 head 3: asm 0.994 run.c 6.32e-08 max 0.996 (limit 1.53e-05)
+    attention row pos 3 head 4: asm 0.993 run.c 7.38e-09 max 1 (limit 1.53e-05)
+    attention row pos 3 head 5: asm 0.923 run.c 1.05e-07 max 0.937 (limit 1.45e-05)
+    attention row pos 3 head 6: asm 0.653 run.c 1.08e-06 max 0.657 (limit 1.22e-05)
+    attention row pos 3 head 7: asm 0.0566 run.c 2.58e-08 max 1 (limit 1.53e-05)
+    pos 3: chose 7, scalar chose 27; true logits -3.5719076 vs 4.69359323, errors 8 + 9.86e-06
+    attention row pos 4 head 0: asm 0.724 run.c 4.05e-06 max 0.714 (limit 1.9e-05)
+    attention row pos 4 head 1: asm 0.75 run.c 1.41e-06 max 0.768 (limit 1.45e-05)
+    attention row pos 4 head 2: asm 0.636 run.c 6.96e-07 max 0.947 (limit 1.58e-05)
+    attention row pos 4 head 3: asm 0.841 run.c 3.41e-06 max 0.596 (limit 1.59e-05)
+    attention row pos 4 head 4: asm 0.888 run.c 4.98e-07 max 0.888 (limit 1.46e-05)
+    attention row pos 4 head 5: asm 0.316 run.c 1.49e-08 max 0.995 (limit 1.52e-05)
+    attention row pos 4 head 6: asm 0.95 run.c 8.38e-07 max 0.95 (limit 1.62e-05)
+    attention row pos 4 head 7: asm 0.966 run.c 4.08e-07 max 0.972 (limit 1.56e-05)
+    attention row pos 5 head 0: asm 0.761 run.c 7.32e-08 max 0.776 (limit 1.2e-05)
+    attention row pos 5 head 1: asm 0.676 run.c 8.47e-07 max 0.676 (limit 1.2e-05)
+    attention row pos 5 head 2: asm 1 run.c 1.53e-07 max 0.975 (limit 1.52e-05)
+    attention row pos 5 head 3: asm 0.987 run.c 1.5e-07 max 0.94 (limit 1.46e-05)
+    attention row pos 5 head 4: asm 0.532 run.c 5.06e-07 max 0.453 (limit 7.93e-06)
+    attention row pos 5 head 5: asm 0.241 run.c 9.35e-07 max 0.758 (limit 1.34e-05)
+    attention row pos 5 head 6: asm 1 run.c 2.56e-08 max 1 (limit 1.53e-05)
+    attention row pos 5 head 7: asm 0.247 run.c 1.86e-06 max 0.324 (limit 8.68e-06)
+    pos 5: chose 28, scalar chose 21; true logits -1.83746213 vs 6.25616344, errors 8.05 + 5.35e-06
+    attention row pos 6 head 0: asm 0.0255 run.c 3.05e-07 max 0.973 (limit 1.55e-05)
+    attention row pos 6 head 1: asm 0.786 run.c 4.76e-07 max 0.799 (limit 1.31e-05)
+    attention row pos 6 head 2: asm 0.728 run.c 5.2e-08 max 0.73 (limit 1.12e-05)
+    attention row pos 6 head 3: asm 0.955 run.c 6.7e-07 max 0.955 (limit 1.59e-05)
+    attention row pos 6 head 4: asm 0.846 run.c 8.42e-07 max 0.876 (limit 1.51e-05)
+    attention row pos 6 head 5: asm 0.267 run.c 1.58e-09 max 1 (limit 1.53e-05)
+    attention row pos 6 head 6: asm 0.966 run.c 2e-06 max 0.591 (limit 1.3e-05)
+    attention row pos 6 head 7: asm 1 run.c 6.05e-08 max 1 (limit 1.54e-05)
+    attention row pos 7 head 0: asm 0.419 run.c 2.44e-06 max 0.523 (limit 1.29e-05)
+    attention row pos 7 head 1: asm 0.3 run.c 8.78e-07 max 0.696 (limit 1.24e-05)
+    attention row pos 7 head 2: asm 0.979 run.c 1.68e-07 max 0.981 (limit 1.53e-05)
+    attention row pos 7 head 3: asm 0.896 run.c 2.88e-06 max 0.865 (limit 1.9e-05)
+    attention row pos 7 head 4: asm 0.939 run.c 7.05e-06 max 0.501 (limit 2.17e-05)
+    attention row pos 7 head 5: asm 0.97 run.c 1.71e-06 max 0.958 (limit 1.8e-05)
+    attention row pos 7 head 6: asm 0.996 run.c 1.8e-09 max 1 (limit 1.53e-05)
+    attention row pos 7 head 7: asm 0.994 run.c 7.87e-08 max 0.996 (limit 1.54e-05)
+    attention row pos 8 head 0: asm 0.852 run.c 5.08e-06 max 0.722 (limit 2.12e-05)
+    attention row pos 8 head 1: asm 0.958 run.c 8.84e-08 max 0.976 (limit 1.51e-05)
+    attention row pos 8 head 2: asm 0.992 run.c 1.73e-07 max 0.98 (limit 1.53e-05)
+    attention row pos 8 head 3: asm 0.654 run.c 1.52e-06 max 0.594 (limit 1.21e-05)
+    attention row pos 8 head 4: asm 0.858 run.c 6.51e-07 max 0.913 (limit 1.52e-05)
+    attention row pos 8 head 5: asm 0.731 run.c 6.41e-07 max 0.799 (limit 1.35e-05)
+    attention row pos 8 head 6: asm 0.998 run.c 1.54e-08 max 1 (limit 1.53e-05)
+    attention row pos 8 head 7: asm 0.953 run.c 5.04e-07 max 0.953 (limit 1.55e-05)
+    attention row pos 9 head 0: asm 0.931 run.c 5.83e-07 max 0.931 (limit 1.54e-05)
+    attention row pos 9 head 1: asm 0.974 run.c 4.19e-07 max 0.974 (limit 1.57e-05)
+    attention row pos 9 head 2: asm 0.727 run.c 9.86e-07 max 0.877 (limit 1.54e-05)
+    attention row pos 9 head 3: asm 0.993 run.c 8.6e-08 max 0.987 (limit 1.52e-05)
+    attention row pos 9 head 4: asm 0.662 run.c 1.08e-06 max 0.697 (limit 1.28e-05)
+    attention row pos 9 head 5: asm 0.358 run.c 2.73e-07 max 0.932 (limit 1.48e-05)
+    attention row pos 9 head 6: asm 0.495 run.c 1.94e-06 max 0.49 (limit 1.14e-05)
+    attention row pos 9 head 7: asm 0.913 run.c 7.21e-08 max 0.921 (limit 1.42e-05)
+    attention row pos 10 head 0: asm 0.859 run.c 1.49e-06 max 0.866 (limit 1.62e-05)
+    attention row pos 10 head 1: asm 0.949 run.c 5.65e-09 max 1 (limit 1.53e-05)
+    attention row pos 10 head 2: asm 0.825 run.c 2.24e-06 max 0.827 (limit 1.71e-05)
+    attention row pos 10 head 3: asm 0.96 run.c 1.33e-08 max 1 (limit 1.53e-05)
+    attention row pos 10 head 4: asm 0.938 run.c 1.73e-07 max 0.941 (limit 1.47e-05)
+    attention row pos 10 head 5: asm 0.931 run.c 2.8e-07 max 0.969 (limit 1.53e-05)
+    attention row pos 10 head 6: asm 0.947 run.c 6.17e-07 max 0.965 (limit 1.6e-05)
+    attention row pos 10 head 7: asm 0.882 run.c 2.07e-06 max 0.65 (limit 1.41e-05)
+    attention row pos 11 head 0: asm 0.949 run.c 7.76e-08 max 0.998 (limit 1.54e-05)
+    attention row pos 11 head 1: asm 0.998 run.c 2.07e-07 max 0.968 (limit 1.52e-05)
+    attention row pos 11 head 2: asm 0.988 run.c 1.08e-07 max 0.988 (limit 1.53e-05)
+    attention row pos 11 head 3: asm 0.703 run.c 1.56e-06 max 0.539 (limit 1.13e-05)
+    attention row pos 11 head 4: asm 0.978 run.c 8.12e-08 max 1 (limit 1.54e-05)
+    attention row pos 11 head 5: asm 0.965 run.c 1.79e-07 max 0.965 (limit 1.51e-05)
+    attention row pos 11 head 6: asm 0.982 run.c 3.4e-08 max 0.982 (limit 1.51e-05)
+    attention row pos 11 head 7: asm 0.609 run.c 6.72e-06 max 0.617 (limit 2.29e-05)
+    attention row pos 12 head 0: asm 0.916 run.c 6.72e-07 max 0.924 (limit 1.54e-05)
+    attention row pos 12 head 1: asm 0.99 run.c 1.77e-07 max 0.994 (limit 1.55e-05)
+    attention row pos 12 head 2: asm 0.958 run.c 4.78e-06 max 0.774 (limit 2.14e-05)
+    attention row pos 12 head 3: asm 0.686 run.c 2.47e-06 max 0.724 (limit 1.6e-05)
+    attention row pos 12 head 4: asm 0.994 run.c 1.95e-07 max 0.905 (limit 1.42e-05)
+    attention row pos 12 head 5: asm 0.862 run.c 9.96e-07 max 0.899 (limit 1.57e-05)
+    attention row pos 12 head 6: asm 0.687 run.c 3.33e-06 max 0.505 (limit 1.44e-05)
+    attention row pos 12 head 7: asm 0.763 run.c 2.6e-06 max 0.764 (limit 1.69e-05)
+    attention row pos 13 head 0: asm 0.657 run.c 6.18e-07 max 0.442 (limit 7.99e-06)
+    attention row pos 13 head 1: asm 0.783 run.c 3.25e-07 max 0.783 (limit 1.26e-05)
+    attention row pos 13 head 2: asm 0.682 run.c 1.41e-06 max 0.69 (limit 1.34e-05)
+    attention row pos 13 head 3: asm 0.824 run.c 2.99e-06 max 0.826 (limit 1.86e-05)
+    attention row pos 13 head 4: asm 0.999 run.c 6.73e-08 max 1 (limit 1.54e-05)
+    attention row pos 13 head 5: asm 0.855 run.c 1.41e-07 max 0.829 (limit 1.29e-05)
+    attention row pos 13 head 6: asm 1 run.c 1.01e-08 max 1 (limit 1.53e-05)
+    attention row pos 13 head 7: asm 0.86 run.c 1.42e-06 max 0.86 (limit 1.6e-05)
+    attention row pos 14 head 0: asm 0.592 run.c 3.29e-06 max 0.694 (limit 1.72e-05)
+    attention row pos 14 head 1: asm 0.904 run.c 9.03e-06 max 0.566 (limit 2.67e-05)
+    attention row pos 14 head 2: asm 0.996 run.c 5.17e-08 max 0.996 (limit 1.53e-05)
+    attention row pos 14 head 3: asm 0.983 run.c 2.5e-06 max 0.645 (limit 1.48e-05)
+    attention row pos 14 head 4: asm 0.742 run.c 1.44e-06 max 0.486 (limit 1.03e-05)
+    attention row pos 14 head 5: asm 0.962 run.c 5.99e-07 max 0.973 (limit 1.6e-05)
+    attention row pos 14 head 6: asm 0.204 run.c 2.89e-08 max 1 (limit 1.53e-05)
+    attention row pos 14 head 7: asm 0.587 run.c 4.77e-06 max 0.501 (limit 1.72e-05)
+    attention row pos 15 head 0: asm 0.883 run.c 5.18e-09 max 0.999 (limit 1.53e-05)
+    attention row pos 15 head 1: asm 0.445 run.c 5.18e-08 max 0.995 (limit 1.53e-05)
+    attention row pos 15 head 2: asm 0.967 run.c 5.23e-07 max 0.967 (limit 1.58e-05)
+    attention row pos 15 head 3: asm 0.995 run.c 7.22e-08 max 1 (limit 1.54e-05)
+    attention row pos 15 head 4: asm 0.547 run.c 3.52e-06 max 0.549 (limit 1.54e-05)
+    attention row pos 15 head 5: asm 0.817 run.c 3.73e-06 max 0.724 (limit 1.85e-05)
+    attention row pos 15 head 6: asm 0.861 run.c 6.63e-07 max 0.598 (limit 1.05e-05)
+    attention row pos 15 head 7: asm 0.83 run.c 3.27e-06 max 0.831 (limit 1.92e-05)
+FAIL tests/harness/kernel_test.c:1124: valid_gqa_unshared.bin: logits not bit-identical to the exact model
+FAIL tests/harness/kernel_test.c:1125: valid_gqa_unshared.bin: KV cache not bit-identical to the exact model
+FAIL tests/harness/kernel_test.c:1126: valid_gqa_unshared.bin: logits violate the per-position criterion at 16 positions
+FAIL tests/harness/kernel_test.c:1127: valid_gqa_unshared.bin: 64 (position, layer, K/V) rows violate the criterion
+FAIL tests/harness/kernel_test.c:1128: valid_gqa_unshared.bin: 120 (position, head) attention rows violate the criterion
+FAIL tests/harness/kernel_test.c:1148: valid_gqa_unshared.bin: logits violate the criterion vs the scalar engine at 16 positions
+FAIL tests/harness/kernel_test.c:1150: valid_gqa_unshared.bin: 64 K/V rows violate the criterion vs the scalar engine
+FAIL tests/harness/kernel_test.c:1151: valid_gqa_unshared.bin: 120 attention rows violate the criterion vs the scalar engine
+FAIL tests/harness/kernel_test.c:1153: valid_gqa_unshared.bin: 2 argmax choices differ from the scalar engine without a true tie
+    pos 0: chose 18, scalar chose 9; true logits -1.33439046 vs 4.52679622, errors 5.12 + 1.6e-06
+    attention row pos 1 head 0: asm 0.104 run.c 1.22e-08 max 0.978 (limit 1.49e-05)
+    attention row pos 1 head 1: asm 0.609 run.c 2.03e-07 max 0.695 (limit 1.1e-05)
+    attention row pos 1 head 2: asm 0.711 run.c 5.04e-08 max 0.974 (limit 1.5e-05)
+    attention row pos 1 head 3: asm 0.105 run.c 2.11e-07 max 0.564 (limit 9.03e-06)
+    attention row pos 2 head 0: asm 0.13 run.c 1.59e-07 max 0.628 (limit 9.9e-06)
+    attention row pos 2 head 1: asm 0.662 run.c 1.94e-08 max 0.69 (limit 1.06e-05)
+    attention row pos 2 head 2: asm 0.552 run.c 1.08e-07 max 0.561 (limit 8.78e-06)
+    attention row pos 2 head 3: asm 0.655 run.c 6.65e-08 max 0.883 (limit 1.36e-05)
+    attention row pos 3 head 0: asm 0.0585 run.c 8.01e-08 max 0.943 (limit 1.46e-05)
+    attention row pos 3 head 1: asm 0.548 run.c 1.41e-07 max 0.698 (limit 1.09e-05)
+    attention row pos 3 head 2: asm 0.111 run.c 5.57e-08 max 0.506 (limit 7.84e-06)
+    attention row pos 3 head 3: asm 0.338 run.c 4.56e-08 max 0.481 (limit 7.43e-06)
+    attention row pos 4 head 0: asm 0.687 run.c 3.99e-08 max 0.754 (limit 1.16e-05)
+    attention row pos 4 head 1: asm 0.249 run.c 3.06e-07 max 0.597 (limit 9.73e-06)
+    attention row pos 4 head 2: asm 0.897 run.c 4.42e-08 max 0.925 (limit 1.42e-05)
+    attention row pos 4 head 3: asm 0.575 run.c 3.25e-07 max 0.66 (limit 1.07e-05)
+    attention row pos 5 head 0: asm 0.189 run.c 3.03e-07 max 0.674 (limit 1.09e-05)
+    attention row pos 5 head 1: asm 0.485 run.c 4.56e-08 max 0.977 (limit 1.5e-05)
+    attention row pos 5 head 2: asm 0.244 run.c 8.86e-08 max 0.525 (limit 8.2e-06)
+    attention row pos 5 head 3: asm 0.742 run.c 6.48e-08 max 0.855 (limit 1.32e-05)
+    attention row pos 6 head 0: asm 0.101 run.c 2.23e-07 max 0.858 (limit 1.35e-05)
+    attention row pos 6 head 1: asm 0.323 run.c 2.18e-07 max 0.496 (limit 8.01e-06)
+    attention row pos 6 head 2: asm 0.859 run.c 9.34e-08 max 0.755 (limit 1.17e-05)
+    attention row pos 6 head 3: asm 0.639 run.c 2.51e-07 max 0.73 (limit 1.16e-05)
+    pos 6: chose 14, scalar chose 13; true logits -0.713145717 vs 5.59656045, errors 4.71 + 2.15e-06
+    attention row pos 7 head 0: asm 0.383 run.c 6.24e-08 max 0.484 (limit 7.51e-06)
+    attention row pos 7 head 1: asm 0.668 run.c 2.38e-07 max 0.548 (limit 8.83e-06)
+    attention row pos 7 head 2: asm 0.383 run.c 2.44e-07 max 0.61 (limit 9.8e-06)
+    attention row pos 7 head 3: asm 0.26 run.c 3.64e-08 max 0.492 (limit 7.58e-06)
+FAIL tests/harness/kernel_test.c:1124: valid_mqa_shared.bin: logits not bit-identical to the exact model
+FAIL tests/harness/kernel_test.c:1125: valid_mqa_shared.bin: KV cache not bit-identical to the exact model
+FAIL tests/harness/kernel_test.c:1126: valid_mqa_shared.bin: logits violate the per-position criterion at 8 positions
+FAIL tests/harness/kernel_test.c:1127: valid_mqa_shared.bin: 16 (position, layer, K/V) rows violate the criterion
+FAIL tests/harness/kernel_test.c:1128: valid_mqa_shared.bin: 28 (position, head) attention rows violate the criterion
+FAIL tests/harness/kernel_test.c:1148: valid_mqa_shared.bin: logits violate the criterion vs the scalar engine at 8 positions
+FAIL tests/harness/kernel_test.c:1150: valid_mqa_shared.bin: 16 K/V rows violate the criterion vs the scalar engine
+FAIL tests/harness/kernel_test.c:1151: valid_mqa_shared.bin: 28 attention rows violate the criterion vs the scalar engine
+FAIL tests/harness/kernel_test.c:1153: valid_mqa_shared.bin: 2 argmax choices differ from the scalar engine without a true tie
+    attention row pos 1 head 0: asm 0.451 run.c 2.04e-07 max 0.939 (limit 1.47e-05)
+    attention row pos 1 head 1: asm 0.473 run.c 8.35e-09 max 0.956 (limit 1.46e-05)
+    attention row pos 1 head 2: asm 0.432 run.c 4.52e-08 max 0.84 (limit 1.29e-05)
+    attention row pos 1 head 3: asm 0.108 run.c 2.12e-07 max 0.638 (limit 1.02e-05)
+    attention row pos 1 head 4: asm 0.295 run.c 2.76e-07 max 0.79 (limit 1.26e-05)
+    attention row pos 1 head 5: asm 0.248 run.c 1.88e-07 max 0.797 (limit 1.25e-05)
+    pos 1: chose 282, scalar chose 2501; true logits -0.154436027 vs 25.3725012, errors 23.6 + 1.63e-05
+    attention row pos 2 head 0: asm 0.412 run.c 4.19e-07 max 0.729 (limit 1.2e-05)
+    attention row pos 2 head 1: asm 0.582 run.c 7.94e-08 max 0.922 (limit 1.42e-05)
+    attention row pos 2 head 2: asm 0.224 run.c 6.6e-07 max 0.513 (limit 9.15e-06)
+    attention row pos 2 head 3: asm 0.102 run.c 6.66e-07 max 0.468 (limit 8.47e-06)
+    attention row pos 2 head 4: asm 0.456 run.c 2.05e-08 max 0.793 (limit 1.21e-05)
+    attention row pos 2 head 5: asm 0.254 run.c 5.3e-07 max 0.648 (limit 1.1e-05)
+    pos 2: chose 282, scalar chose 263; true logits -3.23848784 vs 20.2384723, errors 20 + 2.27e-05
+    attention row pos 3 head 0: asm 0.241 run.c 1.42e-07 max 0.519 (limit 8.2e-06)
+    attention row pos 3 head 1: asm 0.684 run.c 1.86e-07 max 0.894 (limit 1.4e-05)
+    attention row pos 3 head 2: asm 0.302 run.c 4.58e-07 max 0.49 (limit 8.39e-06)
+    attention row pos 3 head 3: asm 0.609 run.c 5.7e-07 max 0.816 (limit 1.36e-05)
+    attention row pos 3 head 4: asm 0.602 run.c 9.05e-08 max 0.839 (limit 1.3e-05)
+    attention row pos 3 head 5: asm 0.487 run.c 1.01e-07 max 0.777 (limit 1.21e-05)
+    pos 3: chose 282, scalar chose 931; true logits -1.72778658 vs 20.8713072, errors 21 + 1.93e-05
+    attention row pos 4 head 0: asm 0.502 run.c 6.66e-07 max 0.704 (limit 1.21e-05)
+    attention row pos 4 head 1: asm 0.676 run.c 2.63e-07 max 0.846 (limit 1.34e-05)
+    attention row pos 4 head 2: asm 0.736 run.c 9.47e-08 max 0.895 (limit 1.38e-05)
+    attention row pos 4 head 3: asm 0.371 run.c 4.1e-07 max 0.612 (limit 1.02e-05)
+    attention row pos 4 head 4: asm 0.512 run.c 2.14e-07 max 0.717 (limit 1.14e-05)
+    attention row pos 4 head 5: asm 0.632 run.c 1.28e-07 max 0.863 (limit 1.34e-05)
+    pos 4: chose 282, scalar chose 29892; true logits -0.00711373443 vs 18.3597531, errors 15.4 + 2.55e-05
+    attention row pos 5 head 0: asm 0.307 run.c 2.13e-07 max 0.498 (limit 8.02e-06)
+    attention row pos 5 head 1: asm 0.569 run.c 2.8e-07 max 0.72 (limit 1.16e-05)
+    attention row pos 5 head 2: asm 0.786 run.c 9.23e-08 max 0.921 (limit 1.42e-05)
+    attention row pos 5 head 3: asm 0.261 run.c 4.89e-07 max 0.491 (limit 8.47e-06)
+    attention row pos 5 head 4: asm 0.39 run.c 1.82e-07 max 0.587 (limit 9.33e-06)
+    attention row pos 5 head 5: asm 0.45 run.c 3.07e-07 max 0.631 (limit 1.02e-05)
+    pos 5: chose 282, scalar chose 727; true logits 0.177023823 vs 16.6333762, errors 15.4 + 2.27e-05
+    attention row pos 6 head 0: asm 0.239 run.c 3.7e-07 max 0.396 (limit 6.79e-06)
+    attention row pos 6 head 1: asm 0.668 run.c 2.75e-07 max 0.765 (limit 1.22e-05)
+    attention row pos 6 head 2: asm 0.652 run.c 2.04e-07 max 0.735 (limit 1.16e-05)
+    attention row pos 6 head 3: asm 0.312 run.c 4.54e-07 max 0.408 (limit 7.13e-06)
+    attention row pos 6 head 4: asm 0.612 run.c 2.02e-07 max 0.758 (limit 1.2e-05)
+    attention row pos 6 head 5: asm 0.279 run.c 2.06e-07 max 0.445 (limit 7.2e-06)
+    attention row pos 7 head 0: asm 0.161 run.c 3.46e-07 max 0.279 (limit 4.95e-06)
+    attention row pos 7 head 1: asm 0.626 run.c 7.27e-08 max 0.7 (limit 1.08e-05)
+    attention row pos 7 head 2: asm 0.554 run.c 4.79e-07 max 0.657 (limit 1.1e-05)
+    attention row pos 7 head 3: asm 0.467 run.c 2.74e-07 max 0.655 (limit 1.05e-05)
+    attention row pos 7 head 4: asm 0.241 run.c 2.01e-07 max 0.406 (limit 6.59e-06)
+    attention row pos 7 head 5: asm 0.264 run.c 2.8e-07 max 0.417 (limit 6.93e-06)
+    attention row pos 8 head 0: asm 0.345 run.c 2.56e-07 max 0.422 (limit 6.95e-06)
+    attention row pos 8 head 1: asm 0.628 run.c 1.58e-07 max 0.69 (limit 1.08e-05)
+    attention row pos 8 head 2: asm 0.469 run.c 2.3e-07 max 0.551 (limit 8.87e-06)
+    attention row pos 8 head 3: asm 0.182 run.c 6.82e-08 max 0.355 (limit 5.55e-06)
+    attention row pos 8 head 4: asm 0.234 run.c 2.02e-07 max 0.347 (limit 5.7e-06)
+    attention row pos 8 head 5: asm 0.685 run.c 8.88e-08 max 0.862 (limit 1.33e-05)
+    attention row pos 9 head 0: asm 0.161 run.c 5.86e-07 max 0.255 (limit 5.06e-06)
+    attention row pos 9 head 1: asm 0.55 run.c 1.74e-07 max 0.629 (limit 9.95e-06)
+    attention row pos 9 head 2: asm 0.266 run.c 6.66e-07 max 0.362 (limit 6.85e-06)
+    attention row pos 9 head 3: asm 0.238 run.c 3.28e-07 max 0.367 (limit 6.26e-06)
+    attention row pos 9 head 4: asm 0.491 run.c 1.5e-07 max 0.622 (limit 9.79e-06)
+    attention row pos 9 head 5: asm 0.716 run.c 4.76e-08 max 0.834 (limit 1.28e-05)
+    attention row pos 10 head 0: asm 0.422 run.c 4.87e-07 max 0.517 (limit 8.87e-06)
+    attention row pos 10 head 1: asm 0.613 run.c 1.87e-07 max 0.67 (limit 1.06e-05)
+    attention row pos 10 head 2: asm 0.388 run.c 1.79e-07 max 0.479 (limit 7.66e-06)
+    attention row pos 10 head 3: asm 0.423 run.c 4.46e-07 max 0.555 (limit 9.37e-06)
+    attention row pos 10 head 4: asm 0.315 run.c 9.7e-08 max 0.408 (limit 6.43e-06)
+    attention row pos 10 head 5: asm 0.426 run.c 1.67e-07 max 0.538 (limit 8.54e-06)
+    attention row pos 11 head 0: asm 0.207 run.c 4.72e-07 max 0.296 (limit 5.46e-06)
+    attention row pos 11 head 1: asm 0.486 run.c 1.71e-07 max 0.543 (limit 8.62e-06)
+    attention row pos 11 head 2: asm 0.726 run.c 4.82e-08 max 0.847 (limit 1.3e-05)
+    attention row pos 11 head 3: asm 0.17 run.c 1.81e-07 max 0.243 (limit 4.07e-06)
+    attention row pos 11 head 4: asm 0.225 run.c 1.56e-07 max 0.346 (limit 5.59e-06)
+    attention row pos 11 head 5: asm 0.356 run.c 3.12e-07 max 0.479 (limit 7.93e-06)
+    pos 11: chose 282, scalar chose 365; true logits -4.11145989 vs 13.4598379, errors 16 + 3.65e-05
+    attention row pos 12 head 0: asm 0.464 run.c 4.81e-07 max 0.574 (limit 9.72e-06)
+    attention row pos 12 head 1: asm 0.426 run.c 1.08e-07 max 0.497 (limit 7.8e-06)
+    attention row pos 12 head 2: asm 0.252 run.c 2.68e-07 max 0.361 (limit 6.05e-06)
+    attention row pos 12 head 3: asm 0.297 run.c 1.76e-07 max 0.384 (limit 6.22e-06)
+    attention row pos 12 head 4: asm 0.167 run.c 2.03e-07 max 0.246 (limit 4.17e-06)
+    attention row pos 12 head 5: asm 0.165 run.c 2.52e-07 max 0.29 (limit 4.93e-06)
+    attention row pos 13 head 0: asm 0.318 run.c 6.13e-07 max 0.363 (limit 6.76e-06)
+    attention row pos 13 head 1: asm 0.625 run.c 1.71e-07 max 0.658 (limit 1.04e-05)
+    attention row pos 13 head 2: asm 0.241 run.c 3.9e-07 max 0.37 (limit 6.43e-06)
+    attention row pos 13 head 3: asm 0.662 run.c 1.43e-07 max 0.759 (limit 1.19e-05)
+    attention row pos 13 head 4: asm 0.193 run.c 2.29e-07 max 0.265 (limit 4.51e-06)
+    attention row pos 13 head 5: asm 0.346 run.c 2.39e-07 max 0.397 (limit 6.54e-06)
+    attention row pos 14 head 0: asm 0.184 run.c 8.2e-08 max 0.26 (limit 4.13e-06)
+    attention row pos 14 head 1: asm 0.477 run.c 7.8e-08 max 0.565 (limit 8.78e-06)
+    attention row pos 14 head 2: asm 0.365 run.c 3.99e-07 max 0.446 (limit 7.6e-06)
+    attention row pos 14 head 3: asm 0.311 run.c 1.73e-07 max 0.382 (limit 6.18e-06)
+    attention row pos 14 head 4: asm 0.187 run.c 2.59e-07 max 0.253 (limit 4.38e-06)
+    attention row pos 14 head 5: asm 0.382 run.c 1.75e-07 max 0.444 (limit 7.13e-06)
+    attention row pos 15 head 0: asm 0.338 run.c 2.54e-07 max 0.391 (limit 6.47e-06)
+    attention row pos 15 head 1: asm 0.456 run.c 7.52e-08 max 0.496 (limit 7.72e-06)
+    attention row pos 15 head 2: asm 0.299 run.c 4.09e-07 max 0.356 (limit 6.26e-06)
+    attention row pos 15 head 3: asm 0.285 run.c 1.4e-07 max 0.353 (limit 5.66e-06)
+    attention row pos 15 head 4: asm 0.202 run.c 2.32e-07 max 0.275 (limit 4.66e-06)
+    attention row pos 15 head 5: asm 0.235 run.c 1.51e-07 max 0.29 (limit 4.72e-06)
+    pos 15: chose 6053, scalar chose 18012; true logits -2.26730581 vs 21.6138054, errors 21.5 + 1.4e-05
+FAIL tests/harness/kernel_test.c:1124: stories15M: logits not bit-identical to the exact model
+FAIL tests/harness/kernel_test.c:1125: stories15M: KV cache not bit-identical to the exact model
+FAIL tests/harness/kernel_test.c:1126: stories15M: logits violate the per-position criterion at 16 positions
+FAIL tests/harness/kernel_test.c:1127: stories15M: 192 (position, layer, K/V) rows violate the criterion
+FAIL tests/harness/kernel_test.c:1128: stories15M: 90 (position, head) attention rows violate the criterion
+FAIL tests/harness/kernel_test.c:1148: stories15M: logits violate the criterion vs the scalar engine at 16 positions
+FAIL tests/harness/kernel_test.c:1150: stories15M: 192 K/V rows violate the criterion vs the scalar engine
+FAIL tests/harness/kernel_test.c:1151: stories15M: 90 attention rows violate the criterion vs the scalar engine
+FAIL tests/harness/kernel_test.c:1153: stories15M: 7 argmax choices differ from the scalar engine without a true tie
+
+MUTANT 94
+status=1
+build: production (AdvSIMD matmul, A=2)
+math functions (quick mode)
+  expf: 65536 inputs (every 65537th float bit pattern), max 0 ulp vs (float)glibc exp((double)x), 0 disagreements
+  exp (double): 250000 inputs on [-745.2, 709.79], max 1 ulp vs glibc exp
+  sincos: 60000 inputs on |x| < 2^20 (incl. near k*pi/2), max abs error 1.11e-16 vs glibc sin/cos
+  rope stories15M (hs 48, ctx 256)      12288 entries: max |err| vs binary128 2.98e-08 (1.00 of bound); vs run.c 9.54e-06 (0.26 of bound)
+  rope rope_hs150.bin (hs 150, ctx 112)     16800 entries: max |err| vs binary128 2.98e-08 (1.00 of bound); vs run.c 7.21e-06 (0.28 of bound)
+  rope hs 128, ctx 4096 (Llama-2)      524288 entries: max |err| vs binary128 2.98e-08 (1.00 of bound); vs run.c 0.000239 (0.22 of bound)
+kernels
+  guarded matmul: 1306 cases (x, w, xout against PROT_NONE pages, end- and start-flush), 409 bad
+  guarded attention: 80 cases (q, K/V cache, att, xb against PROT_NONE pages), 0 bad
+forward pass
+  forward valid_gqa_unshared.bin  16 positions: logits bit-identical to the exact model at 16/16, KV at 16/16; argmax mismatches vs run.c 0
+    max |err| vs double oracle   logits: asm 1.03e-05 run.c 2.19e-05 (|max| 9.27)   KV: asm 5.55e-06 run.c 1.28e-05   att: asm 4.07e-06 run.c 9.03e-06
+    per-position checks: 16 logit vectors, 64 KV rows, 128 attention rows; 0 non-finite values
+    largest local relative error (err/max|value|), asm vs run.c:  logits 1.9e-06 / 3.6e-06   KV 1.2e-06 / 1.8e-06   att 8.1e-06 / 1.6e-05   (floor 2^-16 = 1.5e-05)
+    vs scalar engine: max |err| vs double  logits 1.03e-05 / 1.75e-05   KV 5.55e-06 / 1.21e-05   att 4.07e-06 / 9.45e-06  (this build / scalar);  argmax differences 0 (unexplained 0)
+  forward valid_mqa_shared.bin   8 positions: logits bit-identical to the exact model at 8/8, KV at 8/8; argmax mismatches vs run.c 0
+    max |err| vs double oracle   logits: asm 2.4e-06 run.c 3.03e-06 (|max| 5.6)   KV: asm 4.79e-07 run.c 5.46e-07   att: asm 2.05e-07 run.c 3.25e-07
+    per-position checks: 8 logit vectors, 16 KV rows, 32 attention rows; 0 non-finite values
+    largest local relative error (err/max|value|), asm vs run.c:  logits 1.1e-06 / 1e-06   KV 1.9e-07 / 3e-07   att 4.3e-07 / 5.1e-07   (floor 2^-16 = 1.5e-05)
+    vs scalar engine: max |err| vs double  logits 2.4e-06 / 2.57e-06   KV 4.79e-07 / 5.46e-07   att 2.05e-07 / 3.25e-07  (this build / scalar);  argmax differences 0 (unexplained 0)
+  forward stories15M        16 positions: logits bit-identical to the exact model at 16/16, KV at 16/16; argmax mismatches vs run.c 0
+    max |err| vs double oracle   logits: asm 1.36e-05 run.c 3.45e-05 (|max| 25.4)   KV: asm 4.75e-06 run.c 1.11e-05   att: asm 1.03e-06 run.c 6.66e-07
+    per-position checks: 16 logit vectors, 192 KV rows, 96 attention rows; 0 non-finite values
+    largest local relative error (err/max|value|), asm vs run.c:  logits 1e-06 / 2.8e-06   KV 9.9e-07 / 2e-06   att 2.1e-06 / 2.3e-06   (floor 2^-16 = 1.5e-05)
+    vs scalar engine: max |err| vs double  logits 1.36e-05 / 3.65e-05   KV 4.75e-06 / 8.2e-06   att 1.03e-06 / 1.11e-06  (this build / scalar);  argmax differences 0 (unexplained 0)
+kernel tests: 464 passed, 4 failed, 204 ABI-checked calls into assembly
+FAIL tests/harness/kernel_test.c:682: matmul with every buffer at offset 1 floats
+FAIL tests/harness/kernel_test.c:682: matmul with every buffer at offset 2 floats
+FAIL tests/harness/kernel_test.c:682: matmul with every buffer at offset 3 floats
+    guarded matmul n=12 d=3 end-flush: fault or mismatch
+    guarded matmul n=12 d=4 end-flush: fault or mismatch
+    guarded matmul n=12 d=7 end-flush: fault or mismatch
+    guarded matmul n=12 d=8 end-flush: fault or mismatch
+    guarded matmul n=12 d=9 end-flush: fault or mismatch
+FAIL tests/harness/kernel_test.c:770: guarded matmul: 409 of 1306 cases faulted or mismatched
+
+MUTANT 95
+status=1
+build: production (AdvSIMD matmul, A=2)
+math functions (quick mode)
+  expf: 65536 inputs (every 65537th float bit pattern), max 0 ulp vs (float)glibc exp((double)x), 0 disagreements
+  exp (double): 250000 inputs on [-745.2, 709.79], max 1 ulp vs glibc exp
+  sincos: 60000 inputs on |x| < 2^20 (incl. near k*pi/2), max abs error 1.11e-16 vs glibc sin/cos
+  rope stories15M (hs 48, ctx 256)      12288 entries: max |err| vs binary128 2.98e-08 (1.00 of bound); vs run.c 9.54e-06 (0.26 of bound)
+  rope rope_hs150.bin (hs 150, ctx 112)     16800 entries: max |err| vs binary128 2.98e-08 (1.00 of bound); vs run.c 7.21e-06 (0.28 of bound)
+  rope hs 128, ctx 4096 (Llama-2)      524288 entries: max |err| vs binary128 2.98e-08 (1.00 of bound); vs run.c 0.000239 (0.22 of bound)
+kernels
+  guarded matmul: 1306 cases (x, w, xout against PROT_NONE pages, end- and start-flush), 464 bad
+  guarded attention: 80 cases (q, K/V cache, att, xb against PROT_NONE pages), 0 bad
+forward pass
+  forward valid_gqa_unshared.bin  16 positions: logits bit-identical to the exact model at 0/16, KV at 0/16; argmax mismatches vs run.c 15
+    max |err| vs double oracle   logits: asm 9.57 run.c 2.19e-05 (|max| 9.27)   KV: asm 7.89 run.c 1.28e-05   att: asm 1 run.c 9.03e-06
+    per-position checks: 16 logit vectors, 64 KV rows, 128 attention rows; 0 non-finite values
+    largest local relative error (err/max|value|), asm vs run.c:  logits 1.7 / 3.6e-06   KV 1.5 / 1.8e-06   att 2 / 1.6e-05   (floor 2^-16 = 1.5e-05)
+    vs scalar engine: max |err| vs double  logits 9.57 / 1.75e-05   KV 7.89 / 1.21e-05   att 1 / 9.45e-06  (this build / scalar);  argmax differences 15 (unexplained 1)
+  forward valid_mqa_shared.bin   8 positions: logits bit-identical to the exact model at 0/8, KV at 0/8; argmax mismatches vs run.c 1
+    max |err| vs double oracle   logits: asm 3.33 run.c 3.03e-06 (|max| 5.6)   KV: asm 1.8 run.c 5.46e-07   att: asm 0.487 run.c 3.25e-07
+    per-position checks: 8 logit vectors, 16 KV rows, 32 attention rows; 0 non-finite values
+    largest local relative error (err/max|value|), asm vs run.c:  logits 1.2 / 1e-06   KV 0.83 / 3e-07   att 0.92 / 5.1e-07   (floor 2^-16 = 1.5e-05)
+    vs scalar engine: max |err| vs double  logits 3.33 / 2.57e-06   KV 1.8 / 5.46e-07   att 0.487 / 3.25e-07  (this build / scalar);  argmax differences 1 (unexplained 0)
+  forward stories15M        16 positions: logits bit-identical to the exact model at 0/16, KV at 0/16; argmax mismatches vs run.c 0
+    max |err| vs double oracle   logits: asm 4.33 run.c 3.45e-05 (|max| 25.4)   KV: asm 1.36 run.c 1.11e-05   att: asm 0.191 run.c 6.66e-07
+    per-position checks: 16 logit vectors, 192 KV rows, 96 attention rows; 0 non-finite values
+    largest local relative error (err/max|value|), asm vs run.c:  logits 0.26 / 2.8e-06   KV 0.42 / 2e-06   att 0.46 / 2.3e-06   (floor 2^-16 = 1.5e-05)
+    vs scalar engine: max |err| vs double  logits 4.33 / 3.65e-05   KV 1.36 / 8.2e-06   att 0.191 / 1.11e-06  (this build / scalar);  argmax differences 0 (unexplained 0)
+kernel tests: 430 passed, 38 failed, 204 ABI-checked calls into assembly
+FAIL tests/harness/kernel_test.c:645: matmul 16x16 not bit-identical to its exact model
+FAIL tests/harness/kernel_test.c:654: matmul 16x16 outside 2nuS bound vs run.c
+FAIL tests/harness/kernel_test.c:645: matmul 17x33 not bit-identical to its exact model
+FAIL tests/harness/kernel_test.c:654: matmul 17x33 outside 2nuS bound vs run.c
+FAIL tests/harness/kernel_test.c:645: matmul 288x288 not bit-identical to its exact model
+FAIL tests/harness/kernel_test.c:654: matmul 288x288 outside 2nuS bound vs run.c
+FAIL tests/harness/kernel_test.c:645: matmul 288x768 not bit-identical to its exact model
+FAIL tests/harness/kernel_test.c:654: matmul 288x768 outside 2nuS bound vs run.c
+FAIL tests/harness/kernel_test.c:645: matmul 768x288 not bit-identical to its exact model
+FAIL tests/harness/kernel_test.c:654: matmul 768x288 outside 2nuS bound vs run.c
+FAIL tests/harness/kernel_test.c:645: matmul 288x1000 not bit-identical to its exact model
+FAIL tests/harness/kernel_test.c:654: matmul 288x1000 outside 2nuS bound vs run.c
+    guarded matmul n=16 d=1 end-flush: fault or mismatch
+    guarded matmul n=16 d=2 end-flush: fault or mismatch
+    guarded matmul n=16 d=3 end-flush: fault or mismatch
+    guarded matmul n=16 d=4 end-flush: fault or mismatch
+    guarded matmul n=16 d=5 end-flush: fault or mismatch
+FAIL tests/harness/kernel_test.c:770: guarded matmul: 464 of 1306 cases faulted or mismatched
+    attention row pos 1 head 0: asm 0.0618 run.c 2.66e-08 max 0.996 (limit 1.53e-05)
+    attention row pos 1 head 1: asm 0.946 run.c 1.24e-06 max 0.946 (limit 1.69e-05)
+    attention row pos 1 head 2: asm 0.0174 run.c 2.73e-07 max 0.983 (limit 1.55e-05)
+    attention row pos 1 head 3: asm 0.363 run.c 3.16e-07 max 0.637 (limit 1.03e-05)
+    attention row pos 1 head 4: asm 0.92 run.c 1.81e-08 max 1 (limit 1.53e-05)
+    attention row pos 1 head 5: asm 0.0744 run.c 2.5e-07 max 0.926 (limit 1.46e-05)
+    attention row pos 1 head 6: asm 0.00877 run.c 2.78e-08 max 1 (limit 1.53e-05)
+    attention row pos 1 head 7: asm 0.92 run.c 1.14e-07 max 0.992 (limit 1.54e-05)
+    attention row pos 2 head 0: asm 0.964 run.c 6.35e-07 max 0.965 (limit 1.6e-05)
+    attention row pos 2 head 1: asm 0.013 run.c 2.44e-08 max 1 (limit 1.53e-05)
+    attention row pos 2 head 2: asm 0.947 run.c 2.14e-08 max 0.986 (limit 1.51e-05)
+    attention row pos 2 head 3: asm 0.405 run.c 5.29e-08 max 0.997 (limit 1.53e-05)
+    attention row pos 2 head 4: asm 0.319 run.c 7.18e-08 max 1 (limit 1.54e-05)
+    attention row pos 2 head 5: asm 0.485 run.c 1.64e-08 max 1 (limit 1.53e-05)
+    attention row pos 2 head 6: asm 0.995 run.c 2.6e-07 max 0.899 (limit 1.42e-05)
+    attention row pos 2 head 7: asm 0.537 run.c 8.19e-08 max 0.992 (limit 1.53e-05)
+    attention row pos 3 head 0: asm 0.999 run.c 3.01e-08 max 0.997 (limit 1.53e-05)
+    attention row pos 3 head 1: asm 0.104 run.c 2.03e-07 max 0.893 (limit 1.4e-05)
+    attention row pos 3 head 2: asm 0.803 run.c 4.99e-06 max 0.539 (limit 1.82e-05)
+    attention row pos 3 head 3: asm 0.985 run.c 6.32e-08 max 0.996 (limit 1.53e-05)
+    attention row pos 3 head 4: asm 0.954 run.c 7.38e-09 max 1 (limit 1.53e-05)
+    attention row pos 3 head 5: asm 0.0366 run.c 1.05e-07 max 0.937 (limit 1.45e-05)
+    attention row pos 3 head 6: asm 0.981 run.c 1.08e-06 max 0.657 (limit 1.22e-05)
+    attention row pos 3 head 7: asm 0.993 run.c 2.58e-08 max 1 (limit 1.53e-05)
+    attention row pos 4 head 0: asm 0.721 run.c 4.05e-06 max 0.714 (limit 1.9e-05)
+    attention row pos 4 head 1: asm 0.97 run.c 1.41e-06 max 0.768 (limit 1.45e-05)
+    attention row pos 4 head 2: asm 0.82 run.c 6.96e-07 max 0.947 (limit 1.58e-05)
+    attention row pos 4 head 3: asm 0.971 run.c 3.41e-06 max 0.596 (limit 1.59e-05)
+    attention row pos 4 head 4: asm 0.869 run.c 4.98e-07 max 0.888 (limit 1.46e-05)
+    attention row pos 4 head 5: asm 0.963 run.c 1.49e-08 max 0.995 (limit 1.52e-05)
+    attention row pos 4 head 6: asm 0.047 run.c 8.38e-07 max 0.95 (limit 1.62e-05)
+    attention row pos 4 head 7: asm 0.989 run.c 4.08e-07 max 0.972 (limit 1.56e-05)
+    attention row pos 5 head 0: asm 1 run.c 7.32e-08 max 0.776 (limit 1.2e-05)
+    attention row pos 5 head 1: asm 0.507 run.c 8.47e-07 max 0.676 (limit 1.2e-05)
+    attention row pos 5 head 2: asm 0.922 run.c 1.53e-07 max 0.975 (limit 1.52e-05)
+    attention row pos 5 head 3: asm 0.866 run.c 1.5e-07 max 0.94 (limit 1.46e-05)
+    attention row pos 5 head 4: asm 0.915 run.c 5.06e-07 max 0.453 (limit 7.93e-06)
+    attention row pos 5 head 5: asm 0.237 run.c 9.35e-07 max 0.758 (limit 1.34e-05)
+    attention row pos 5 head 6: asm 0.886 run.c 2.56e-08 max 1 (limit 1.53e-05)
+    attention row pos 5 head 7: asm 0.309 run.c 1.86e-06 max 0.324 (limit 8.68e-06)
+    attention row pos 6 head 0: asm 0.0272 run.c 3.05e-07 max 0.973 (limit 1.55e-05)
+    attention row pos 6 head 1: asm 0.939 run.c 4.76e-07 max 0.799 (limit 1.31e-05)
+    attention row pos 6 head 2: asm 0.999 run.c 5.2e-08 max 0.73 (limit 1.12e-05)
+    attention row pos 6 head 3: asm 0.954 run.c 6.7e-07 max 0.955 (limit 1.59e-05)
+    attention row pos 6 head 4: asm 0.368 run.c 8.42e-07 max 0.876 (limit 1.51e-05)
+    attention row pos 6 head 5: asm 1 run.c 1.58e-09 max 1 (limit 1.53e-05)
+    attention row pos 6 head 6: asm 0.628 run.c 2e-06 max 0.591 (limit 1.3e-05)
+    attention row pos 6 head 7: asm 0.483 run.c 6.05e-08 max 1 (limit 1.54e-05)
+    attention row pos 7 head 0: asm 0.457 run.c 2.44e-06 max 0.523 (limit 1.29e-05)
+    attention row pos 7 head 1: asm 0.131 run.c 8.78e-07 max 0.696 (limit 1.24e-05)
+    attention row pos 7 head 2: asm 0.657 run.c 1.68e-07 max 0.981 (limit 1.53e-05)
+    attention row pos 7 head 3: asm 0.976 run.c 2.88e-06 max 0.865 (limit 1.9e-05)
+    attention row pos 7 head 4: asm 0.536 run.c 7.05e-06 max 0.501 (limit 2.17e-05)
+    attention row pos 7 head 5: asm 1 run.c 1.71e-06 max 0.958 (limit 1.8e-05)
+    attention row pos 7 head 6: asm 1 run.c 1.8e-09 max 1 (limit 1.53e-05)
+    attention row pos 7 head 7: asm 0.878 run.c 7.87e-08 max 0.996 (limit 1.54e-05)
+    attention row pos 8 head 0: asm 0.765 run.c 5.08e-06 max 0.722 (limit 2.12e-05)
+    attention row pos 8 head 1: asm 0.485 run.c 8.84e-08 max 0.976 (limit 1.51e-05)
+    attention row pos 8 head 2: asm 0.0159 run.c 1.73e-07 max 0.98 (limit 1.53e-05)
+    attention row pos 8 head 3: asm 0.578 run.c 1.52e-06 max 0.594 (limit 1.21e-05)
+    attention row pos 8 head 4: asm 0.904 run.c 6.51e-07 max 0.913 (limit 1.52e-05)
+    attention row pos 8 head 5: asm 0.176 run.c 6.41e-07 max 0.799 (limit 1.35e-05)
+    attention row pos 8 head 6: asm 1 run.c 1.54e-08 max 1 (limit 1.53e-05)
+    attention row pos 8 head 7: asm 0.926 run.c 5.04e-07 max 0.953 (limit 1.55e-05)
+    attention row pos 9 head 0: asm 0.93 run.c 5.83e-07 max 0.931 (limit 1.54e-05)
+    attention row pos 9 head 1: asm 0.928 run.c 4.19e-07 max 0.974 (limit 1.57e-05)
+    attention row pos 9 head 2: asm 0.877 run.c 9.86e-07 max 0.877 (limit 1.54e-05)
+    attention row pos 9 head 3: asm 0.801 run.c 8.6e-08 max 0.987 (limit 1.52e-05)
+    attention row pos 9 head 4: asm 0.986 run.c 1.08e-06 max 0.697 (limit 1.28e-05)
+    attention row pos 9 head 5: asm 0.446 run.c 2.73e-07 max 0.932 (limit 1.48e-05)
+    attention row pos 9 head 6: asm 0.633 run.c 1.94e-06 max 0.49 (limit 1.14e-05)
+    attention row pos 9 head 7: asm 0.92 run.c 7.21e-08 max 0.921 (limit 1.42e-05)
+    attention row pos 10 head 0: asm 0.997 run.c 1.49e-06 max 0.866 (limit 1.62e-05)
+    attention row pos 10 head 1: asm 1 run.c 5.65e-09 max 1 (limit 1.53e-05)
+    attention row pos 10 head 2: asm 0.827 run.c 2.24e-06 max 0.827 (limit 1.71e-05)
+    attention row pos 10 head 3: asm 0.966 run.c 1.33e-08 max 1 (limit 1.53e-05)
+    attention row pos 10 head 4: asm 0.998 run.c 1.73e-07 max 0.941 (limit 1.47e-05)
+    attention row pos 10 head 5: asm 0.612 run.c 2.8e-07 max 0.969 (limit 1.53e-05)
+    attention row pos 10 head 6: asm 0.952 run.c 6.17e-07 max 0.965 (limit 1.6e-05)
+    attention row pos 10 head 7: asm 0.816 run.c 2.07e-06 max 0.65 (limit 1.41e-05)
+    attention row pos 11 head 0: asm 0.998 run.c 7.76e-08 max 0.998 (limit 1.54e-05)
+    attention row pos 11 head 1: asm 0.153 run.c 2.07e-07 max 0.968 (limit 1.52e-05)
+    attention row pos 11 head 2: asm 0.993 run.c 1.08e-07 max 0.988 (limit 1.53e-05)
+    attention row pos 11 head 3: asm 0.702 run.c 1.56e-06 max 0.539 (limit 1.13e-05)
+    attention row pos 11 head 4: asm 0.867 run.c 8.12e-08 max 1 (limit 1.54e-05)
+    attention row pos 11 head 5: asm 0.913 run.c 1.79e-07 max 0.965 (limit 1.51e-05)
+    attention row pos 11 head 6: asm 0.0519 run.c 3.4e-08 max 0.982 (limit 1.51e-05)
+    attention row pos 11 head 7: asm 0.617 run.c 6.72e-06 max 0.617 (limit 2.29e-05)
+    attention row pos 12 head 0: asm 0.968 run.c 6.72e-07 max 0.924 (limit 1.54e-05)
+    attention row pos 12 head 1: asm 0.988 run.c 1.77e-07 max 0.994 (limit 1.55e-05)
+    attention row pos 12 head 2: asm 0.827 run.c 4.78e-06 max 0.774 (limit 2.14e-05)
+    attention row pos 12 head 3: asm 0.723 run.c 2.47e-06 max 0.724 (limit 1.6e-05)
+    attention row pos 12 head 4: asm 0.905 run.c 1.95e-07 max 0.905 (limit 1.42e-05)
+    attention row pos 12 head 5: asm 0.899 run.c 9.96e-07 max 0.899 (limit 1.57e-05)
+    attention row pos 12 head 6: asm 0.528 run.c 3.33e-06 max 0.505 (limit 1.44e-05)
+    attention row pos 12 head 7: asm 0.763 run.c 2.6e-06 max 0.764 (limit 1.69e-05)
+    pos 12: chose 35, scalar chose 18; true logits -0.299282035 vs 8.45555396, errors 8.42 + 1.01e-05
+    attention row pos 13 head 0: asm 0.528 run.c 6.18e-07 max 0.442 (limit 7.99e-06)
+    attention row pos 13 head 1: asm 0.776 run.c 3.25e-07 max 0.783 (limit 1.26e-05)
+    attention row pos 13 head 2: asm 0.277 run.c 1.41e-06 max 0.69 (limit 1.34e-05)
+    attention row pos 13 head 3: asm 0.813 run.c 2.99e-06 max 0.826 (limit 1.86e-05)
+    attention row pos 13 head 4: asm 1 run.c 6.73e-08 max 1 (limit 1.54e-05)
+    attention row pos 13 head 5: asm 0.822 run.c 1.41e-07 max 0.829 (limit 1.29e-05)
+    attention row pos 13 head 6: asm 0.695 run.c 1.01e-08 max 1 (limit 1.53e-05)
+    attention row pos 13 head 7: asm 0.933 run.c 1.42e-06 max 0.86 (limit 1.6e-05)
+    attention row pos 14 head 0: asm 0.83 run.c 3.29e-06 max 0.694 (limit 1.72e-05)
+    attention row pos 14 head 1: asm 0.563 run.c 9.03e-06 max 0.566 (limit 2.67e-05)
+    attention row pos 14 head 2: asm 0.996 run.c 5.17e-08 max 0.996 (limit 1.53e-05)
+    attention row pos 14 head 3: asm 0.938 run.c 2.5e-06 max 0.645 (limit 1.48e-05)
+    attention row pos 14 head 4: asm 0.296 run.c 1.44e-06 max 0.486 (limit 1.03e-05)
+    attention row pos 14 head 5: asm 0.973 run.c 5.99e-07 max 0.973 (limit 1.6e-05)
+    attention row pos 14 head 6: asm 0.986 run.c 2.89e-08 max 1 (limit 1.53e-05)
+    attention row pos 14 head 7: asm 0.5 run.c 4.77e-06 max 0.501 (limit 1.72e-05)
+    attention row pos 15 head 0: asm 0.999 run.c 5.18e-09 max 0.999 (limit 1.53e-05)
+    attention row pos 15 head 1: asm 0.992 run.c 5.18e-08 max 0.995 (limit 1.53e-05)
+    attention row pos 15 head 2: asm 0.962 run.c 5.23e-07 max 0.967 (limit 1.58e-05)
+    attention row pos 15 head 3: asm 0.00322 run.c 7.22e-08 max 1 (limit 1.54e-05)
+    attention row pos 15 head 4: asm 0.602 run.c 3.52e-06 max 0.549 (limit 1.54e-05)
+    attention row pos 15 head 5: asm 0.731 run.c 3.73e-06 max 0.724 (limit 1.85e-05)
+    attention row pos 15 head 6: asm 0.598 run.c 6.63e-07 max 0.598 (limit 1.05e-05)
+    attention row pos 15 head 7: asm 0.83 run.c 3.27e-06 max 0.831 (limit 1.92e-05)
+FAIL tests/harness/kernel_test.c:1124: valid_gqa_unshared.bin: logits not bit-identical to the exact model
+FAIL tests/harness/kernel_test.c:1125: valid_gqa_unshared.bin: KV cache not bit-identical to the exact model
+FAIL tests/harness/kernel_test.c:1126: valid_gqa_unshared.bin: logits violate the per-position criterion at 16 positions
+FAIL tests/harness/kernel_test.c:1127: valid_gqa_unshared.bin: 64 (position, layer, K/V) rows violate the criterion
+FAIL tests/harness/kernel_test.c:1128: valid_gqa_unshared.bin: 120 (position, head) attention rows violate the criterion
+FAIL tests/harness/kernel_test.c:1148: valid_gqa_unshared.bin: logits violate the criterion vs the scalar engine at 16 positions
+FAIL tests/harness/kernel_test.c:1150: valid_gqa_unshared.bin: 64 K/V rows violate the criterion vs the scalar engine
+FAIL tests/harness/kernel_test.c:1151: valid_gqa_unshared.bin: 120 attention rows violate the criterion vs the scalar engine
+FAIL tests/harness/kernel_test.c:1153: valid_gqa_unshared.bin: 1 argmax choices differ from the scalar engine without a true tie
+    attention row pos 1 head 0: asm 0.00578 run.c 1.22e-08 max 0.978 (limit 1.49e-05)
+    attention row pos 1 head 1: asm 0.131 run.c 2.03e-07 max 0.695 (limit 1.1e-05)
+    attention row pos 1 head 2: asm 0.0788 run.c 5.04e-08 max 0.974 (limit 1.5e-05)
+    attention row pos 1 head 3: asm 0.278 run.c 2.11e-07 max 0.564 (limit 9.03e-06)
+    attention row pos 2 head 0: asm 0.048 run.c 1.59e-07 max 0.628 (limit 9.9e-06)
+    attention row pos 2 head 1: asm 0.366 run.c 1.94e-08 max 0.69 (limit 1.06e-05)
+    attention row pos 2 head 2: asm 0.0187 run.c 1.08e-07 max 0.561 (limit 8.78e-06)
+    attention row pos 2 head 3: asm 0.149 run.c 6.65e-08 max 0.883 (limit 1.36e-05)
+    attention row pos 3 head 0: asm 0.0357 run.c 8.01e-08 max 0.943 (limit 1.46e-05)
+    attention row pos 3 head 1: asm 0.177 run.c 1.41e-07 max 0.698 (limit 1.09e-05)
+    attention row pos 3 head 2: asm 0.319 run.c 5.57e-08 max 0.506 (limit 7.84e-06)
+    attention row pos 3 head 3: asm 0.444 run.c 4.56e-08 max 0.481 (limit 7.43e-06)
+    attention row pos 4 head 0: asm 0.324 run.c 3.99e-08 max 0.754 (limit 1.16e-05)
+    attention row pos 4 head 1: asm 0.162 run.c 3.06e-07 max 0.597 (limit 9.73e-06)
+    attention row pos 4 head 2: asm 0.19 run.c 4.42e-08 max 0.925 (limit 1.42e-05)
+    attention row pos 4 head 3: asm 0.487 run.c 3.25e-07 max 0.66 (limit 1.07e-05)
+    attention row pos 5 head 0: asm 0.162 run.c 3.03e-07 max 0.674 (limit 1.09e-05)
+    attention row pos 5 head 1: asm 0.264 run.c 4.56e-08 max 0.977 (limit 1.5e-05)
+    attention row pos 5 head 2: asm 0.184 run.c 8.86e-08 max 0.525 (limit 8.2e-06)
+    attention row pos 5 head 3: asm 0.125 run.c 6.48e-08 max 0.855 (limit 1.32e-05)
+    attention row pos 6 head 0: asm 0.0957 run.c 2.23e-07 max 0.858 (limit 1.35e-05)
+    attention row pos 6 head 1: asm 0.295 run.c 2.18e-07 max 0.496 (limit 8.01e-06)
+    attention row pos 6 head 2: asm 0.258 run.c 9.34e-08 max 0.755 (limit 1.17e-05)
+    attention row pos 6 head 3: asm 0.267 run.c 2.51e-07 max 0.73 (limit 1.16e-05)
+    attention row pos 7 head 0: asm 0.265 run.c 6.24e-08 max 0.484 (limit 7.51e-06)
+    attention row pos 7 head 1: asm 0.387 run.c 2.38e-07 max 0.548 (limit 8.83e-06)
+    attention row pos 7 head 2: asm 0.382 run.c 2.44e-07 max 0.61 (limit 9.8e-06)
+    attention row pos 7 head 3: asm 0.28 run.c 3.64e-08 max 0.492 (limit 7.58e-06)
+FAIL tests/harness/kernel_test.c:1124: valid_mqa_shared.bin: logits not bit-identical to the exact model
+FAIL tests/harness/kernel_test.c:1125: valid_mqa_shared.bin: KV cache not bit-identical to the exact model
+FAIL tests/harness/kernel_test.c:1126: valid_mqa_shared.bin: logits violate the per-position criterion at 8 positions
+FAIL tests/harness/kernel_test.c:1127: valid_mqa_shared.bin: 16 (position, layer, K/V) rows violate the criterion
+FAIL tests/harness/kernel_test.c:1128: valid_mqa_shared.bin: 28 (position, head) attention rows violate the criterion
+FAIL tests/harness/kernel_test.c:1148: valid_mqa_shared.bin: logits violate the criterion vs the scalar engine at 8 positions
+FAIL tests/harness/kernel_test.c:1150: valid_mqa_shared.bin: 16 K/V rows violate the criterion vs the scalar engine
+FAIL tests/harness/kernel_test.c:1151: valid_mqa_shared.bin: 28 attention rows violate the criterion vs the scalar engine
+    attention row pos 1 head 0: asm 0.0389 run.c 2.04e-07 max 0.939 (limit 1.47e-05)
+    attention row pos 1 head 1: asm 0.00541 run.c 8.35e-09 max 0.956 (limit 1.46e-05)
+    attention row pos 1 head 2: asm 0.00781 run.c 4.52e-08 max 0.84 (limit 1.29e-05)
+    attention row pos 1 head 3: asm 0.0103 run.c 2.12e-07 max 0.638 (limit 1.02e-05)
+    attention row pos 1 head 4: asm 0.0244 run.c 2.76e-07 max 0.79 (limit 1.26e-05)
+    attention row pos 1 head 5: asm 0.0492 run.c 1.88e-07 max 0.797 (limit 1.25e-05)
+    attention row pos 2 head 0: asm 0.0599 run.c 4.19e-07 max 0.729 (limit 1.2e-05)
+    attention row pos 2 head 1: asm 0.0173 run.c 7.94e-08 max 0.922 (limit 1.42e-05)
+    attention row pos 2 head 2: asm 0.117 run.c 6.6e-07 max 0.513 (limit 9.15e-06)
+    attention row pos 2 head 3: asm 0.0752 run.c 6.66e-07 max 0.468 (limit 8.47e-06)
+    attention row pos 2 head 4: asm 0.0543 run.c 2.05e-08 max 0.793 (limit 1.21e-05)
+    attention row pos 2 head 5: asm 0.127 run.c 5.3e-07 max 0.648 (limit 1.1e-05)
+    attention row pos 3 head 0: asm 0.178 run.c 1.42e-07 max 0.519 (limit 8.2e-06)
+    attention row pos 3 head 1: asm 0.0226 run.c 1.86e-07 max 0.894 (limit 1.4e-05)
+    attention row pos 3 head 2: asm 0.191 run.c 4.58e-07 max 0.49 (limit 8.39e-06)
+    attention row pos 3 head 3: asm 0.0241 run.c 5.7e-07 max 0.816 (limit 1.36e-05)
+    attention row pos 3 head 4: asm 0.0103 run.c 9.05e-08 max 0.839 (limit 1.3e-05)
+    attention row pos 3 head 5: asm 0.13 run.c 1.01e-07 max 0.777 (limit 1.21e-05)
+    attention row pos 4 head 0: asm 0.124 run.c 6.66e-07 max 0.704 (limit 1.21e-05)
+    attention row pos 4 head 1: asm 0.0166 run.c 2.63e-07 max 0.846 (limit 1.34e-05)
+    attention row pos 4 head 2: asm 0.0386 run.c 9.47e-08 max 0.895 (limit 1.38e-05)
+    attention row pos 4 head 3: asm 0.101 run.c 4.1e-07 max 0.612 (limit 1.02e-05)
+    attention row pos 4 head 4: asm 0.0138 run.c 2.14e-07 max 0.717 (limit 1.14e-05)
+    attention row pos 4 head 5: asm 0.0332 run.c 1.28e-07 max 0.863 (limit 1.34e-05)
+    attention row pos 5 head 0: asm 0.0419 run.c 2.13e-07 max 0.498 (limit 8.02e-06)
+    attention row pos 5 head 1: asm 0.019 run.c 2.8e-07 max 0.72 (limit 1.16e-05)
+    attention row pos 5 head 2: asm 0.0304 run.c 9.23e-08 max 0.921 (limit 1.42e-05)
+    attention row pos 5 head 3: asm 0.0319 run.c 4.89e-07 max 0.491 (limit 8.47e-06)
+    attention row pos 5 head 4: asm 0.0189 run.c 1.82e-07 max 0.587 (limit 9.33e-06)
+    attention row pos 5 head 5: asm 0.017 run.c 3.07e-07 max 0.631 (limit 1.02e-05)
+    attention row pos 6 head 0: asm 0.0492 run.c 3.7e-07 max 0.396 (limit 6.79e-06)
+    attention row pos 6 head 1: asm 0.00726 run.c 2.75e-07 max 0.765 (limit 1.22e-05)
+    attention row pos 6 head 2: asm 0.0458 run.c 2.04e-07 max 0.735 (limit 1.16e-05)
+    attention row pos 6 head 3: asm 0.0982 run.c 4.54e-07 max 0.408 (limit 7.13e-06)
+    attention row pos 6 head 4: asm 0.0329 run.c 2.02e-07 max 0.758 (limit 1.2e-05)
+    attention row pos 6 head 5: asm 0.0785 run.c 2.06e-07 max 0.445 (limit 7.2e-06)
+    attention row pos 7 head 0: asm 0.0273 run.c 3.46e-07 max 0.279 (limit 4.95e-06)
+    attention row pos 7 head 1: asm 0.0135 run.c 7.27e-08 max 0.7 (limit 1.08e-05)
+    attention row pos 7 head 2: asm 0.0607 run.c 4.79e-07 max 0.657 (limit 1.1e-05)
+    attention row pos 7 head 3: asm 0.0576 run.c 2.74e-07 max 0.655 (limit 1.05e-05)
+    attention row pos 7 head 4: asm 0.0139 run.c 2.01e-07 max 0.406 (limit 6.59e-06)
+    attention row pos 7 head 5: asm 0.0139 run.c 2.8e-07 max 0.417 (limit 6.93e-06)
+    attention row pos 8 head 0: asm 0.0652 run.c 2.56e-07 max 0.422 (limit 6.95e-06)
+    attention row pos 8 head 1: asm 0.0754 run.c 1.58e-07 max 0.69 (limit 1.08e-05)
+    attention row pos 8 head 2: asm 0.0177 run.c 2.3e-07 max 0.551 (limit 8.87e-06)
+    attention row pos 8 head 3: asm 0.0463 run.c 6.82e-08 max 0.355 (limit 5.55e-06)
+    attention row pos 8 head 4: asm 0.012 run.c 2.02e-07 max 0.347 (limit 5.7e-06)
+    attention row pos 8 head 5: asm 0.0457 run.c 8.88e-08 max 0.862 (limit 1.33e-05)
+    attention row pos 9 head 0: asm 0.115 run.c 5.86e-07 max 0.255 (limit 5.06e-06)
+    attention row pos 9 head 1: asm 0.0409 run.c 1.74e-07 max 0.629 (limit 9.95e-06)
+    attention row pos 9 head 2: asm 0.0534 run.c 6.66e-07 max 0.362 (limit 6.85e-06)
+    attention row pos 9 head 3: asm 0.0777 run.c 3.28e-07 max 0.367 (limit 6.26e-06)
+    attention row pos 9 head 4: asm 0.0212 run.c 1.5e-07 max 0.622 (limit 9.79e-06)
+    attention row pos 9 head 5: asm 0.0379 run.c 4.76e-08 max 0.834 (limit 1.28e-05)
+    attention row pos 10 head 0: asm 0.0889 run.c 4.87e-07 max 0.517 (limit 8.87e-06)
+    attention row pos 10 head 1: asm 0.0193 run.c 1.87e-07 max 0.67 (limit 1.06e-05)
+    attention row pos 10 head 2: asm 0.0424 run.c 1.79e-07 max 0.479 (limit 7.66e-06)
+    attention row pos 10 head 3: asm 0.0851 run.c 4.46e-07 max 0.555 (limit 9.37e-06)
+    attention row pos 10 head 4: asm 0.0865 run.c 9.7e-08 max 0.408 (limit 6.43e-06)
+    attention row pos 10 head 5: asm 0.0338 run.c 1.67e-07 max 0.538 (limit 8.54e-06)
+    attention row pos 11 head 0: asm 0.0824 run.c 4.72e-07 max 0.296 (limit 5.46e-06)
+    attention row pos 11 head 1: asm 0.0625 run.c 1.71e-07 max 0.543 (limit 8.62e-06)
+    attention row pos 11 head 2: asm 0.0419 run.c 4.82e-08 max 0.847 (limit 1.3e-05)
+    attention row pos 11 head 3: asm 0.0484 run.c 1.81e-07 max 0.243 (limit 4.07e-06)
+    attention row pos 11 head 4: asm 0.0501 run.c 1.56e-07 max 0.346 (limit 5.59e-06)
+    attention row pos 11 head 5: asm 0.0707 run.c 3.12e-07 max 0.479 (limit 7.93e-06)
+    attention row pos 12 head 0: asm 0.0808 run.c 4.81e-07 max 0.574 (limit 9.72e-06)
+    attention row pos 12 head 1: asm 0.0728 run.c 1.08e-07 max 0.497 (limit 7.8e-06)
+    attention row pos 12 head 2: asm 0.101 run.c 2.68e-07 max 0.361 (limit 6.05e-06)
+    attention row pos 12 head 3: asm 0.0418 run.c 1.76e-07 max 0.384 (limit 6.22e-06)
+    attention row pos 12 head 4: asm 0.0413 run.c 2.03e-07 max 0.246 (limit 4.17e-06)
+    attention row pos 12 head 5: asm 0.0621 run.c 2.52e-07 max 0.29 (limit 4.93e-06)
+    attention row pos 13 head 0: asm 0.116 run.c 6.13e-07 max 0.363 (limit 6.76e-06)
+    attention row pos 13 head 1: asm 0.0879 run.c 1.71e-07 max 0.658 (limit 1.04e-05)
+    attention row pos 13 head 2: asm 0.0279 run.c 3.9e-07 max 0.37 (limit 6.43e-06)
+    attention row pos 13 head 3: asm 0.105 run.c 1.43e-07 max 0.759 (limit 1.19e-05)
+    attention row pos 13 head 4: asm 0.121 run.c 2.29e-07 max 0.265 (limit 4.51e-06)
+    attention row pos 13 head 5: asm 0.0807 run.c 2.39e-07 max 0.397 (limit 6.54e-06)
+    attention row pos 14 head 0: asm 0.0747 run.c 8.2e-08 max 0.26 (limit 4.13e-06)
+    attention row pos 14 head 1: asm 0.0753 run.c 7.8e-08 max 0.565 (limit 8.78e-06)
+    attention row pos 14 head 2: asm 0.0323 run.c 3.99e-07 max 0.446 (limit 7.6e-06)
+    attention row pos 14 head 3: asm 0.0312 run.c 1.73e-07 max 0.382 (limit 6.18e-06)
+    attention row pos 14 head 4: asm 0.0359 run.c 2.59e-07 max 0.253 (limit 4.38e-06)
+    attention row pos 14 head 5: asm 0.0777 run.c 1.75e-07 max 0.444 (limit 7.13e-06)
+    attention row pos 15 head 0: asm 0.056 run.c 2.54e-07 max 0.391 (limit 6.47e-06)
+    attention row pos 15 head 1: asm 0.0468 run.c 7.52e-08 max 0.496 (limit 7.72e-06)
+    attention row pos 15 head 2: asm 0.0603 run.c 4.09e-07 max 0.356 (limit 6.26e-06)
+    attention row pos 15 head 3: asm 0.0781 run.c 1.4e-07 max 0.353 (limit 5.66e-06)
+    attention row pos 15 head 4: asm 0.0433 run.c 2.32e-07 max 0.275 (limit 4.66e-06)
+    attention row pos 15 head 5: asm 0.0335 run.c 1.51e-07 max 0.29 (limit 4.72e-06)
+FAIL tests/harness/kernel_test.c:1124: stories15M: logits not bit-identical to the exact model
+FAIL tests/harness/kernel_test.c:1125: stories15M: KV cache not bit-identical to the exact model
+FAIL tests/harness/kernel_test.c:1126: stories15M: logits violate the per-position criterion at 16 positions
+FAIL tests/harness/kernel_test.c:1127: stories15M: 192 (position, layer, K/V) rows violate the criterion
+FAIL tests/harness/kernel_test.c:1128: stories15M: 90 (position, head) attention rows violate the criterion
+FAIL tests/harness/kernel_test.c:1148: stories15M: logits violate the criterion vs the scalar engine at 16 positions
+FAIL tests/harness/kernel_test.c:1150: stories15M: 192 K/V rows violate the criterion vs the scalar engine
+FAIL tests/harness/kernel_test.c:1151: stories15M: 90 attention rows violate the criterion vs the scalar engine
+
+MUTANT 96
+status=1
+build: production (AdvSIMD matmul, A=2)
+math functions (quick mode)
+  expf: 65536 inputs (every 65537th float bit pattern), max 0 ulp vs (float)glibc exp((double)x), 0 disagreements
+  exp (double): 250000 inputs on [-745.2, 709.79], max 1 ulp vs glibc exp
+  sincos: 60000 inputs on |x| < 2^20 (incl. near k*pi/2), max abs error 1.11e-16 vs glibc sin/cos
+  rope stories15M (hs 48, ctx 256)      12288 entries: max |err| vs binary128 2.98e-08 (1.00 of bound); vs run.c 9.54e-06 (0.26 of bound)
+  rope rope_hs150.bin (hs 150, ctx 112)     16800 entries: max |err| vs binary128 2.98e-08 (1.00 of bound); vs run.c 7.21e-06 (0.28 of bound)
+  rope hs 128, ctx 4096 (Llama-2)      524288 entries: max |err| vs binary128 2.98e-08 (1.00 of bound); vs run.c 0.000239 (0.22 of bound)
+kernels
+  guarded matmul: 1306 cases (x, w, xout against PROT_NONE pages, end- and start-flush), 0 bad
+  guarded attention: 80 cases (q, K/V cache, att, xb against PROT_NONE pages), 0 bad
+forward pass
+  forward valid_gqa_unshared.bin  16 positions: logits bit-identical to the exact model at 16/16, KV at 16/16; argmax mismatches vs run.c 0
+    max |err| vs double oracle   logits: asm 1.03e-05 run.c 2.19e-05 (|max| 9.27)   KV: asm 5.55e-06 run.c 1.28e-05   att: asm 4.07e-06 run.c 9.03e-06
+    per-position checks: 16 logit vectors, 64 KV rows, 128 attention rows; 0 non-finite values
+    largest local relative error (err/max|value|), asm vs run.c:  logits 1.9e-06 / 3.6e-06   KV 1.2e-06 / 1.8e-06   att 8.1e-06 / 1.6e-05   (floor 2^-16 = 1.5e-05)
+    vs scalar engine: max |err| vs double  logits 1.03e-05 / 1.75e-05   KV 5.55e-06 / 1.21e-05   att 4.07e-06 / 9.45e-06  (this build / scalar);  argmax differences 0 (unexplained 0)
+  forward valid_mqa_shared.bin   8 positions: logits bit-identical to the exact model at 8/8, KV at 8/8; argmax mismatches vs run.c 0
+    max |err| vs double oracle   logits: asm 2.4e-06 run.c 3.03e-06 (|max| 5.6)   KV: asm 4.79e-07 run.c 5.46e-07   att: asm 2.05e-07 run.c 3.25e-07
+    per-position checks: 8 logit vectors, 16 KV rows, 32 attention rows; 0 non-finite values
+    largest local relative error (err/max|value|), asm vs run.c:  logits 1.1e-06 / 1e-06   KV 1.9e-07 / 3e-07   att 4.3e-07 / 5.1e-07   (floor 2^-16 = 1.5e-05)
+    vs scalar engine: max |err| vs double  logits 2.4e-06 / 2.57e-06   KV 4.79e-07 / 5.46e-07   att 2.05e-07 / 3.25e-07  (this build / scalar);  argmax differences 0 (unexplained 0)
+  forward stories15M        16 positions: logits bit-identical to the exact model at 16/16, KV at 16/16; argmax mismatches vs run.c 0
+    max |err| vs double oracle   logits: asm 1.36e-05 run.c 3.45e-05 (|max| 25.4)   KV: asm 4.75e-06 run.c 1.11e-05   att: asm 1.03e-06 run.c 6.66e-07
+    per-position checks: 16 logit vectors, 192 KV rows, 96 attention rows; 0 non-finite values
+    largest local relative error (err/max|value|), asm vs run.c:  logits 1e-06 / 2.8e-06   KV 9.9e-07 / 2e-06   att 2.1e-06 / 2.3e-06   (floor 2^-16 = 1.5e-05)
+    vs scalar engine: max |err| vs double  logits 1.36e-05 / 3.65e-05   KV 4.75e-06 / 8.2e-06   att 1.03e-06 / 1.11e-06  (this build / scalar);  argmax differences 0 (unexplained 0)
+kernel tests: 468 passed, 55 failed, 204 ABI-checked calls into assembly
+FAIL: llm_matmul violated AAPCS64 (clobber mask 0x400)
+FAIL: llm_matmul violated AAPCS64 (clobber mask 0x400)
+FAIL: llm_matmul violated AAPCS64 (clobber mask 0x400)
+FAIL: llm_matmul violated AAPCS64 (clobber mask 0x400)
+FAIL: llm_matmul violated AAPCS64 (clobber mask 0xc00)
+FAIL: llm_matmul violated AAPCS64 (clobber mask 0xc00)
+FAIL: llm_matmul violated AAPCS64 (clobber mask 0xc00)
+FAIL: llm_matmul violated AAPCS64 (clobber mask 0xc00)
+FAIL: llm_matmul violated AAPCS64 (clobber mask 0xc00)
+FAIL: llm_matmul violated AAPCS64 (clobber mask 0xc00)
+FAIL: llm_matmul violated AAPCS64 (clobber mask 0x400)
+FAIL: llm_matmul violated AAPCS64 (clobber mask 0xc00)
+FAIL: llm_matmul violated AAPCS64 (clobber mask 0xc00)
+FAIL: llm_matmul violated AAPCS64 (clobber mask 0xc00)
+FAIL: llm_matmul violated AAPCS64 (clobber mask 0xc00)
+FAIL: llm_forward violated AAPCS64 (clobber mask 0xc00)
+FAIL: llm_forward violated AAPCS64 (clobber mask 0xc00)
+FAIL: llm_forward violated AAPCS64 (clobber mask 0xc00)
+FAIL: llm_forward violated AAPCS64 (clobber mask 0xc00)
+FAIL: llm_forward violated AAPCS64 (clobber mask 0xc00)
+FAIL: llm_forward violated AAPCS64 (clobber mask 0xc00)
+FAIL: llm_forward violated AAPCS64 (clobber mask 0xc00)
+FAIL: llm_forward violated AAPCS64 (clobber mask 0xc00)
+FAIL: llm_forward violated AAPCS64 (clobber mask 0xc00)
+FAIL: llm_forward violated AAPCS64 (clobber mask 0xc00)
+FAIL: llm_forward violated AAPCS64 (clobber mask 0xc00)
+FAIL: llm_forward violated AAPCS64 (clobber mask 0xc00)
+FAIL: llm_forward violated AAPCS64 (clobber mask 0xc00)
+FAIL: llm_forward violated AAPCS64 (clobber mask 0xc00)
+FAIL: llm_forward violated AAPCS64 (clobber mask 0xc00)
+FAIL: llm_forward violated AAPCS64 (clobber mask 0xc00)
+FAIL: llm_forward violated AAPCS64 (clobber mask 0xc00)
+FAIL: llm_forward violated AAPCS64 (clobber mask 0xc00)
+FAIL: llm_forward violated AAPCS64 (clobber mask 0xc00)
+FAIL: llm_forward violated AAPCS64 (clobber mask 0xc00)
+FAIL: llm_forward violated AAPCS64 (clobber mask 0xc00)
+FAIL: llm_forward violated AAPCS64 (clobber mask 0xc00)
+FAIL: llm_forward violated AAPCS64 (clobber mask 0xc00)
+FAIL: llm_forward violated AAPCS64 (clobber mask 0xc00)
+FAIL: llm_forward violated AAPCS64 (clobber mask 0xc00)
+FAIL: llm_forward violated AAPCS64 (clobber mask 0xc00)
+FAIL: llm_forward violated AAPCS64 (clobber mask 0xc00)
+FAIL: llm_forward violated AAPCS64 (clobber mask 0xc00)
+FAIL: llm_forward violated AAPCS64 (clobber mask 0xc00)
+FAIL: llm_forward violated AAPCS64 (clobber mask 0xc00)
+FAIL: llm_forward violated AAPCS64 (clobber mask 0xc00)
+FAIL: llm_forward violated AAPCS64 (clobber mask 0xc00)
+FAIL: llm_forward violated AAPCS64 (clobber mask 0xc00)
+FAIL: llm_forward violated AAPCS64 (clobber mask 0xc00)
+FAIL: llm_forward violated AAPCS64 (clobber mask 0xc00)
+FAIL: llm_forward violated AAPCS64 (clobber mask 0xc00)
+FAIL: llm_forward violated AAPCS64 (clobber mask 0xc00)
+FAIL: llm_forward violated AAPCS64 (clobber mask 0xc00)
+FAIL: llm_forward violated AAPCS64 (clobber mask 0xc00)
+FAIL: llm_forward violated AAPCS64 (clobber mask 0xc00)
+
+MUTANT 97
+status=1
+build: production (AdvSIMD matmul, A=2)
+math functions (quick mode)
+  expf: 65536 inputs (every 65537th float bit pattern), max 0 ulp vs (float)glibc exp((double)x), 0 disagreements
+  exp (double): 250000 inputs on [-745.2, 709.79], max 1 ulp vs glibc exp
+  sincos: 60000 inputs on |x| < 2^20 (incl. near k*pi/2), max abs error 1.11e-16 vs glibc sin/cos
+  rope stories15M (hs 48, ctx 256)      12288 entries: max |err| vs binary128 2.98e-08 (1.00 of bound); vs run.c 9.54e-06 (0.26 of bound)
+  rope rope_hs150.bin (hs 150, ctx 112)     16800 entries: max |err| vs binary128 2.98e-08 (1.00 of bound); vs run.c 7.21e-06 (0.28 of bound)
+  rope hs 128, ctx 4096 (Llama-2)      524288 entries: max |err| vs binary128 2.98e-08 (1.00 of bound); vs run.c 0.000239 (0.22 of bound)
+kernels
+  guarded matmul: 1306 cases (x, w, xout against PROT_NONE pages, end- and start-flush), 1008 bad
+  guarded attention: 80 cases (q, K/V cache, att, xb against PROT_NONE pages), 0 bad
+forward pass
+  forward valid_gqa_unshared.bin  16 positions: logits bit-identical to the exact model at 0/16, KV at 0/16; argmax mismatches vs run.c 16
+    max |err| vs double oracle   logits: asm 13.6 run.c 2.19e-05 (|max| 9.27)   KV: asm 11.7 run.c 1.28e-05   att: asm 1 run.c 9.03e-06
+    per-position checks: 16 logit vectors, 64 KV rows, 128 attention rows; 0 non-finite values
+    largest local relative error (err/max|value|), asm vs run.c:  logits 1.7 / 3.6e-06   KV 2.9 / 1.8e-06   att 3 / 1.6e-05   (floor 2^-16 = 1.5e-05)
+    vs scalar engine: max |err| vs double  logits 13.6 / 1.75e-05   KV 11.7 / 1.21e-05   att 1 / 9.45e-06  (this build / scalar);  argmax differences 16 (unexplained 0)
+  forward valid_mqa_shared.bin   8 positions: logits bit-identical to the exact model at 0/8, KV at 0/8; argmax mismatches vs run.c 7
+    max |err| vs double oracle   logits: asm 8.17 run.c 3.03e-06 (|max| 5.6)   KV: asm 6.23 run.c 5.46e-07   att: asm 0.989 run.c 3.25e-07
+    per-position checks: 8 logit vectors, 16 KV rows, 32 attention rows; 0 non-finite values
+    largest local relative error (err/max|value|), asm vs run.c:  logits 1.9 / 1e-06   KV 3 / 3e-07   att 1.5 / 5.1e-07   (floor 2^-16 = 1.5e-05)
+    vs scalar engine: max |err| vs double  logits 8.17 / 2.57e-06   KV 6.23 / 5.46e-07   att 0.989 / 3.25e-07  (this build / scalar);  argmax differences 7 (unexplained 1)
+  forward stories15M        16 positions: logits bit-identical to the exact model at 0/16, KV at 0/16; argmax mismatches vs run.c 16
+    max |err| vs double oracle   logits: asm 30.4 run.c 3.45e-05 (|max| 25.4)   KV: asm 11.7 run.c 1.11e-05   att: asm 0.784 run.c 6.66e-07
+    per-position checks: 16 logit vectors, 192 KV rows, 96 attention rows; 0 non-finite values
+    largest local relative error (err/max|value|), asm vs run.c:  logits 2 / 2.8e-06   KV 2.4 / 2e-06   att 0.95 / 2.3e-06   (floor 2^-16 = 1.5e-05)
+    vs scalar engine: max |err| vs double  logits 30.4 / 3.65e-05   KV 11.7 / 8.2e-06   att 0.784 / 1.11e-06  (this build / scalar);  argmax differences 16 (unexplained 10)
+kernel tests: 422 passed, 46 failed, 204 ABI-checked calls into assembly
+FAIL tests/harness/kernel_test.c:645: matmul 1x7 not bit-identical to its exact model
+FAIL tests/harness/kernel_test.c:654: matmul 1x7 outside 2nuS bound vs run.c
+FAIL tests/harness/kernel_test.c:645: matmul 5x4 not bit-identical to its exact model
+FAIL tests/harness/kernel_test.c:654: matmul 5x4 outside 2nuS bound vs run.c
+FAIL tests/harness/kernel_test.c:645: matmul 16x16 not bit-identical to its exact model
+FAIL tests/harness/kernel_test.c:654: matmul 16x16 outside 2nuS bound vs run.c
+FAIL tests/harness/kernel_test.c:645: matmul 17x33 not bit-identical to its exact model
+FAIL tests/harness/kernel_test.c:654: matmul 17x33 outside 2nuS bound vs run.c
+FAIL tests/harness/kernel_test.c:645: matmul 288x288 not bit-identical to its exact model
+FAIL tests/harness/kernel_test.c:654: matmul 288x288 outside 2nuS bound vs run.c
+FAIL tests/harness/kernel_test.c:645: matmul 288x768 not bit-identical to its exact model
+FAIL tests/harness/kernel_test.c:654: matmul 288x768 outside 2nuS bound vs run.c
+FAIL tests/harness/kernel_test.c:645: matmul 768x288 not bit-identical to its exact model
+FAIL tests/harness/kernel_test.c:654: matmul 768x288 outside 2nuS bound vs run.c
+FAIL tests/harness/kernel_test.c:645: matmul 288x1000 not bit-identical to its exact model
+FAIL tests/harness/kernel_test.c:654: matmul 288x1000 outside 2nuS bound vs run.c
+FAIL tests/harness/kernel_test.c:682: matmul with every buffer at offset 1 floats
+FAIL tests/harness/kernel_test.c:682: matmul with every buffer at offset 2 floats
+FAIL tests/harness/kernel_test.c:682: matmul with every buffer at offset 3 floats
+    guarded matmul n=1 d=2 end-flush: fault or mismatch
+    guarded matmul n=1 d=3 end-flush: fault or mismatch
+    guarded matmul n=1 d=4 end-flush: fault or mismatch
+    guarded matmul n=1 d=5 end-flush: fault or mismatch
+    guarded matmul n=1 d=7 end-flush: fault or mismatch
+FAIL tests/harness/kernel_test.c:770: guarded matmul: 1008 of 1306 cases faulted or mismatched
+    attention row pos 1 head 0: asm 0.969 run.c 2.66e-08 max 0.996 (limit 1.53e-05)
+    attention row pos 1 head 1: asm 0.944 run.c 1.24e-06 max 0.946 (limit 1.69e-05)
+    attention row pos 1 head 2: asm 0.00671 run.c 2.73e-07 max 0.983 (limit 1.55e-05)
+    attention row pos 1 head 3: asm 0.312 run.c 3.16e-07 max 0.637 (limit 1.03e-05)
+    attention row pos 1 head 4: asm 0.000176 run.c 1.81e-08 max 1 (limit 1.53e-05)
+    attention row pos 1 head 5: asm 0.674 run.c 2.5e-07 max 0.926 (limit 1.46e-05)
+    attention row pos 1 head 6: asm 0.0156 run.c 2.78e-08 max 1 (limit 1.53e-05)
+    attention row pos 1 head 7: asm 0.544 run.c 1.14e-07 max 0.992 (limit 1.54e-05)
+    attention row pos 2 head 0: asm 0.785 run.c 6.35e-07 max 0.965 (limit 1.6e-05)
+    attention row pos 2 head 1: asm 0.908 run.c 2.44e-08 max 1 (limit 1.53e-05)
+    attention row pos 2 head 2: asm 0.987 run.c 2.14e-08 max 0.986 (limit 1.51e-05)
+    attention row pos 2 head 3: asm 0.994 run.c 5.29e-08 max 0.997 (limit 1.53e-05)
+    attention row pos 2 head 4: asm 0.0548 run.c 7.18e-08 max 1 (limit 1.54e-05)
+    attention row pos 2 head 5: asm 0.00296 run.c 1.64e-08 max 1 (limit 1.53e-05)
+    attention row pos 2 head 6: asm 0.0971 run.c 2.6e-07 max 0.899 (limit 1.42e-05)
+    attention row pos 2 head 7: asm 0.884 run.c 8.19e-08 max 0.992 (limit 1.53e-05)
+    attention row pos 3 head 0: asm 0.997 run.c 3.01e-08 max 0.997 (limit 1.53e-05)
+    attention row pos 3 head 1: asm 0.978 run.c 2.03e-07 max 0.893 (limit 1.4e-05)
+    attention row pos 3 head 2: asm 0.417 run.c 4.99e-06 max 0.539 (limit 1.82e-05)
+    attention row pos 3 head 3: asm 0.847 run.c 6.32e-08 max 0.996 (limit 1.53e-05)
+    attention row pos 3 head 4: asm 0.00821 run.c 7.38e-09 max 1 (limit 1.53e-05)
+    attention row pos 3 head 5: asm 0.0624 run.c 1.05e-07 max 0.937 (limit 1.45e-05)
+    attention row pos 3 head 6: asm 0.657 run.c 1.08e-06 max 0.657 (limit 1.22e-05)
+    attention row pos 3 head 7: asm 0.0492 run.c 2.58e-08 max 1 (limit 1.53e-05)
+    attention row pos 4 head 0: asm 0.97 run.c 4.05e-06 max 0.714 (limit 1.9e-05)
+    attention row pos 4 head 1: asm 0.232 run.c 1.41e-06 max 0.768 (limit 1.45e-05)
+    attention row pos 4 head 2: asm 0.964 run.c 6.96e-07 max 0.947 (limit 1.58e-05)
+    attention row pos 4 head 3: asm 0.92 run.c 3.41e-06 max 0.596 (limit 1.59e-05)
+    attention row pos 4 head 4: asm 0.924 run.c 4.98e-07 max 0.888 (limit 1.46e-05)
+    attention row pos 4 head 5: asm 0.994 run.c 1.49e-08 max 0.995 (limit 1.52e-05)
+    attention row pos 4 head 6: asm 0.996 run.c 8.38e-07 max 0.95 (limit 1.62e-05)
+    attention row pos 4 head 7: asm 0.992 run.c 4.08e-07 max 0.972 (limit 1.56e-05)
+    attention row pos 5 head 0: asm 0.775 run.c 7.32e-08 max 0.776 (limit 1.2e-05)
+    attention row pos 5 head 1: asm 1 run.c 8.47e-07 max 0.676 (limit 1.2e-05)
+    attention row pos 5 head 2: asm 1 run.c 1.53e-07 max 0.975 (limit 1.52e-05)
+    attention row pos 5 head 3: asm 0.976 run.c 1.5e-07 max 0.94 (limit 1.46e-05)
+    attention row pos 5 head 4: asm 0.543 run.c 5.06e-07 max 0.453 (limit 7.93e-06)
+    attention row pos 5 head 5: asm 0.996 run.c 9.35e-07 max 0.758 (limit 1.34e-05)
+    attention row pos 5 head 6: asm 1 run.c 2.56e-08 max 1 (limit 1.53e-05)
+    attention row pos 5 head 7: asm 0.972 run.c 1.86e-06 max 0.324 (limit 8.68e-06)
+    attention row pos 6 head 0: asm 0.109 run.c 3.05e-07 max 0.973 (limit 1.55e-05)
+    attention row pos 6 head 1: asm 0.786 run.c 4.76e-07 max 0.799 (limit 1.31e-05)
+    attention row pos 6 head 2: asm 0.933 run.c 5.2e-08 max 0.73 (limit 1.12e-05)
+    attention row pos 6 head 3: asm 0.611 run.c 6.7e-07 max 0.955 (limit 1.59e-05)
+    attention row pos 6 head 4: asm 0.983 run.c 8.42e-07 max 0.876 (limit 1.51e-05)
+    attention row pos 6 head 5: asm 0.996 run.c 1.58e-09 max 1 (limit 1.53e-05)
+    attention row pos 6 head 6: asm 0.371 run.c 2e-06 max 0.591 (limit 1.3e-05)
+    attention row pos 6 head 7: asm 1 run.c 6.05e-08 max 1 (limit 1.54e-05)
+    attention row pos 7 head 0: asm 0.519 run.c 2.44e-06 max 0.523 (limit 1.29e-05)
+    attention row pos 7 head 1: asm 0.298 run.c 8.78e-07 max 0.696 (limit 1.24e-05)
+    attention row pos 7 head 2: asm 0.975 run.c 1.68e-07 max 0.981 (limit 1.53e-05)
+    attention row pos 7 head 3: asm 0.886 run.c 2.88e-06 max 0.865 (limit 1.9e-05)
+    attention row pos 7 head 4: asm 0.588 run.c 7.05e-06 max 0.501 (limit 2.17e-05)
+    attention row pos 7 head 5: asm 0.936 run.c 1.71e-06 max 0.958 (limit 1.8e-05)
+    attention row pos 7 head 6: asm 0.54 run.c 1.8e-09 max 1 (limit 1.53e-05)
+    attention row pos 7 head 7: asm 0.993 run.c 7.87e-08 max 0.996 (limit 1.54e-05)
+    attention row pos 8 head 0: asm 0.72 run.c 5.08e-06 max 0.722 (limit 2.12e-05)
+    attention row pos 8 head 1: asm 0.994 run.c 8.84e-08 max 0.976 (limit 1.51e-05)
+    attention row pos 8 head 2: asm 0.98 run.c 1.73e-07 max 0.98 (limit 1.53e-05)
+    attention row pos 8 head 3: asm 0.755 run.c 1.52e-06 max 0.594 (limit 1.21e-05)
+    attention row pos 8 head 4: asm 1 run.c 6.51e-07 max 0.913 (limit 1.52e-05)
+    attention row pos 8 head 5: asm 0.719 run.c 6.41e-07 max 0.799 (limit 1.35e-05)
+    attention row pos 8 head 6: asm 0.999 run.c 1.54e-08 max 1 (limit 1.53e-05)
+    attention row pos 8 head 7: asm 0.995 run.c 5.04e-07 max 0.953 (limit 1.55e-05)
+    attention row pos 9 head 0: asm 0.0628 run.c 5.83e-07 max 0.931 (limit 1.54e-05)
+    attention row pos 9 head 1: asm 1 run.c 4.19e-07 max 0.974 (limit 1.57e-05)
+    attention row pos 9 head 2: asm 0.877 run.c 9.86e-07 max 0.877 (limit 1.54e-05)
+    attention row pos 9 head 3: asm 0.987 run.c 8.6e-08 max 0.987 (limit 1.52e-05)
+    attention row pos 9 head 4: asm 0.697 run.c 1.08e-06 max 0.697 (limit 1.28e-05)
+    attention row pos 9 head 5: asm 1 run.c 2.73e-07 max 0.932 (limit 1.48e-05)
+    attention row pos 9 head 6: asm 0.933 run.c 1.94e-06 max 0.49 (limit 1.14e-05)
+    attention row pos 9 head 7: asm 0.92 run.c 7.21e-08 max 0.921 (limit 1.42e-05)
+    attention row pos 10 head 0: asm 0.997 run.c 1.49e-06 max 0.866 (limit 1.62e-05)
+    attention row pos 10 head 1: asm 0.997 run.c 5.65e-09 max 1 (limit 1.53e-05)
+    attention row pos 10 head 2: asm 0.919 run.c 2.24e-06 max 0.827 (limit 1.71e-05)
+    attention row pos 10 head 3: asm 1 run.c 1.33e-08 max 1 (limit 1.53e-05)
+    attention row pos 10 head 4: asm 0.938 run.c 1.73e-07 max 0.941 (limit 1.47e-05)
+    attention row pos 10 head 5: asm 0.969 run.c 2.8e-07 max 0.969 (limit 1.53e-05)
+    attention row pos 10 head 6: asm 1 run.c 6.17e-07 max 0.965 (limit 1.6e-05)
+    attention row pos 10 head 7: asm 0.65 run.c 2.07e-06 max 0.65 (limit 1.41e-05)
+    attention row pos 11 head 0: asm 0.998 run.c 7.76e-08 max 0.998 (limit 1.54e-05)
+    attention row pos 11 head 1: asm 0.968 run.c 2.07e-07 max 0.968 (limit 1.52e-05)
+    attention row pos 11 head 2: asm 0.987 run.c 1.08e-07 max 0.988 (limit 1.53e-05)
+    attention row pos 11 head 3: asm 0.935 run.c 1.56e-06 max 0.539 (limit 1.13e-05)
+    attention row pos 11 head 4: asm 1 run.c 8.12e-08 max 1 (limit 1.54e-05)
+    attention row pos 11 head 5: asm 0.965 run.c 1.79e-07 max 0.965 (limit 1.51e-05)
+    attention row pos 11 head 6: asm 0.996 run.c 3.4e-08 max 0.982 (limit 1.51e-05)
+    attention row pos 11 head 7: asm 0.988 run.c 6.72e-06 max 0.617 (limit 2.29e-05)
+    attention row pos 12 head 0: asm 0.897 run.c 6.72e-07 max 0.924 (limit 1.54e-05)
+    attention row pos 12 head 1: asm 0.994 run.c 1.77e-07 max 0.994 (limit 1.55e-05)
+    attention row pos 12 head 2: asm 0.184 run.c 4.78e-06 max 0.774 (limit 2.14e-05)
+    attention row pos 12 head 3: asm 0.273 run.c 2.47e-06 max 0.724 (limit 1.6e-05)
+    attention row pos 12 head 4: asm 0.909 run.c 1.95e-07 max 0.905 (limit 1.42e-05)
+    attention row pos 12 head 5: asm 1 run.c 9.96e-07 max 0.899 (limit 1.57e-05)
+    attention row pos 12 head 6: asm 0.998 run.c 3.33e-06 max 0.505 (limit 1.44e-05)
+    attention row pos 12 head 7: asm 0.76 run.c 2.6e-06 max 0.764 (limit 1.69e-05)
+    attention row pos 13 head 0: asm 0.659 run.c 6.18e-07 max 0.442 (limit 7.99e-06)
+    attention row pos 13 head 1: asm 0.779 run.c 3.25e-07 max 0.783 (limit 1.26e-05)
+    attention row pos 13 head 2: asm 0.836 run.c 1.41e-06 max 0.69 (limit 1.34e-05)
+    attention row pos 13 head 3: asm 0.967 run.c 2.99e-06 max 0.826 (limit 1.86e-05)
+    attention row pos 13 head 4: asm 0.212 run.c 6.73e-08 max 1 (limit 1.54e-05)
+    attention row pos 13 head 5: asm 0.822 run.c 1.41e-07 max 0.829 (limit 1.29e-05)
+    attention row pos 13 head 6: asm 1 run.c 1.01e-08 max 1 (limit 1.53e-05)
+    attention row pos 13 head 7: asm 0.128 run.c 1.42e-06 max 0.86 (limit 1.6e-05)
+    attention row pos 14 head 0: asm 0.866 run.c 3.29e-06 max 0.694 (limit 1.72e-05)
+    attention row pos 14 head 1: asm 0.991 run.c 9.03e-06 max 0.566 (limit 2.67e-05)
+    attention row pos 14 head 2: asm 0.996 run.c 5.17e-08 max 0.996 (limit 1.53e-05)
+    attention row pos 14 head 3: asm 0.621 run.c 2.5e-06 max 0.645 (limit 1.48e-05)
+    attention row pos 14 head 4: asm 0.997 run.c 1.44e-06 max 0.486 (limit 1.03e-05)
+    attention row pos 14 head 5: asm 0.192 run.c 5.99e-07 max 0.973 (limit 1.6e-05)
+    attention row pos 14 head 6: asm 1 run.c 2.89e-08 max 1 (limit 1.53e-05)
+    attention row pos 14 head 7: asm 0.997 run.c 4.77e-06 max 0.501 (limit 1.72e-05)
+    attention row pos 15 head 0: asm 0.999 run.c 5.18e-09 max 0.999 (limit 1.53e-05)
+    attention row pos 15 head 1: asm 0.995 run.c 5.18e-08 max 0.995 (limit 1.53e-05)
+    attention row pos 15 head 2: asm 0.942 run.c 5.23e-07 max 0.967 (limit 1.58e-05)
+    attention row pos 15 head 3: asm 0.995 run.c 7.22e-08 max 1 (limit 1.54e-05)
+    attention row pos 15 head 4: asm 0.381 run.c 3.52e-06 max 0.549 (limit 1.54e-05)
+    attention row pos 15 head 5: asm 0.987 run.c 3.73e-06 max 0.724 (limit 1.85e-05)
+    attention row pos 15 head 6: asm 0.4 run.c 6.63e-07 max 0.598 (limit 1.05e-05)
+    attention row pos 15 head 7: asm 0.942 run.c 3.27e-06 max 0.831 (limit 1.92e-05)
+FAIL tests/harness/kernel_test.c:1124: valid_gqa_unshared.bin: logits not bit-identical to the exact model
+FAIL tests/harness/kernel_test.c:1125: valid_gqa_unshared.bin: KV cache not bit-identical to the exact model
+FAIL tests/harness/kernel_test.c:1126: valid_gqa_unshared.bin: logits violate the per-position criterion at 16 positions
+FAIL tests/harness/kernel_test.c:1127: valid_gqa_unshared.bin: 64 (position, layer, K/V) rows violate the criterion
+FAIL tests/harness/kernel_test.c:1128: valid_gqa_unshared.bin: 120 (position, head) attention rows violate the criterion
+FAIL tests/harness/kernel_test.c:1148: valid_gqa_unshared.bin: logits violate the criterion vs the scalar engine at 16 positions
+FAIL tests/harness/kernel_test.c:1150: valid_gqa_unshared.bin: 64 K/V rows violate the criterion vs the scalar engine
+FAIL tests/harness/kernel_test.c:1151: valid_gqa_unshared.bin: 120 attention rows violate the criterion vs the scalar engine
+    pos 0: chose 5, scalar chose 9; true logits -1.86647283 vs 4.52679622, errors 6.11 + 1.6e-06
+    attention row pos 1 head 0: asm 0.0745 run.c 1.22e-08 max 0.978 (limit 1.49e-05)
+    attention row pos 1 head 1: asm 0.681 run.c 2.03e-07 max 0.695 (limit 1.1e-05)
+    attention row pos 1 head 2: asm 0.0256 run.c 5.04e-08 max 0.974 (limit 1.5e-05)
+    attention row pos 1 head 3: asm 0.147 run.c 2.11e-07 max 0.564 (limit 9.03e-06)
+    attention row pos 2 head 0: asm 0.634 run.c 1.59e-07 max 0.628 (limit 9.9e-06)
+    attention row pos 2 head 1: asm 0.807 run.c 1.94e-08 max 0.69 (limit 1.06e-05)
+    attention row pos 2 head 2: asm 0.358 run.c 1.08e-07 max 0.561 (limit 8.78e-06)
+    attention row pos 2 head 3: asm 0.734 run.c 6.65e-08 max 0.883 (limit 1.36e-05)
+    attention row pos 3 head 0: asm 0.112 run.c 8.01e-08 max 0.943 (limit 1.46e-05)
+    attention row pos 3 head 1: asm 0.813 run.c 1.41e-07 max 0.698 (limit 1.09e-05)
+    attention row pos 3 head 2: asm 0.414 run.c 5.57e-08 max 0.506 (limit 7.84e-06)
+    attention row pos 3 head 3: asm 0.545 run.c 4.56e-08 max 0.481 (limit 7.43e-06)
+    attention row pos 4 head 0: asm 0.419 run.c 3.99e-08 max 0.754 (limit 1.16e-05)
+    attention row pos 4 head 1: asm 0.582 run.c 3.06e-07 max 0.597 (limit 9.73e-06)
+    attention row pos 4 head 2: asm 0.924 run.c 4.42e-08 max 0.925 (limit 1.42e-05)
+    attention row pos 4 head 3: asm 0.989 run.c 3.25e-07 max 0.66 (limit 1.07e-05)
+    attention row pos 5 head 0: asm 0.553 run.c 3.03e-07 max 0.674 (limit 1.09e-05)
+    attention row pos 5 head 1: asm 0.977 run.c 4.56e-08 max 0.977 (limit 1.5e-05)
+    attention row pos 5 head 2: asm 0.523 run.c 8.86e-08 max 0.525 (limit 8.2e-06)
+    attention row pos 5 head 3: asm 0.749 run.c 6.48e-08 max 0.855 (limit 1.32e-05)
+    attention row pos 6 head 0: asm 0.846 run.c 2.23e-07 max 0.858 (limit 1.35e-05)
+    attention row pos 6 head 1: asm 0.431 run.c 2.18e-07 max 0.496 (limit 8.01e-06)
+    attention row pos 6 head 2: asm 0.94 run.c 9.34e-08 max 0.755 (limit 1.17e-05)
+    attention row pos 6 head 3: asm 0.726 run.c 2.51e-07 max 0.73 (limit 1.16e-05)
+    attention row pos 7 head 0: asm 0.411 run.c 6.24e-08 max 0.484 (limit 7.51e-06)
+    attention row pos 7 head 1: asm 0.545 run.c 2.38e-07 max 0.548 (limit 8.83e-06)
+    attention row pos 7 head 2: asm 0.839 run.c 2.44e-07 max 0.61 (limit 9.8e-06)
+    attention row pos 7 head 3: asm 0.631 run.c 3.64e-08 max 0.492 (limit 7.58e-06)
+FAIL tests/harness/kernel_test.c:1124: valid_mqa_shared.bin: logits not bit-identical to the exact model
+FAIL tests/harness/kernel_test.c:1125: valid_mqa_shared.bin: KV cache not bit-identical to the exact model
+FAIL tests/harness/kernel_test.c:1126: valid_mqa_shared.bin: logits violate the per-position criterion at 8 positions
+FAIL tests/harness/kernel_test.c:1127: valid_mqa_shared.bin: 16 (position, layer, K/V) rows violate the criterion
+FAIL tests/harness/kernel_test.c:1128: valid_mqa_shared.bin: 28 (position, head) attention rows violate the criterion
+FAIL tests/harness/kernel_test.c:1148: valid_mqa_shared.bin: logits violate the criterion vs the scalar engine at 8 positions
+FAIL tests/harness/kernel_test.c:1150: valid_mqa_shared.bin: 16 K/V rows violate the criterion vs the scalar engine
+FAIL tests/harness/kernel_test.c:1151: valid_mqa_shared.bin: 28 attention rows violate the criterion vs the scalar engine
+FAIL tests/harness/kernel_test.c:1153: valid_mqa_shared.bin: 1 argmax choices differ from the scalar engine without a true tie
+    attention row pos 1 head 0: asm 0.333 run.c 2.04e-07 max 0.939 (limit 1.47e-05)
+    attention row pos 1 head 1: asm 0.638 run.c 8.35e-09 max 0.956 (limit 1.46e-05)
+    attention row pos 1 head 2: asm 0.243 run.c 4.52e-08 max 0.84 (limit 1.29e-05)
+    attention row pos 1 head 3: asm 0.231 run.c 2.12e-07 max 0.638 (limit 1.02e-05)
+    attention row pos 1 head 4: asm 0.323 run.c 2.76e-07 max 0.79 (limit 1.26e-05)
+    attention row pos 1 head 5: asm 0.206 run.c 1.88e-07 max 0.797 (limit 1.25e-05)
+    attention row pos 2 head 0: asm 0.349 run.c 4.19e-07 max 0.729 (limit 1.2e-05)
+    attention row pos 2 head 1: asm 0.748 run.c 7.94e-08 max 0.922 (limit 1.42e-05)
+    attention row pos 2 head 2: asm 0.0219 run.c 6.6e-07 max 0.513 (limit 9.15e-06)
+    attention row pos 2 head 3: asm 0.142 run.c 6.66e-07 max 0.468 (limit 8.47e-06)
+    attention row pos 2 head 4: asm 0.489 run.c 2.05e-08 max 0.793 (limit 1.21e-05)
+    attention row pos 2 head 5: asm 0.196 run.c 5.3e-07 max 0.648 (limit 1.1e-05)
+    pos 2: chose 21313, scalar chose 263; true logits -10.2245942 vs 20.2384723, errors 23.2 + 2.27e-05
+    attention row pos 3 head 0: asm 0.252 run.c 1.42e-07 max 0.519 (limit 8.2e-06)
+    attention row pos 3 head 1: asm 0.702 run.c 1.86e-07 max 0.894 (limit 1.4e-05)
+    attention row pos 3 head 2: asm 0.219 run.c 4.58e-07 max 0.49 (limit 8.39e-06)
+    attention row pos 3 head 3: asm 0.71 run.c 5.7e-07 max 0.816 (limit 1.36e-05)
+    attention row pos 3 head 4: asm 0.584 run.c 9.05e-08 max 0.839 (limit 1.3e-05)
+    attention row pos 3 head 5: asm 0.641 run.c 1.01e-07 max 0.777 (limit 1.21e-05)
+    pos 3: chose 15769, scalar chose 931; true logits -2.8093143 vs 20.8713072, errors 22.7 + 1.93e-05
+    attention row pos 4 head 0: asm 0.427 run.c 6.66e-07 max 0.704 (limit 1.21e-05)
+    attention row pos 4 head 1: asm 0.696 run.c 2.63e-07 max 0.846 (limit 1.34e-05)
+    attention row pos 4 head 2: asm 0.713 run.c 9.47e-08 max 0.895 (limit 1.38e-05)
+    attention row pos 4 head 3: asm 0.249 run.c 4.1e-07 max 0.612 (limit 1.02e-05)
+    attention row pos 4 head 4: asm 0.518 run.c 2.14e-07 max 0.717 (limit 1.14e-05)
+    attention row pos 4 head 5: asm 0.564 run.c 1.28e-07 max 0.863 (limit 1.34e-05)
+    pos 4: chose 20405, scalar chose 29892; true logits -10.421068 vs 18.3597531, errors 23.3 + 2.55e-05
+    attention row pos 5 head 0: asm 0.173 run.c 2.13e-07 max 0.498 (limit 8.02e-06)
+    attention row pos 5 head 1: asm 0.442 run.c 2.8e-07 max 0.72 (limit 1.16e-05)
+    attention row pos 5 head 2: asm 0.657 run.c 9.23e-08 max 0.921 (limit 1.42e-05)
+    attention row pos 5 head 3: asm 0.211 run.c 4.89e-07 max 0.491 (limit 8.47e-06)
+    attention row pos 5 head 4: asm 0.452 run.c 1.82e-07 max 0.587 (limit 9.33e-06)
+    attention row pos 5 head 5: asm 0.45 run.c 3.07e-07 max 0.631 (limit 1.02e-05)
+    pos 5: chose 13442, scalar chose 727; true logits -8.09678149 vs 16.6333762, errors 19.6 + 2.27e-05
+    attention row pos 6 head 0: asm 0.239 run.c 3.7e-07 max 0.396 (limit 6.79e-06)
+    attention row pos 6 head 1: asm 0.619 run.c 2.75e-07 max 0.765 (limit 1.22e-05)
+    attention row pos 6 head 2: asm 0.567 run.c 2.04e-07 max 0.735 (limit 1.16e-05)
+    attention row pos 6 head 3: asm 0.256 run.c 4.54e-07 max 0.408 (limit 7.13e-06)
+    attention row pos 6 head 4: asm 0.627 run.c 2.02e-07 max 0.758 (limit 1.2e-05)
+    attention row pos 6 head 5: asm 0.308 run.c 2.06e-07 max 0.445 (limit 7.2e-06)
+    attention row pos 7 head 0: asm 0.221 run.c 3.46e-07 max 0.279 (limit 4.95e-06)
+    attention row pos 7 head 1: asm 0.583 run.c 7.27e-08 max 0.7 (limit 1.08e-05)
+    attention row pos 7 head 2: asm 0.503 run.c 4.79e-07 max 0.657 (limit 1.1e-05)
+    attention row pos 7 head 3: asm 0.49 run.c 2.74e-07 max 0.655 (limit 1.05e-05)
+    attention row pos 7 head 4: asm 0.293 run.c 2.01e-07 max 0.406 (limit 6.59e-06)
+    attention row pos 7 head 5: asm 0.198 run.c 2.8e-07 max 0.417 (limit 6.93e-06)
+    pos 7: chose 10385, scalar chose 263; true logits -14.1232859 vs 13.8602858, errors 26.3 + 1.6e-05
+    attention row pos 8 head 0: asm 0.244 run.c 2.56e-07 max 0.422 (limit 6.95e-06)
+    attention row pos 8 head 1: asm 0.544 run.c 1.58e-07 max 0.69 (limit 1.08e-05)
+    attention row pos 8 head 2: asm 0.481 run.c 2.3e-07 max 0.551 (limit 8.87e-06)
+    attention row pos 8 head 3: asm 0.11 run.c 6.82e-08 max 0.355 (limit 5.55e-06)
+    attention row pos 8 head 4: asm 0.234 run.c 2.02e-07 max 0.347 (limit 5.7e-06)
+    attention row pos 8 head 5: asm 0.784 run.c 8.88e-08 max 0.862 (limit 1.33e-05)
+    attention row pos 9 head 0: asm 0.204 run.c 5.86e-07 max 0.255 (limit 5.06e-06)
+    attention row pos 9 head 1: asm 0.554 run.c 1.74e-07 max 0.629 (limit 9.95e-06)
+    attention row pos 9 head 2: asm 0.294 run.c 6.66e-07 max 0.362 (limit 6.85e-06)
+    attention row pos 9 head 3: asm 0.222 run.c 3.28e-07 max 0.367 (limit 6.26e-06)
+    attention row pos 9 head 4: asm 0.532 run.c 1.5e-07 max 0.622 (limit 9.79e-06)
+    attention row pos 9 head 5: asm 0.729 run.c 4.76e-08 max 0.834 (limit 1.28e-05)
+    attention row pos 10 head 0: asm 0.459 run.c 4.87e-07 max 0.517 (limit 8.87e-06)
+    attention row pos 10 head 1: asm 0.589 run.c 1.87e-07 max 0.67 (limit 1.06e-05)
+    attention row pos 10 head 2: asm 0.343 run.c 1.79e-07 max 0.479 (limit 7.66e-06)
+    attention row pos 10 head 3: asm 0.351 run.c 4.46e-07 max 0.555 (limit 9.37e-06)
+    attention row pos 10 head 4: asm 0.3 run.c 9.7e-08 max 0.408 (limit 6.43e-06)
+    attention row pos 10 head 5: asm 0.401 run.c 1.67e-07 max 0.538 (limit 8.54e-06)
+    pos 10: chose 8117, scalar chose 4257; true logits -11.715323 vs 20.2952261, errors 25 + 1.81e-05
+    attention row pos 11 head 0: asm 0.195 run.c 4.72e-07 max 0.296 (limit 5.46e-06)
+    attention row pos 11 head 1: asm 0.364 run.c 1.71e-07 max 0.543 (limit 8.62e-06)
+    attention row pos 11 head 2: asm 0.714 run.c 4.82e-08 max 0.847 (limit 1.3e-05)
+    attention row pos 11 head 3: asm 0.224 run.c 1.81e-07 max 0.243 (limit 4.07e-06)
+    attention row pos 11 head 4: asm 0.263 run.c 1.56e-07 max 0.346 (limit 5.59e-06)
+    attention row pos 11 head 5: asm 0.377 run.c 3.12e-07 max 0.479 (limit 7.93e-06)
+    pos 11: chose 20226, scalar chose 365; true logits -7.65994152 vs 13.4598379, errors 20.6 + 3.65e-05
+    attention row pos 12 head 0: asm 0.432 run.c 4.81e-07 max 0.574 (limit 9.72e-06)
+    attention row pos 12 head 1: asm 0.43 run.c 1.08e-07 max 0.497 (limit 7.8e-06)
+    attention row pos 12 head 2: asm 0.309 run.c 2.68e-07 max 0.361 (limit 6.05e-06)
+    attention row pos 12 head 3: asm 0.348 run.c 1.76e-07 max 0.384 (limit 6.22e-06)
+    attention row pos 12 head 4: asm 0.177 run.c 2.03e-07 max 0.246 (limit 4.17e-06)
+    attention row pos 12 head 5: asm 0.262 run.c 2.52e-07 max 0.29 (limit 4.93e-06)
+    pos 12: chose 15769, scalar chose 2354; true logits -0.602539044 vs 22.6840586, errors 19.9 + 1.33e-05
+    attention row pos 13 head 0: asm 0.287 run.c 6.13e-07 max 0.363 (limit 6.76e-06)
+    attention row pos 13 head 1: asm 0.516 run.c 1.71e-07 max 0.658 (limit 1.04e-05)
+    attention row pos 13 head 2: asm 0.322 run.c 3.9e-07 max 0.37 (limit 6.43e-06)
+    attention row pos 13 head 3: asm 0.669 run.c 1.43e-07 max 0.759 (limit 1.19e-05)
+    attention row pos 13 head 4: asm 0.176 run.c 2.29e-07 max 0.265 (limit 4.51e-06)
+    attention row pos 13 head 5: asm 0.228 run.c 2.39e-07 max 0.397 (limit 6.54e-06)
+    pos 13: chose 3213, scalar chose 29889; true logits -11.0061655 vs 22.1459356, errors 22.5 + 1.33e-05
+    attention row pos 14 head 0: asm 0.175 run.c 8.2e-08 max 0.26 (limit 4.13e-06)
+    attention row pos 14 head 1: asm 0.534 run.c 7.8e-08 max 0.565 (limit 8.78e-06)
+    attention row pos 14 head 2: asm 0.374 run.c 3.99e-07 max 0.446 (limit 7.6e-06)
+    attention row pos 14 head 3: asm 0.338 run.c 1.73e-07 max 0.382 (limit 6.18e-06)
+    attention row pos 14 head 4: asm 0.205 run.c 2.59e-07 max 0.253 (limit 4.38e-06)
+    attention row pos 14 head 5: asm 0.373 run.c 1.75e-07 max 0.444 (limit 7.13e-06)
+    attention row pos 15 head 0: asm 0.35 run.c 2.54e-07 max 0.391 (limit 6.47e-06)
+    attention row pos 15 head 1: asm 0.42 run.c 7.52e-08 max 0.496 (limit 7.72e-06)
+    attention row pos 15 head 2: asm 0.249 run.c 4.09e-07 max 0.356 (limit 6.26e-06)
+    attention row pos 15 head 3: asm 0.273 run.c 1.4e-07 max 0.353 (limit 5.66e-06)
+    attention row pos 15 head 4: asm 0.225 run.c 2.32e-07 max 0.275 (limit 4.66e-06)
+    attention row pos 15 head 5: asm 0.126 run.c 1.51e-07 max 0.29 (limit 4.72e-06)
+    pos 15: chose 30342, scalar chose 18012; true logits -6.52288515 vs 21.6138054, errors 23.4 + 1.4e-05
+FAIL tests/harness/kernel_test.c:1124: stories15M: logits not bit-identical to the exact model
+FAIL tests/harness/kernel_test.c:1125: stories15M: KV cache not bit-identical to the exact model
+FAIL tests/harness/kernel_test.c:1126: stories15M: logits violate the per-position criterion at 16 positions
+FAIL tests/harness/kernel_test.c:1127: stories15M: 192 (position, layer, K/V) rows violate the criterion
+FAIL tests/harness/kernel_test.c:1128: stories15M: 90 (position, head) attention rows violate the criterion
+FAIL tests/harness/kernel_test.c:1148: stories15M: logits violate the criterion vs the scalar engine at 16 positions
+FAIL tests/harness/kernel_test.c:1150: stories15M: 192 K/V rows violate the criterion vs the scalar engine
+FAIL tests/harness/kernel_test.c:1151: stories15M: 90 attention rows violate the criterion vs the scalar engine
+FAIL tests/harness/kernel_test.c:1153: stories15M: 10 argmax choices differ from the scalar engine without a true tie
+
+MUTANT 98
+status=1
+build: production (AdvSIMD matmul, A=2)
+math functions (quick mode)
+  expf: 65536 inputs (every 65537th float bit pattern), max 0 ulp vs (float)glibc exp((double)x), 0 disagreements
+  exp (double): 250000 inputs on [-745.2, 709.79], max 1 ulp vs glibc exp
+  sincos: 60000 inputs on |x| < 2^20 (incl. near k*pi/2), max abs error 1.11e-16 vs glibc sin/cos
+  rope stories15M (hs 48, ctx 256)      12288 entries: max |err| vs binary128 2.98e-08 (1.00 of bound); vs run.c 9.54e-06 (0.26 of bound)
+  rope rope_hs150.bin (hs 150, ctx 112)     16800 entries: max |err| vs binary128 2.98e-08 (1.00 of bound); vs run.c 7.21e-06 (0.28 of bound)
+  rope hs 128, ctx 4096 (Llama-2)      524288 entries: max |err| vs binary128 2.98e-08 (1.00 of bound); vs run.c 0.000239 (0.22 of bound)
+kernels
+  guarded matmul: 1306 cases (x, w, xout against PROT_NONE pages, end- and start-flush), 967 bad
+  guarded attention: 80 cases (q, K/V cache, att, xb against PROT_NONE pages), 0 bad
+forward pass
+  forward valid_gqa_unshared.bin  16 positions: logits bit-identical to the exact model at 0/16, KV at 0/16; argmax mismatches vs run.c 16
+    max |err| vs double oracle   logits: asm 5.25e+33 run.c 2.19e-05 (|max| 9.27)   KV: asm 1.13e+16 run.c 1.28e-05   att: asm 1 run.c 9.03e-06
+    per-position checks: 16 logit vectors, 64 KV rows, 128 attention rows; 0 non-finite values
+    largest local relative error (err/max|value|), asm vs run.c:  logits 7.4e+32 / 3.6e-06   KV 1.9e+15 / 1.8e-06   att 2.3 / 1.6e-05   (floor 2^-16 = 1.5e-05)
+    vs scalar engine: max |err| vs double  logits 5.25e+33 / 1.75e-05   KV 1.13e+16 / 1.21e-05   att 1 / 9.45e-06  (this build / scalar);  argmax differences 16 (unexplained 0)
+  forward valid_mqa_shared.bin   8 positions: logits bit-identical to the exact model at 0/8, KV at 1/8; argmax mismatches vs run.c 8
+    max |err| vs double oracle   logits: asm 9.41e+09 run.c 3.03e-06 (|max| 5.6)   KV: asm 4.23e+04 run.c 5.46e-07   att: asm 1 run.c 3.25e-07
+    per-position checks: 8 logit vectors, 16 KV rows, 32 attention rows; 0 non-finite values
+    largest local relative error (err/max|value|), asm vs run.c:  logits 4.3e+09 / 1e-06   KV 2.4e+04 / 3e-07   att 2 / 5.1e-07   (floor 2^-16 = 1.5e-05)
+    vs scalar engine: max |err| vs double  logits 9.41e+09 / 2.57e-06   KV 4.23e+04 / 5.46e-07   att 1 / 3.25e-07  (this build / scalar);  argmax differences 8 (unexplained 0)
+  forward stories15M        16 positions: logits bit-identical to the exact model at 0/16, KV at 0/16; argmax mismatches vs run.c 0
+    max |err| vs double oracle   logits: asm 4.89 run.c 3.45e-05 (|max| 25.4)   KV: asm 1.71 run.c 1.11e-05   att: asm 0.204 run.c 6.66e-07
+    per-position checks: 16 logit vectors, 192 KV rows, 96 attention rows; 0 non-finite values
+    largest local relative error (err/max|value|), asm vs run.c:  logits 0.25 / 2.8e-06   KV 0.47 / 2e-06   att 0.4 / 2.3e-06   (floor 2^-16 = 1.5e-05)
+    vs scalar engine: max |err| vs double  logits 4.89 / 3.65e-05   KV 1.71 / 8.2e-06   att 0.204 / 1.11e-06  (this build / scalar);  argmax differences 0 (unexplained 0)
+kernel tests: 429 passed, 39 failed, 204 ABI-checked calls into assembly
+FAIL tests/harness/kernel_test.c:645: matmul 3x1 not bit-identical to its exact model
+FAIL tests/harness/kernel_test.c:645: matmul 5x4 not bit-identical to its exact model
+FAIL tests/harness/kernel_test.c:645: matmul 17x33 not bit-identical to its exact model
+FAIL tests/harness/kernel_test.c:654: matmul 17x33 outside 2nuS bound vs run.c
+FAIL tests/harness/kernel_test.c:645: matmul 288x288 not bit-identical to its exact model
+FAIL tests/harness/kernel_test.c:654: matmul 288x288 outside 2nuS bound vs run.c
+FAIL tests/harness/kernel_test.c:645: matmul 288x768 not bit-identical to its exact model
+FAIL tests/harness/kernel_test.c:654: matmul 288x768 outside 2nuS bound vs run.c
+FAIL tests/harness/kernel_test.c:645: matmul 288x1000 not bit-identical to its exact model
+FAIL tests/harness/kernel_test.c:654: matmul 288x1000 outside 2nuS bound vs run.c
+FAIL tests/harness/kernel_test.c:661: matmul overflow/NaN behaviour matches its exact model
+FAIL tests/harness/kernel_test.c:682: matmul with every buffer at offset 1 floats
+FAIL tests/harness/kernel_test.c:682: matmul with every buffer at offset 2 floats
+FAIL tests/harness/kernel_test.c:682: matmul with every buffer at offset 3 floats
+    guarded matmul n=0 d=1 end-flush: fault or mismatch
+    guarded matmul n=0 d=2 end-flush: fault or mismatch
+    guarded matmul n=0 d=3 end-flush: fault or mismatch
+    guarded matmul n=0 d=4 end-flush: fault or mismatch
+    guarded matmul n=0 d=5 end-flush: fault or mismatch
+FAIL tests/harness/kernel_test.c:770: guarded matmul: 967 of 1306 cases faulted or mismatched
+    attention row pos 1 head 0: asm 0.00373 run.c 2.66e-08 max 0.996 (limit 1.53e-05)
+    attention row pos 1 head 1: asm 0.0538 run.c 1.24e-06 max 0.946 (limit 1.69e-05)
+    attention row pos 1 head 2: asm 0.0174 run.c 2.73e-07 max 0.983 (limit 1.55e-05)
+    attention row pos 1 head 3: asm 0.363 run.c 3.16e-07 max 0.637 (limit 1.03e-05)
+    attention row pos 1 head 5: asm 0.926 run.c 2.5e-07 max 0.926 (limit 1.46e-05)
+    attention row pos 1 head 7: asm 0.00834 run.c 1.14e-07 max 0.992 (limit 1.54e-05)
+    attention row pos 2 head 0: asm 0.965 run.c 6.35e-07 max 0.965 (limit 1.6e-05)
+    attention row pos 2 head 1: asm 1 run.c 2.44e-08 max 1 (limit 1.53e-05)
+    attention row pos 2 head 2: asm 0.987 run.c 2.14e-08 max 0.986 (limit 1.51e-05)
+    attention row pos 2 head 3: asm 0.997 run.c 5.29e-08 max 0.997 (limit 1.53e-05)
+    attention row pos 2 head 4: asm 1 run.c 7.18e-08 max 1 (limit 1.54e-05)
+    attention row pos 2 head 6: asm 0.101 run.c 2.6e-07 max 0.899 (limit 1.42e-05)
+    attention row pos 2 head 7: asm 0.995 run.c 8.19e-08 max 0.992 (limit 1.53e-05)
+    attention row pos 3 head 0: asm 0.999 run.c 3.01e-08 max 0.997 (limit 1.53e-05)
+    attention row pos 3 head 1: asm 0.986 run.c 2.03e-07 max 0.893 (limit 1.4e-05)
+    attention row pos 3 head 2: asm 0.989 run.c 4.99e-06 max 0.539 (limit 1.82e-05)
+    attention row pos 3 head 3: asm 0.996 run.c 6.32e-08 max 0.996 (limit 1.53e-05)
+    attention row pos 3 head 4: asm 1 run.c 7.38e-09 max 1 (limit 1.53e-05)
+    attention row pos 3 head 5: asm 0.0627 run.c 1.05e-07 max 0.937 (limit 1.45e-05)
+    attention row pos 3 head 6: asm 0.343 run.c 1.08e-06 max 0.657 (limit 1.22e-05)
+    attention row pos 3 head 7: asm 1 run.c 2.58e-08 max 1 (limit 1.53e-05)
+    attention row pos 4 head 0: asm 0.75 run.c 4.05e-06 max 0.714 (limit 1.9e-05)
+    attention row pos 4 head 1: asm 0.774 run.c 1.41e-06 max 0.768 (limit 1.45e-05)
+    attention row pos 4 head 2: asm 0.964 run.c 6.96e-07 max 0.947 (limit 1.58e-05)
+    attention row pos 4 head 3: asm 0.62 run.c 3.41e-06 max 0.596 (limit 1.59e-05)
+    attention row pos 4 head 4: asm 0.933 run.c 4.98e-07 max 0.888 (limit 1.46e-05)
+    attention row pos 4 head 5: asm 1 run.c 1.49e-08 max 0.995 (limit 1.52e-05)
+    attention row pos 4 head 6: asm 0.999 run.c 8.38e-07 max 0.95 (limit 1.62e-05)
+    attention row pos 4 head 7: asm 0.973 run.c 4.08e-07 max 0.972 (limit 1.56e-05)
+    attention row pos 5 head 0: asm 0.776 run.c 7.32e-08 max 0.776 (limit 1.2e-05)
+    attention row pos 5 head 1: asm 0.686 run.c 8.47e-07 max 0.676 (limit 1.2e-05)
+    attention row pos 5 head 2: asm 1 run.c 1.53e-07 max 0.975 (limit 1.52e-05)
+    attention row pos 5 head 3: asm 0.0605 run.c 1.5e-07 max 0.94 (limit 1.46e-05)
+    attention row pos 5 head 4: asm 0.996 run.c 5.06e-07 max 0.453 (limit 7.93e-06)
+    attention row pos 5 head 5: asm 1 run.c 9.35e-07 max 0.758 (limit 1.34e-05)
+    attention row pos 5 head 6: asm 1 run.c 2.56e-08 max 1 (limit 1.53e-05)
+    attention row pos 5 head 7: asm 0.685 run.c 1.86e-06 max 0.324 (limit 8.68e-06)
+    attention row pos 6 head 0: asm 1 run.c 3.05e-07 max 0.973 (limit 1.55e-05)
+    attention row pos 6 head 1: asm 0.998 run.c 4.76e-07 max 0.799 (limit 1.31e-05)
+    attention row pos 6 head 2: asm 0.992 run.c 5.2e-08 max 0.73 (limit 1.12e-05)
+    attention row pos 6 head 3: asm 1 run.c 6.7e-07 max 0.955 (limit 1.59e-05)
+    attention row pos 6 head 4: asm 1 run.c 8.42e-07 max 0.876 (limit 1.51e-05)
+    attention row pos 6 head 5: asm 1 run.c 1.58e-09 max 1 (limit 1.53e-05)
+    attention row pos 6 head 6: asm 0.409 run.c 2e-06 max 0.591 (limit 1.3e-05)
+    attention row pos 6 head 7: asm 1 run.c 6.05e-08 max 1 (limit 1.54e-05)
+    attention row pos 7 head 0: asm 1 run.c 2.44e-06 max 0.523 (limit 1.29e-05)
+    attention row pos 7 head 1: asm 0.982 run.c 8.78e-07 max 0.696 (limit 1.24e-05)
+    attention row pos 7 head 2: asm 1 run.c 1.68e-07 max 0.981 (limit 1.53e-05)
+    attention row pos 7 head 3: asm 1 run.c 2.88e-06 max 0.865 (limit 1.9e-05)
+    attention row pos 7 head 4: asm 0.499 run.c 7.05e-06 max 0.501 (limit 2.17e-05)
+    attention row pos 7 head 5: asm 0.998 run.c 1.71e-06 max 0.958 (limit 1.8e-05)
+    attention row pos 7 head 6: asm 1 run.c 1.8e-09 max 1 (limit 1.53e-05)
+    attention row pos 7 head 7: asm 1 run.c 7.87e-08 max 0.996 (limit 1.54e-05)
+    attention row pos 8 head 0: asm 1 run.c 5.08e-06 max 0.722 (limit 2.12e-05)
+    attention row pos 8 head 1: asm 1 run.c 8.84e-08 max 0.976 (limit 1.51e-05)
+    attention row pos 8 head 2: asm 1 run.c 1.73e-07 max 0.98 (limit 1.53e-05)
+    attention row pos 8 head 3: asm 0.985 run.c 1.52e-06 max 0.594 (limit 1.21e-05)
+    attention row pos 8 head 4: asm 1 run.c 6.51e-07 max 0.913 (limit 1.52e-05)
+    attention row pos 8 head 5: asm 1 run.c 6.41e-07 max 0.799 (limit 1.35e-05)
+    attention row pos 8 head 6: asm 1 run.c 1.54e-08 max 1 (limit 1.53e-05)
+    attention row pos 8 head 7: asm 1 run.c 5.04e-07 max 0.953 (limit 1.55e-05)
+    attention row pos 9 head 0: asm 0.0692 run.c 5.83e-07 max 0.931 (limit 1.54e-05)
+    attention row pos 9 head 1: asm 0.996 run.c 4.19e-07 max 0.974 (limit 1.57e-05)
+    attention row pos 9 head 2: asm 1 run.c 9.86e-07 max 0.877 (limit 1.54e-05)
+    attention row pos 9 head 3: asm 1 run.c 8.6e-08 max 0.987 (limit 1.52e-05)
+    attention row pos 9 head 4: asm 1 run.c 1.08e-06 max 0.697 (limit 1.28e-05)
+    attention row pos 9 head 5: asm 1 run.c 2.73e-07 max 0.932 (limit 1.48e-05)
+    attention row pos 9 head 6: asm 1 run.c 1.94e-06 max 0.49 (limit 1.14e-05)
+    attention row pos 9 head 7: asm 0.999 run.c 7.21e-08 max 0.921 (limit 1.42e-05)
+    attention row pos 10 head 0: asm 0.134 run.c 1.49e-06 max 0.866 (limit 1.62e-05)
+    attention row pos 10 head 1: asm 0.000207 run.c 5.65e-09 max 1 (limit 1.53e-05)
+    attention row pos 10 head 2: asm 1 run.c 2.24e-06 max 0.827 (limit 1.71e-05)
+    attention row pos 10 head 3: asm 0.000252 run.c 1.33e-08 max 1 (limit 1.53e-05)
+    attention row pos 10 head 4: asm 0.98 run.c 1.73e-07 max 0.941 (limit 1.47e-05)
+    attention row pos 10 head 5: asm 1 run.c 2.8e-07 max 0.969 (limit 1.53e-05)
+    attention row pos 10 head 6: asm 1 run.c 6.17e-07 max 0.965 (limit 1.6e-05)
+    attention row pos 10 head 7: asm 0.876 run.c 2.07e-06 max 0.65 (limit 1.41e-05)
+    attention row pos 11 head 0: asm 1 run.c 7.76e-08 max 0.998 (limit 1.54e-05)
+    attention row pos 11 head 1: asm 1 run.c 2.07e-07 max 0.968 (limit 1.52e-05)
+    attention row pos 11 head 2: asm 0.993 run.c 1.08e-07 max 0.988 (limit 1.53e-05)
+    attention row pos 11 head 3: asm 1 run.c 1.56e-06 max 0.539 (limit 1.13e-05)
+    attention row pos 11 head 4: asm 1 run.c 8.12e-08 max 1 (limit 1.54e-05)
+    attention row pos 11 head 5: asm 0.999 run.c 1.79e-07 max 0.965 (limit 1.51e-05)
+    attention row pos 11 head 6: asm 1 run.c 3.4e-08 max 0.982 (limit 1.51e-05)
+    attention row pos 11 head 7: asm 0.982 run.c 6.72e-06 max 0.617 (limit 2.29e-05)
+    attention row pos 12 head 0: asm 0.999 run.c 6.72e-07 max 0.924 (limit 1.54e-05)
+    attention row pos 12 head 1: asm 1 run.c 1.77e-07 max 0.994 (limit 1.55e-05)
+    attention row pos 12 head 2: asm 1 run.c 4.78e-06 max 0.774 (limit 2.14e-05)
+    attention row pos 12 head 3: asm 0.999 run.c 2.47e-06 max 0.724 (limit 1.6e-05)
+    attention row pos 12 head 4: asm 1 run.c 1.95e-07 max 0.905 (limit 1.42e-05)
+    attention row pos 12 head 5: asm 1 run.c 9.96e-07 max 0.899 (limit 1.57e-05)
+    attention row pos 12 head 6: asm 0.997 run.c 3.33e-06 max 0.505 (limit 1.44e-05)
+    attention row pos 12 head 7: asm 0.979 run.c 2.6e-06 max 0.764 (limit 1.69e-05)
+    attention row pos 13 head 0: asm 1 run.c 6.18e-07 max 0.442 (limit 7.99e-06)
+    attention row pos 13 head 1: asm 1 run.c 3.25e-07 max 0.783 (limit 1.26e-05)
+    attention row pos 13 head 2: asm 1 run.c 1.41e-06 max 0.69 (limit 1.34e-05)
+    attention row pos 13 head 3: asm 1 run.c 2.99e-06 max 0.826 (limit 1.86e-05)
+    attention row pos 13 head 4: asm 1 run.c 6.73e-08 max 1 (limit 1.54e-05)
+    attention row pos 13 head 5: asm 0.992 run.c 1.41e-07 max 0.829 (limit 1.29e-05)
+    attention row pos 13 head 6: asm 1 run.c 1.01e-08 max 1 (limit 1.53e-05)
+    attention row pos 13 head 7: asm 0.872 run.c 1.42e-06 max 0.86 (limit 1.6e-05)
+    attention row pos 14 head 0: asm 1 run.c 3.29e-06 max 0.694 (limit 1.72e-05)
+    attention row pos 14 head 1: asm 1 run.c 9.03e-06 max 0.566 (limit 2.67e-05)
+    attention row pos 14 head 2: asm 1 run.c 5.17e-08 max 0.996 (limit 1.53e-05)
+    attention row pos 14 head 3: asm 1 run.c 2.5e-06 max 0.645 (limit 1.48e-05)
+    attention row pos 14 head 4: asm 0.998 run.c 1.44e-06 max 0.486 (limit 1.03e-05)
+    attention row pos 14 head 5: asm 1 run.c 5.99e-07 max 0.973 (limit 1.6e-05)
+    attention row pos 14 head 6: asm 0.000164 run.c 2.89e-08 max 1 (limit 1.53e-05)
+    attention row pos 14 head 7: asm 0.499 run.c 4.77e-06 max 0.501 (limit 1.72e-05)
+    attention row pos 15 head 0: asm 1 run.c 5.18e-09 max 0.999 (limit 1.53e-05)
+    attention row pos 15 head 1: asm 1 run.c 5.18e-08 max 0.995 (limit 1.53e-05)
+    attention row pos 15 head 2: asm 0.998 run.c 5.23e-07 max 0.967 (limit 1.58e-05)
+    attention row pos 15 head 3: asm 1 run.c 7.22e-08 max 1 (limit 1.54e-05)
+    attention row pos 15 head 4: asm 1 run.c 3.52e-06 max 0.549 (limit 1.54e-05)
+    attention row pos 15 head 5: asm 0.999 run.c 3.73e-06 max 0.724 (limit 1.85e-05)
+    attention row pos 15 head 6: asm 1 run.c 6.63e-07 max 0.598 (limit 1.05e-05)
+    attention row pos 15 head 7: asm 0.169 run.c 3.27e-06 max 0.831 (limit 1.92e-05)
+FAIL tests/harness/kernel_test.c:1124: valid_gqa_unshared.bin: logits not bit-identical to the exact model
+FAIL tests/harness/kernel_test.c:1125: valid_gqa_unshared.bin: KV cache not bit-identical to the exact model
+FAIL tests/harness/kernel_test.c:1126: valid_gqa_unshared.bin: logits violate the per-position criterion at 16 positions
+FAIL tests/harness/kernel_test.c:1127: valid_gqa_unshared.bin: 62 (position, layer, K/V) rows violate the criterion
+FAIL tests/harness/kernel_test.c:1128: valid_gqa_unshared.bin: 117 (position, head) attention rows violate the criterion
+FAIL tests/harness/kernel_test.c:1148: valid_gqa_unshared.bin: logits violate the criterion vs the scalar engine at 16 positions
+FAIL tests/harness/kernel_test.c:1150: valid_gqa_unshared.bin: 62 K/V rows violate the criterion vs the scalar engine
+FAIL tests/harness/kernel_test.c:1151: valid_gqa_unshared.bin: 117 attention rows violate the criterion vs the scalar engine
+    attention row pos 1 head 0: asm 0.022 run.c 1.22e-08 max 0.978 (limit 1.49e-05)
+    attention row pos 1 head 1: asm 0.305 run.c 2.03e-07 max 0.695 (limit 1.1e-05)
+    attention row pos 1 head 2: asm 0.0262 run.c 5.04e-08 max 0.974 (limit 1.5e-05)
+    attention row pos 1 head 3: asm 0.564 run.c 2.11e-07 max 0.564 (limit 9.03e-06)
+    attention row pos 2 head 0: asm 0.988 run.c 1.59e-07 max 0.628 (limit 9.9e-06)
+    attention row pos 2 head 1: asm 0.31 run.c 1.94e-08 max 0.69 (limit 1.06e-05)
+    attention row pos 2 head 2: asm 0.998 run.c 1.08e-07 max 0.561 (limit 8.78e-06)
+    attention row pos 2 head 3: asm 0.903 run.c 6.65e-08 max 0.883 (limit 1.36e-05)
+    attention row pos 3 head 0: asm 1 run.c 8.01e-08 max 0.943 (limit 1.46e-05)
+    attention row pos 3 head 1: asm 0.814 run.c 1.41e-07 max 0.698 (limit 1.09e-05)
+    attention row pos 3 head 2: asm 0.494 run.c 5.57e-08 max 0.506 (limit 7.84e-06)
+    attention row pos 3 head 3: asm 0.94 run.c 4.56e-08 max 0.481 (limit 7.43e-06)
+    attention row pos 4 head 0: asm 0.92 run.c 3.99e-08 max 0.754 (limit 1.16e-05)
+    attention row pos 4 head 1: asm 0.999 run.c 3.06e-07 max 0.597 (limit 9.73e-06)
+    attention row pos 4 head 2: asm 0.0751 run.c 4.42e-08 max 0.925 (limit 1.42e-05)
+    attention row pos 4 head 3: asm 0.99 run.c 3.25e-07 max 0.66 (limit 1.07e-05)
+    attention row pos 5 head 0: asm 0.939 run.c 3.03e-07 max 0.674 (limit 1.09e-05)
+    attention row pos 5 head 1: asm 0.982 run.c 4.56e-08 max 0.977 (limit 1.5e-05)
+    attention row pos 5 head 2: asm 0.527 run.c 8.86e-08 max 0.525 (limit 8.2e-06)
+    attention row pos 5 head 3: asm 0.145 run.c 6.48e-08 max 0.855 (limit 1.32e-05)
+    attention row pos 6 head 0: asm 0.982 run.c 2.23e-07 max 0.858 (limit 1.35e-05)
+    attention row pos 6 head 1: asm 0.946 run.c 2.18e-07 max 0.496 (limit 8.01e-06)
+    attention row pos 6 head 2: asm 0.946 run.c 9.34e-08 max 0.755 (limit 1.17e-05)
+    attention row pos 6 head 3: asm 0.992 run.c 2.51e-07 max 0.73 (limit 1.16e-05)
+    attention row pos 7 head 0: asm 0.977 run.c 6.24e-08 max 0.484 (limit 7.51e-06)
+    attention row pos 7 head 1: asm 0.925 run.c 2.38e-07 max 0.548 (limit 8.83e-06)
+    attention row pos 7 head 2: asm 0.91 run.c 2.44e-07 max 0.61 (limit 9.8e-06)
+    attention row pos 7 head 3: asm 0.799 run.c 3.64e-08 max 0.492 (limit 7.58e-06)
+FAIL tests/harness/kernel_test.c:1124: valid_mqa_shared.bin: logits not bit-identical to the exact model
+FAIL tests/harness/kernel_test.c:1125: valid_mqa_shared.bin: KV cache not bit-identical to the exact model
+FAIL tests/harness/kernel_test.c:1126: valid_mqa_shared.bin: logits violate the per-position criterion at 8 positions
+FAIL tests/harness/kernel_test.c:1127: valid_mqa_shared.bin: 14 (position, layer, K/V) rows violate the criterion
+FAIL tests/harness/kernel_test.c:1128: valid_mqa_shared.bin: 28 (position, head) attention rows violate the criterion
+FAIL tests/harness/kernel_test.c:1148: valid_mqa_shared.bin: logits violate the criterion vs the scalar engine at 8 positions
+FAIL tests/harness/kernel_test.c:1150: valid_mqa_shared.bin: 14 K/V rows violate the criterion vs the scalar engine
+FAIL tests/harness/kernel_test.c:1151: valid_mqa_shared.bin: 28 attention rows violate the criterion vs the scalar engine
+    attention row pos 1 head 0: asm 0.00497 run.c 2.04e-07 max 0.939 (limit 1.47e-05)
+    attention row pos 1 head 1: asm 0.0128 run.c 8.35e-09 max 0.956 (limit 1.46e-05)
+    attention row pos 1 head 2: asm 0.0732 run.c 4.52e-08 max 0.84 (limit 1.29e-05)
+    attention row pos 1 head 3: asm 0.138 run.c 2.12e-07 max 0.638 (limit 1.02e-05)
+    attention row pos 1 head 4: asm 0.0887 run.c 2.76e-07 max 0.79 (limit 1.26e-05)
+    attention row pos 1 head 5: asm 0.00643 run.c 1.88e-07 max 0.797 (limit 1.25e-05)
+    attention row pos 2 head 0: asm 0.127 run.c 4.19e-07 max 0.729 (limit 1.2e-05)
+    attention row pos 2 head 1: asm 0.0378 run.c 7.94e-08 max 0.922 (limit 1.42e-05)
+    attention row pos 2 head 2: asm 0.204 run.c 6.6e-07 max 0.513 (limit 9.15e-06)
+    attention row pos 2 head 3: asm 0.14 run.c 6.66e-07 max 0.468 (limit 8.47e-06)
+    attention row pos 2 head 4: asm 0.0945 run.c 2.05e-08 max 0.793 (limit 1.21e-05)
+    attention row pos 2 head 5: asm 0.051 run.c 5.3e-07 max 0.648 (limit 1.1e-05)
+    attention row pos 3 head 0: asm 0.0785 run.c 1.42e-07 max 0.519 (limit 8.2e-06)
+    attention row pos 3 head 1: asm 0.00421 run.c 1.86e-07 max 0.894 (limit 1.4e-05)
+    attention row pos 3 head 2: asm 0.112 run.c 4.58e-07 max 0.49 (limit 8.39e-06)
+    attention row pos 3 head 3: asm 0.0744 run.c 5.7e-07 max 0.816 (limit 1.36e-05)
+    attention row pos 3 head 4: asm 0.0226 run.c 9.05e-08 max 0.839 (limit 1.3e-05)
+    attention row pos 3 head 5: asm 0.0385 run.c 1.01e-07 max 0.777 (limit 1.21e-05)
+    attention row pos 4 head 0: asm 0.0143 run.c 6.66e-07 max 0.704 (limit 1.21e-05)
+    attention row pos 4 head 1: asm 0.0568 run.c 2.63e-07 max 0.846 (limit 1.34e-05)
+    attention row pos 4 head 2: asm 0.0441 run.c 9.47e-08 max 0.895 (limit 1.38e-05)
+    attention row pos 4 head 3: asm 0.0877 run.c 4.1e-07 max 0.612 (limit 1.02e-05)
+    attention row pos 4 head 4: asm 0.0422 run.c 2.14e-07 max 0.717 (limit 1.14e-05)
+    attention row pos 4 head 5: asm 0.0433 run.c 1.28e-07 max 0.863 (limit 1.34e-05)
+    attention row pos 5 head 0: asm 0.0235 run.c 2.13e-07 max 0.498 (limit 8.02e-06)
+    attention row pos 5 head 1: asm 0.00882 run.c 2.8e-07 max 0.72 (limit 1.16e-05)
+    attention row pos 5 head 2: asm 0.0179 run.c 9.23e-08 max 0.921 (limit 1.42e-05)
+    attention row pos 5 head 3: asm 0.0562 run.c 4.89e-07 max 0.491 (limit 8.47e-06)
+    attention row pos 5 head 4: asm 0.0289 run.c 1.82e-07 max 0.587 (limit 9.33e-06)
+    attention row pos 5 head 5: asm 0.0232 run.c 3.07e-07 max 0.631 (limit 1.02e-05)
+    attention row pos 6 head 0: asm 0.0701 run.c 3.7e-07 max 0.396 (limit 6.79e-06)
+    attention row pos 6 head 1: asm 0.0388 run.c 2.75e-07 max 0.765 (limit 1.22e-05)
+    attention row pos 6 head 2: asm 0.0182 run.c 2.04e-07 max 0.735 (limit 1.16e-05)
+    attention row pos 6 head 3: asm 0.025 run.c 4.54e-07 max 0.408 (limit 7.13e-06)
+    attention row pos 6 head 4: asm 0.0168 run.c 2.02e-07 max 0.758 (limit 1.2e-05)
+    attention row pos 6 head 5: asm 0.0472 run.c 2.06e-07 max 0.445 (limit 7.2e-06)
+    attention row pos 7 head 0: asm 0.0473 run.c 3.46e-07 max 0.279 (limit 4.95e-06)
+    attention row pos 7 head 1: asm 0.0378 run.c 7.27e-08 max 0.7 (limit 1.08e-05)
+    attention row pos 7 head 2: asm 0.0446 run.c 4.79e-07 max 0.657 (limit 1.1e-05)
+    attention row pos 7 head 3: asm 0.0251 run.c 2.74e-07 max 0.655 (limit 1.05e-05)
+    attention row pos 7 head 4: asm 0.0712 run.c 2.01e-07 max 0.406 (limit 6.59e-06)
+    attention row pos 7 head 5: asm 0.0193 run.c 2.8e-07 max 0.417 (limit 6.93e-06)
+    attention row pos 8 head 0: asm 0.0797 run.c 2.56e-07 max 0.422 (limit 6.95e-06)
+    attention row pos 8 head 1: asm 0.0103 run.c 1.58e-07 max 0.69 (limit 1.08e-05)
+    attention row pos 8 head 2: asm 0.0453 run.c 2.3e-07 max 0.551 (limit 8.87e-06)
+    attention row pos 8 head 3: asm 0.0545 run.c 6.82e-08 max 0.355 (limit 5.55e-06)
+    attention row pos 8 head 4: asm 0.061 run.c 2.02e-07 max 0.347 (limit 5.7e-06)
+    attention row pos 8 head 5: asm 0.0153 run.c 8.88e-08 max 0.862 (limit 1.33e-05)
+    attention row pos 9 head 0: asm 0.0181 run.c 5.86e-07 max 0.255 (limit 5.06e-06)
+    attention row pos 9 head 1: asm 0.0459 run.c 1.74e-07 max 0.629 (limit 9.95e-06)
+    attention row pos 9 head 2: asm 0.0612 run.c 6.66e-07 max 0.362 (limit 6.85e-06)
+    attention row pos 9 head 3: asm 0.0542 run.c 3.28e-07 max 0.367 (limit 6.26e-06)
+    attention row pos 9 head 4: asm 0.0577 run.c 1.5e-07 max 0.622 (limit 9.79e-06)
+    attention row pos 9 head 5: asm 0.0257 run.c 4.76e-08 max 0.834 (limit 1.28e-05)
+    attention row pos 10 head 0: asm 0.0155 run.c 4.87e-07 max 0.517 (limit 8.87e-06)
+    attention row pos 10 head 1: asm 0.0357 run.c 1.87e-07 max 0.67 (limit 1.06e-05)
+    attention row pos 10 head 2: asm 0.0953 run.c 1.79e-07 max 0.479 (limit 7.66e-06)
+    attention row pos 10 head 3: asm 0.0906 run.c 4.46e-07 max 0.555 (limit 9.37e-06)
+    attention row pos 10 head 4: asm 0.0575 run.c 9.7e-08 max 0.408 (limit 6.43e-06)
+    attention row pos 10 head 5: asm 0.0739 run.c 1.67e-07 max 0.538 (limit 8.54e-06)
+    attention row pos 11 head 0: asm 0.0625 run.c 4.72e-07 max 0.296 (limit 5.46e-06)
+    attention row pos 11 head 1: asm 0.0415 run.c 1.71e-07 max 0.543 (limit 8.62e-06)
+    attention row pos 11 head 2: asm 0.0499 run.c 4.82e-08 max 0.847 (limit 1.3e-05)
+    attention row pos 11 head 3: asm 0.0349 run.c 1.81e-07 max 0.243 (limit 4.07e-06)
+    attention row pos 11 head 4: asm 0.031 run.c 1.56e-07 max 0.346 (limit 5.59e-06)
+    attention row pos 11 head 5: asm 0.116 run.c 3.12e-07 max 0.479 (limit 7.93e-06)
+    attention row pos 12 head 0: asm 0.0889 run.c 4.81e-07 max 0.574 (limit 9.72e-06)
+    attention row pos 12 head 1: asm 0.118 run.c 1.08e-07 max 0.497 (limit 7.8e-06)
+    attention row pos 12 head 2: asm 0.0717 run.c 2.68e-07 max 0.361 (limit 6.05e-06)
+    attention row pos 12 head 3: asm 0.0594 run.c 1.76e-07 max 0.384 (limit 6.22e-06)
+    attention row pos 12 head 4: asm 0.0587 run.c 2.03e-07 max 0.246 (limit 4.17e-06)
+    attention row pos 12 head 5: asm 0.0649 run.c 2.52e-07 max 0.29 (limit 4.93e-06)
+    attention row pos 13 head 0: asm 0.0303 run.c 6.13e-07 max 0.363 (limit 6.76e-06)
+    attention row pos 13 head 1: asm 0.0486 run.c 1.71e-07 max 0.658 (limit 1.04e-05)
+    attention row pos 13 head 2: asm 0.104 run.c 3.9e-07 max 0.37 (limit 6.43e-06)
+    attention row pos 13 head 3: asm 0.101 run.c 1.43e-07 max 0.759 (limit 1.19e-05)
+    attention row pos 13 head 4: asm 0.0711 run.c 2.29e-07 max 0.265 (limit 4.51e-06)
+    attention row pos 13 head 5: asm 0.0433 run.c 2.39e-07 max 0.397 (limit 6.54e-06)
+    attention row pos 14 head 0: asm 0.0703 run.c 8.2e-08 max 0.26 (limit 4.13e-06)
+    attention row pos 14 head 1: asm 0.0674 run.c 7.8e-08 max 0.565 (limit 8.78e-06)
+    attention row pos 14 head 2: asm 0.0716 run.c 3.99e-07 max 0.446 (limit 7.6e-06)
+    attention row pos 14 head 3: asm 0.0676 run.c 1.73e-07 max 0.382 (limit 6.18e-06)
+    attention row pos 14 head 4: asm 0.0747 run.c 2.59e-07 max 0.253 (limit 4.38e-06)
+    attention row pos 14 head 5: asm 0.138 run.c 1.75e-07 max 0.444 (limit 7.13e-06)
+    attention row pos 15 head 0: asm 0.0871 run.c 2.54e-07 max 0.391 (limit 6.47e-06)
+    attention row pos 15 head 1: asm 0.055 run.c 7.52e-08 max 0.496 (limit 7.72e-06)
+    attention row pos 15 head 2: asm 0.0738 run.c 4.09e-07 max 0.356 (limit 6.26e-06)
+    attention row pos 15 head 3: asm 0.0554 run.c 1.4e-07 max 0.353 (limit 5.66e-06)
+    attention row pos 15 head 4: asm 0.0802 run.c 2.32e-07 max 0.275 (limit 4.66e-06)
+    attention row pos 15 head 5: asm 0.0324 run.c 1.51e-07 max 0.29 (limit 4.72e-06)
+FAIL tests/harness/kernel_test.c:1124: stories15M: logits not bit-identical to the exact model
+FAIL tests/harness/kernel_test.c:1125: stories15M: KV cache not bit-identical to the exact model
+FAIL tests/harness/kernel_test.c:1126: stories15M: logits violate the per-position criterion at 16 positions
+FAIL tests/harness/kernel_test.c:1127: stories15M: 190 (position, layer, K/V) rows violate the criterion
+FAIL tests/harness/kernel_test.c:1128: stories15M: 90 (position, head) attention rows violate the criterion
+FAIL tests/harness/kernel_test.c:1148: stories15M: logits violate the criterion vs the scalar engine at 16 positions
+FAIL tests/harness/kernel_test.c:1150: stories15M: 190 K/V rows violate the criterion vs the scalar engine
+FAIL tests/harness/kernel_test.c:1151: stories15M: 90 attention rows violate the criterion vs the scalar engine
+
+MUTANT 99
+status=1
+build: production (AdvSIMD matmul, A=2)
+math functions (quick mode)
+  expf: 65536 inputs (every 65537th float bit pattern), max 0 ulp vs (float)glibc exp((double)x), 0 disagreements
+  exp (double): 250000 inputs on [-745.2, 709.79], max 1 ulp vs glibc exp
+  sincos: 60000 inputs on |x| < 2^20 (incl. near k*pi/2), max abs error 1.11e-16 vs glibc sin/cos
+  rope stories15M (hs 48, ctx 256)      12288 entries: max |err| vs binary128 2.98e-08 (1.00 of bound); vs run.c 9.54e-06 (0.26 of bound)
+  rope rope_hs150.bin (hs 150, ctx 112)     16800 entries: max |err| vs binary128 2.98e-08 (1.00 of bound); vs run.c 7.21e-06 (0.28 of bound)
+  rope hs 128, ctx 4096 (Llama-2)      524288 entries: max |err| vs binary128 2.98e-08 (1.00 of bound); vs run.c 0.000239 (0.22 of bound)
+kernels
+  guarded matmul: 1306 cases (x, w, xout against PROT_NONE pages, end- and start-flush), 486 bad
+  guarded attention: 80 cases (q, K/V cache, att, xb against PROT_NONE pages), 0 bad
+forward pass
+  forward valid_gqa_unshared.bin  16 positions: logits bit-identical to the exact model at 0/16, KV at 0/16; argmax mismatches vs run.c 16
+    max |err| vs double oracle   logits: asm 5.25e+33 run.c 2.19e-05 (|max| 9.27)   KV: asm 1.13e+16 run.c 1.28e-05   att: asm 1 run.c 9.03e-06
+    per-position checks: 16 logit vectors, 64 KV rows, 128 attention rows; 0 non-finite values
+    largest local relative error (err/max|value|), asm vs run.c:  logits 7.4e+32 / 3.6e-06   KV 1.9e+15 / 1.8e-06   att 2.3 / 1.6e-05   (floor 2^-16 = 1.5e-05)
+    vs scalar engine: max |err| vs double  logits 5.25e+33 / 1.75e-05   KV 1.13e+16 / 1.21e-05   att 1 / 9.45e-06  (this build / scalar);  argmax differences 16 (unexplained 0)
+  forward valid_mqa_shared.bin   8 positions: logits bit-identical to the exact model at 0/8, KV at 1/8; argmax mismatches vs run.c 8
+    max |err| vs double oracle   logits: asm 9.41e+09 run.c 3.03e-06 (|max| 5.6)   KV: asm 4.23e+04 run.c 5.46e-07   att: asm 1 run.c 3.25e-07
+    per-position checks: 8 logit vectors, 16 KV rows, 32 attention rows; 0 non-finite values
+    largest local relative error (err/max|value|), asm vs run.c:  logits 4.3e+09 / 1e-06   KV 2.4e+04 / 3e-07   att 2 / 5.1e-07   (floor 2^-16 = 1.5e-05)
+    vs scalar engine: max |err| vs double  logits 9.41e+09 / 2.57e-06   KV 4.23e+04 / 5.46e-07   att 1 / 3.25e-07  (this build / scalar);  argmax differences 8 (unexplained 0)
+  forward stories15M        16 positions: logits bit-identical to the exact model at 0/16, KV at 0/16; argmax mismatches vs run.c 0
+    max |err| vs double oracle   logits: asm 4.89 run.c 3.45e-05 (|max| 25.4)   KV: asm 1.71 run.c 1.11e-05   att: asm 0.204 run.c 6.66e-07
+    per-position checks: 16 logit vectors, 192 KV rows, 96 attention rows; 0 non-finite values
+    largest local relative error (err/max|value|), asm vs run.c:  logits 0.25 / 2.8e-06   KV 0.47 / 2e-06   att 0.4 / 2.3e-06   (floor 2^-16 = 1.5e-05)
+    vs scalar engine: max |err| vs double  logits 4.89 / 3.65e-05   KV 1.71 / 8.2e-06   att 0.204 / 1.11e-06  (this build / scalar);  argmax differences 0 (unexplained 0)
+kernel tests: 433 passed, 35 failed, 204 ABI-checked calls into assembly
+FAIL tests/harness/kernel_test.c:645: matmul 3x1 not bit-identical to its exact model
+FAIL tests/harness/kernel_test.c:645: matmul 17x33 not bit-identical to its exact model
+FAIL tests/harness/kernel_test.c:654: matmul 17x33 outside 2nuS bound vs run.c
+FAIL tests/harness/kernel_test.c:645: matmul 288x288 not bit-identical to its exact model
+FAIL tests/harness/kernel_test.c:654: matmul 288x288 outside 2nuS bound vs run.c
+FAIL tests/harness/kernel_test.c:645: matmul 288x768 not bit-identical to its exact model
+FAIL tests/harness/kernel_test.c:654: matmul 288x768 outside 2nuS bound vs run.c
+FAIL tests/harness/kernel_test.c:645: matmul 288x1000 not bit-identical to its exact model
+FAIL tests/harness/kernel_test.c:654: matmul 288x1000 outside 2nuS bound vs run.c
+FAIL tests/harness/kernel_test.c:661: matmul overflow/NaN behaviour matches its exact model
+    guarded matmul n=0 d=1 end-flush: fault or mismatch
+    guarded matmul n=0 d=2 end-flush: fault or mismatch
+    guarded matmul n=0 d=3 end-flush: fault or mismatch
+    guarded matmul n=0 d=4 end-flush: fault or mismatch
+    guarded matmul n=0 d=5 end-flush: fault or mismatch
+FAIL tests/harness/kernel_test.c:770: guarded matmul: 486 of 1306 cases faulted or mismatched
+    attention row pos 1 head 0: asm 0.00373 run.c 2.66e-08 max 0.996 (limit 1.53e-05)
+    attention row pos 1 head 1: asm 0.0538 run.c 1.24e-06 max 0.946 (limit 1.69e-05)
+    attention row pos 1 head 2: asm 0.0174 run.c 2.73e-07 max 0.983 (limit 1.55e-05)
+    attention row pos 1 head 3: asm 0.363 run.c 3.16e-07 max 0.637 (limit 1.03e-05)
+    attention row pos 1 head 5: asm 0.926 run.c 2.5e-07 max 0.926 (limit 1.46e-05)
+    attention row pos 1 head 7: asm 0.00834 run.c 1.14e-07 max 0.992 (limit 1.54e-05)
+    attention row pos 2 head 0: asm 0.965 run.c 6.35e-07 max 0.965 (limit 1.6e-05)
+    attention row pos 2 head 1: asm 1 run.c 2.44e-08 max 1 (limit 1.53e-05)
+    attention row pos 2 head 2: asm 0.987 run.c 2.14e-08 max 0.986 (limit 1.51e-05)
+    attention row pos 2 head 3: asm 0.997 run.c 5.29e-08 max 0.997 (limit 1.53e-05)
+    attention row pos 2 head 4: asm 1 run.c 7.18e-08 max 1 (limit 1.54e-05)
+    attention row pos 2 head 6: asm 0.101 run.c 2.6e-07 max 0.899 (limit 1.42e-05)
+    attention row pos 2 head 7: asm 0.995 run.c 8.19e-08 max 0.992 (limit 1.53e-05)
+    attention row pos 3 head 0: asm 0.999 run.c 3.01e-08 max 0.997 (limit 1.53e-05)
+    attention row pos 3 head 1: asm 0.986 run.c 2.03e-07 max 0.893 (limit 1.4e-05)
+    attention row pos 3 head 2: asm 0.989 run.c 4.99e-06 max 0.539 (limit 1.82e-05)
+    attention row pos 3 head 3: asm 0.996 run.c 6.32e-08 max 0.996 (limit 1.53e-05)
+    attention row pos 3 head 4: asm 1 run.c 7.38e-09 max 1 (limit 1.53e-05)
+    attention row pos 3 head 5: asm 0.0627 run.c 1.05e-07 max 0.937 (limit 1.45e-05)
+    attention row pos 3 head 6: asm 0.343 run.c 1.08e-06 max 0.657 (limit 1.22e-05)
+    attention row pos 3 head 7: asm 1 run.c 2.58e-08 max 1 (limit 1.53e-05)
+    attention row pos 4 head 0: asm 0.75 run.c 4.05e-06 max 0.714 (limit 1.9e-05)
+    attention row pos 4 head 1: asm 0.774 run.c 1.41e-06 max 0.768 (limit 1.45e-05)
+    attention row pos 4 head 2: asm 0.964 run.c 6.96e-07 max 0.947 (limit 1.58e-05)
+    attention row pos 4 head 3: asm 0.62 run.c 3.41e-06 max 0.596 (limit 1.59e-05)
+    attention row pos 4 head 4: asm 0.933 run.c 4.98e-07 max 0.888 (limit 1.46e-05)
+    attention row pos 4 head 5: asm 1 run.c 1.49e-08 max 0.995 (limit 1.52e-05)
+    attention row pos 4 head 6: asm 0.999 run.c 8.38e-07 max 0.95 (limit 1.62e-05)
+    attention row pos 4 head 7: asm 0.973 run.c 4.08e-07 max 0.972 (limit 1.56e-05)
+    attention row pos 5 head 0: asm 0.776 run.c 7.32e-08 max 0.776 (limit 1.2e-05)
+    attention row pos 5 head 1: asm 0.686 run.c 8.47e-07 max 0.676 (limit 1.2e-05)
+    attention row pos 5 head 2: asm 1 run.c 1.53e-07 max 0.975 (limit 1.52e-05)
+    attention row pos 5 head 3: asm 0.0605 run.c 1.5e-07 max 0.94 (limit 1.46e-05)
+    attention row pos 5 head 4: asm 0.996 run.c 5.06e-07 max 0.453 (limit 7.93e-06)
+    attention row pos 5 head 5: asm 1 run.c 9.35e-07 max 0.758 (limit 1.34e-05)
+    attention row pos 5 head 6: asm 1 run.c 2.56e-08 max 1 (limit 1.53e-05)
+    attention row pos 5 head 7: asm 0.685 run.c 1.86e-06 max 0.324 (limit 8.68e-06)
+    attention row pos 6 head 0: asm 1 run.c 3.05e-07 max 0.973 (limit 1.55e-05)
+    attention row pos 6 head 1: asm 0.998 run.c 4.76e-07 max 0.799 (limit 1.31e-05)
+    attention row pos 6 head 2: asm 0.992 run.c 5.2e-08 max 0.73 (limit 1.12e-05)
+    attention row pos 6 head 3: asm 1 run.c 6.7e-07 max 0.955 (limit 1.59e-05)
+    attention row pos 6 head 4: asm 1 run.c 8.42e-07 max 0.876 (limit 1.51e-05)
+    attention row pos 6 head 5: asm 1 run.c 1.58e-09 max 1 (limit 1.53e-05)
+    attention row pos 6 head 6: asm 0.409 run.c 2e-06 max 0.591 (limit 1.3e-05)
+    attention row pos 6 head 7: asm 1 run.c 6.05e-08 max 1 (limit 1.54e-05)
+    attention row pos 7 head 0: asm 1 run.c 2.44e-06 max 0.523 (limit 1.29e-05)
+    attention row pos 7 head 1: asm 0.982 run.c 8.78e-07 max 0.696 (limit 1.24e-05)
+    attention row pos 7 head 2: asm 1 run.c 1.68e-07 max 0.981 (limit 1.53e-05)
+    attention row pos 7 head 3: asm 1 run.c 2.88e-06 max 0.865 (limit 1.9e-05)
+    attention row pos 7 head 4: asm 0.499 run.c 7.05e-06 max 0.501 (limit 2.17e-05)
+    attention row pos 7 head 5: asm 0.998 run.c 1.71e-06 max 0.958 (limit 1.8e-05)
+    attention row pos 7 head 6: asm 1 run.c 1.8e-09 max 1 (limit 1.53e-05)
+    attention row pos 7 head 7: asm 1 run.c 7.87e-08 max 0.996 (limit 1.54e-05)
+    attention row pos 8 head 0: asm 1 run.c 5.08e-06 max 0.722 (limit 2.12e-05)
+    attention row pos 8 head 1: asm 1 run.c 8.84e-08 max 0.976 (limit 1.51e-05)
+    attention row pos 8 head 2: asm 1 run.c 1.73e-07 max 0.98 (limit 1.53e-05)
+    attention row pos 8 head 3: asm 0.985 run.c 1.52e-06 max 0.594 (limit 1.21e-05)
+    attention row pos 8 head 4: asm 1 run.c 6.51e-07 max 0.913 (limit 1.52e-05)
+    attention row pos 8 head 5: asm 1 run.c 6.41e-07 max 0.799 (limit 1.35e-05)
+    attention row pos 8 head 6: asm 1 run.c 1.54e-08 max 1 (limit 1.53e-05)
+    attention row pos 8 head 7: asm 1 run.c 5.04e-07 max 0.953 (limit 1.55e-05)
+    attention row pos 9 head 0: asm 0.0692 run.c 5.83e-07 max 0.931 (limit 1.54e-05)
+    attention row pos 9 head 1: asm 0.996 run.c 4.19e-07 max 0.974 (limit 1.57e-05)
+    attention row pos 9 head 2: asm 1 run.c 9.86e-07 max 0.877 (limit 1.54e-05)
+    attention row pos 9 head 3: asm 1 run.c 8.6e-08 max 0.987 (limit 1.52e-05)
+    attention row pos 9 head 4: asm 1 run.c 1.08e-06 max 0.697 (limit 1.28e-05)
+    attention row pos 9 head 5: asm 1 run.c 2.73e-07 max 0.932 (limit 1.48e-05)
+    attention row pos 9 head 6: asm 1 run.c 1.94e-06 max 0.49 (limit 1.14e-05)
+    attention row pos 9 head 7: asm 0.999 run.c 7.21e-08 max 0.921 (limit 1.42e-05)
+    attention row pos 10 head 0: asm 0.134 run.c 1.49e-06 max 0.866 (limit 1.62e-05)
+    attention row pos 10 head 1: asm 0.000207 run.c 5.65e-09 max 1 (limit 1.53e-05)
+    attention row pos 10 head 2: asm 1 run.c 2.24e-06 max 0.827 (limit 1.71e-05)
+    attention row pos 10 head 3: asm 0.000252 run.c 1.33e-08 max 1 (limit 1.53e-05)
+    attention row pos 10 head 4: asm 0.98 run.c 1.73e-07 max 0.941 (limit 1.47e-05)
+    attention row pos 10 head 5: asm 1 run.c 2.8e-07 max 0.969 (limit 1.53e-05)
+    attention row pos 10 head 6: asm 1 run.c 6.17e-07 max 0.965 (limit 1.6e-05)
+    attention row pos 10 head 7: asm 0.876 run.c 2.07e-06 max 0.65 (limit 1.41e-05)
+    attention row pos 11 head 0: asm 1 run.c 7.76e-08 max 0.998 (limit 1.54e-05)
+    attention row pos 11 head 1: asm 1 run.c 2.07e-07 max 0.968 (limit 1.52e-05)
+    attention row pos 11 head 2: asm 0.993 run.c 1.08e-07 max 0.988 (limit 1.53e-05)
+    attention row pos 11 head 3: asm 1 run.c 1.56e-06 max 0.539 (limit 1.13e-05)
+    attention row pos 11 head 4: asm 1 run.c 8.12e-08 max 1 (limit 1.54e-05)
+    attention row pos 11 head 5: asm 0.999 run.c 1.79e-07 max 0.965 (limit 1.51e-05)
+    attention row pos 11 head 6: asm 1 run.c 3.4e-08 max 0.982 (limit 1.51e-05)
+    attention row pos 11 head 7: asm 0.982 run.c 6.72e-06 max 0.617 (limit 2.29e-05)
+    attention row pos 12 head 0: asm 0.999 run.c 6.72e-07 max 0.924 (limit 1.54e-05)
+    attention row pos 12 head 1: asm 1 run.c 1.77e-07 max 0.994 (limit 1.55e-05)
+    attention row pos 12 head 2: asm 1 run.c 4.78e-06 max 0.774 (limit 2.14e-05)
+    attention row pos 12 head 3: asm 0.999 run.c 2.47e-06 max 0.724 (limit 1.6e-05)
+    attention row pos 12 head 4: asm 1 run.c 1.95e-07 max 0.905 (limit 1.42e-05)
+    attention row pos 12 head 5: asm 1 run.c 9.96e-07 max 0.899 (limit 1.57e-05)
+    attention row pos 12 head 6: asm 0.997 run.c 3.33e-06 max 0.505 (limit 1.44e-05)
+    attention row pos 12 head 7: asm 0.979 run.c 2.6e-06 max 0.764 (limit 1.69e-05)
+    attention row pos 13 head 0: asm 1 run.c 6.18e-07 max 0.442 (limit 7.99e-06)
+    attention row pos 13 head 1: asm 1 run.c 3.25e-07 max 0.783 (limit 1.26e-05)
+    attention row pos 13 head 2: asm 1 run.c 1.41e-06 max 0.69 (limit 1.34e-05)
+    attention row pos 13 head 3: asm 1 run.c 2.99e-06 max 0.826 (limit 1.86e-05)
+    attention row pos 13 head 4: asm 1 run.c 6.73e-08 max 1 (limit 1.54e-05)
+    attention row pos 13 head 5: asm 0.992 run.c 1.41e-07 max 0.829 (limit 1.29e-05)
+    attention row pos 13 head 6: asm 1 run.c 1.01e-08 max 1 (limit 1.53e-05)
+    attention row pos 13 head 7: asm 0.872 run.c 1.42e-06 max 0.86 (limit 1.6e-05)
+    attention row pos 14 head 0: asm 1 run.c 3.29e-06 max 0.694 (limit 1.72e-05)
+    attention row pos 14 head 1: asm 1 run.c 9.03e-06 max 0.566 (limit 2.67e-05)
+    attention row pos 14 head 2: asm 1 run.c 5.17e-08 max 0.996 (limit 1.53e-05)
+    attention row pos 14 head 3: asm 1 run.c 2.5e-06 max 0.645 (limit 1.48e-05)
+    attention row pos 14 head 4: asm 0.998 run.c 1.44e-06 max 0.486 (limit 1.03e-05)
+    attention row pos 14 head 5: asm 1 run.c 5.99e-07 max 0.973 (limit 1.6e-05)
+    attention row pos 14 head 6: asm 0.000164 run.c 2.89e-08 max 1 (limit 1.53e-05)
+    attention row pos 14 head 7: asm 0.499 run.c 4.77e-06 max 0.501 (limit 1.72e-05)
+    attention row pos 15 head 0: asm 1 run.c 5.18e-09 max 0.999 (limit 1.53e-05)
+    attention row pos 15 head 1: asm 1 run.c 5.18e-08 max 0.995 (limit 1.53e-05)
+    attention row pos 15 head 2: asm 0.998 run.c 5.23e-07 max 0.967 (limit 1.58e-05)
+    attention row pos 15 head 3: asm 1 run.c 7.22e-08 max 1 (limit 1.54e-05)
+    attention row pos 15 head 4: asm 1 run.c 3.52e-06 max 0.549 (limit 1.54e-05)
+    attention row pos 15 head 5: asm 0.999 run.c 3.73e-06 max 0.724 (limit 1.85e-05)
+    attention row pos 15 head 6: asm 1 run.c 6.63e-07 max 0.598 (limit 1.05e-05)
+    attention row pos 15 head 7: asm 0.169 run.c 3.27e-06 max 0.831 (limit 1.92e-05)
+FAIL tests/harness/kernel_test.c:1124: valid_gqa_unshared.bin: logits not bit-identical to the exact model
+FAIL tests/harness/kernel_test.c:1125: valid_gqa_unshared.bin: KV cache not bit-identical to the exact model
+FAIL tests/harness/kernel_test.c:1126: valid_gqa_unshared.bin: logits violate the per-position criterion at 16 positions
+FAIL tests/harness/kernel_test.c:1127: valid_gqa_unshared.bin: 62 (position, layer, K/V) rows violate the criterion
+FAIL tests/harness/kernel_test.c:1128: valid_gqa_unshared.bin: 117 (position, head) attention rows violate the criterion
+FAIL tests/harness/kernel_test.c:1148: valid_gqa_unshared.bin: logits violate the criterion vs the scalar engine at 16 positions
+FAIL tests/harness/kernel_test.c:1150: valid_gqa_unshared.bin: 62 K/V rows violate the criterion vs the scalar engine
+FAIL tests/harness/kernel_test.c:1151: valid_gqa_unshared.bin: 117 attention rows violate the criterion vs the scalar engine
+    attention row pos 1 head 0: asm 0.022 run.c 1.22e-08 max 0.978 (limit 1.49e-05)
+    attention row pos 1 head 1: asm 0.305 run.c 2.03e-07 max 0.695 (limit 1.1e-05)
+    attention row pos 1 head 2: asm 0.0262 run.c 5.04e-08 max 0.974 (limit 1.5e-05)
+    attention row pos 1 head 3: asm 0.564 run.c 2.11e-07 max 0.564 (limit 9.03e-06)
+    attention row pos 2 head 0: asm 0.988 run.c 1.59e-07 max 0.628 (limit 9.9e-06)
+    attention row pos 2 head 1: asm 0.31 run.c 1.94e-08 max 0.69 (limit 1.06e-05)
+    attention row pos 2 head 2: asm 0.998 run.c 1.08e-07 max 0.561 (limit 8.78e-06)
+    attention row pos 2 head 3: asm 0.903 run.c 6.65e-08 max 0.883 (limit 1.36e-05)
+    attention row pos 3 head 0: asm 1 run.c 8.01e-08 max 0.943 (limit 1.46e-05)
+    attention row pos 3 head 1: asm 0.814 run.c 1.41e-07 max 0.698 (limit 1.09e-05)
+    attention row pos 3 head 2: asm 0.494 run.c 5.57e-08 max 0.506 (limit 7.84e-06)
+    attention row pos 3 head 3: asm 0.94 run.c 4.56e-08 max 0.481 (limit 7.43e-06)
+    attention row pos 4 head 0: asm 0.92 run.c 3.99e-08 max 0.754 (limit 1.16e-05)
+    attention row pos 4 head 1: asm 0.999 run.c 3.06e-07 max 0.597 (limit 9.73e-06)
+    attention row pos 4 head 2: asm 0.0751 run.c 4.42e-08 max 0.925 (limit 1.42e-05)
+    attention row pos 4 head 3: asm 0.99 run.c 3.25e-07 max 0.66 (limit 1.07e-05)
+    attention row pos 5 head 0: asm 0.939 run.c 3.03e-07 max 0.674 (limit 1.09e-05)
+    attention row pos 5 head 1: asm 0.982 run.c 4.56e-08 max 0.977 (limit 1.5e-05)
+    attention row pos 5 head 2: asm 0.527 run.c 8.86e-08 max 0.525 (limit 8.2e-06)
+    attention row pos 5 head 3: asm 0.145 run.c 6.48e-08 max 0.855 (limit 1.32e-05)
+    attention row pos 6 head 0: asm 0.982 run.c 2.23e-07 max 0.858 (limit 1.35e-05)
+    attention row pos 6 head 1: asm 0.946 run.c 2.18e-07 max 0.496 (limit 8.01e-06)
+    attention row pos 6 head 2: asm 0.946 run.c 9.34e-08 max 0.755 (limit 1.17e-05)
+    attention row pos 6 head 3: asm 0.992 run.c 2.51e-07 max 0.73 (limit 1.16e-05)
+    attention row pos 7 head 0: asm 0.977 run.c 6.24e-08 max 0.484 (limit 7.51e-06)
+    attention row pos 7 head 1: asm 0.925 run.c 2.38e-07 max 0.548 (limit 8.83e-06)
+    attention row pos 7 head 2: asm 0.91 run.c 2.44e-07 max 0.61 (limit 9.8e-06)
+    attention row pos 7 head 3: asm 0.799 run.c 3.64e-08 max 0.492 (limit 7.58e-06)
+FAIL tests/harness/kernel_test.c:1124: valid_mqa_shared.bin: logits not bit-identical to the exact model
+FAIL tests/harness/kernel_test.c:1125: valid_mqa_shared.bin: KV cache not bit-identical to the exact model
+FAIL tests/harness/kernel_test.c:1126: valid_mqa_shared.bin: logits violate the per-position criterion at 8 positions
+FAIL tests/harness/kernel_test.c:1127: valid_mqa_shared.bin: 14 (position, layer, K/V) rows violate the criterion
+FAIL tests/harness/kernel_test.c:1128: valid_mqa_shared.bin: 28 (position, head) attention rows violate the criterion
+FAIL tests/harness/kernel_test.c:1148: valid_mqa_shared.bin: logits violate the criterion vs the scalar engine at 8 positions
+FAIL tests/harness/kernel_test.c:1150: valid_mqa_shared.bin: 14 K/V rows violate the criterion vs the scalar engine
+FAIL tests/harness/kernel_test.c:1151: valid_mqa_shared.bin: 28 attention rows violate the criterion vs the scalar engine
+    attention row pos 1 head 0: asm 0.00497 run.c 2.04e-07 max 0.939 (limit 1.47e-05)
+    attention row pos 1 head 1: asm 0.0128 run.c 8.35e-09 max 0.956 (limit 1.46e-05)
+    attention row pos 1 head 2: asm 0.0732 run.c 4.52e-08 max 0.84 (limit 1.29e-05)
+    attention row pos 1 head 3: asm 0.138 run.c 2.12e-07 max 0.638 (limit 1.02e-05)
+    attention row pos 1 head 4: asm 0.0887 run.c 2.76e-07 max 0.79 (limit 1.26e-05)
+    attention row pos 1 head 5: asm 0.00643 run.c 1.88e-07 max 0.797 (limit 1.25e-05)
+    attention row pos 2 head 0: asm 0.127 run.c 4.19e-07 max 0.729 (limit 1.2e-05)
+    attention row pos 2 head 1: asm 0.0378 run.c 7.94e-08 max 0.922 (limit 1.42e-05)
+    attention row pos 2 head 2: asm 0.204 run.c 6.6e-07 max 0.513 (limit 9.15e-06)
+    attention row pos 2 head 3: asm 0.14 run.c 6.66e-07 max 0.468 (limit 8.47e-06)
+    attention row pos 2 head 4: asm 0.0945 run.c 2.05e-08 max 0.793 (limit 1.21e-05)
+    attention row pos 2 head 5: asm 0.051 run.c 5.3e-07 max 0.648 (limit 1.1e-05)
+    attention row pos 3 head 0: asm 0.0785 run.c 1.42e-07 max 0.519 (limit 8.2e-06)
+    attention row pos 3 head 1: asm 0.00421 run.c 1.86e-07 max 0.894 (limit 1.4e-05)
+    attention row pos 3 head 2: asm 0.112 run.c 4.58e-07 max 0.49 (limit 8.39e-06)
+    attention row pos 3 head 3: asm 0.0744 run.c 5.7e-07 max 0.816 (limit 1.36e-05)
+    attention row pos 3 head 4: asm 0.0226 run.c 9.05e-08 max 0.839 (limit 1.3e-05)
+    attention row pos 3 head 5: asm 0.0385 run.c 1.01e-07 max 0.777 (limit 1.21e-05)
+    attention row pos 4 head 0: asm 0.0143 run.c 6.66e-07 max 0.704 (limit 1.21e-05)
+    attention row pos 4 head 1: asm 0.0568 run.c 2.63e-07 max 0.846 (limit 1.34e-05)
+    attention row pos 4 head 2: asm 0.0441 run.c 9.47e-08 max 0.895 (limit 1.38e-05)
+    attention row pos 4 head 3: asm 0.0877 run.c 4.1e-07 max 0.612 (limit 1.02e-05)
+    attention row pos 4 head 4: asm 0.0422 run.c 2.14e-07 max 0.717 (limit 1.14e-05)
+    attention row pos 4 head 5: asm 0.0433 run.c 1.28e-07 max 0.863 (limit 1.34e-05)
+    attention row pos 5 head 0: asm 0.0235 run.c 2.13e-07 max 0.498 (limit 8.02e-06)
+    attention row pos 5 head 1: asm 0.00882 run.c 2.8e-07 max 0.72 (limit 1.16e-05)
+    attention row pos 5 head 2: asm 0.0179 run.c 9.23e-08 max 0.921 (limit 1.42e-05)
+    attention row pos 5 head 3: asm 0.0562 run.c 4.89e-07 max 0.491 (limit 8.47e-06)
+    attention row pos 5 head 4: asm 0.0289 run.c 1.82e-07 max 0.587 (limit 9.33e-06)
+    attention row pos 5 head 5: asm 0.0232 run.c 3.07e-07 max 0.631 (limit 1.02e-05)
+    attention row pos 6 head 0: asm 0.0701 run.c 3.7e-07 max 0.396 (limit 6.79e-06)
+    attention row pos 6 head 1: asm 0.0388 run.c 2.75e-07 max 0.765 (limit 1.22e-05)
+    attention row pos 6 head 2: asm 0.0182 run.c 2.04e-07 max 0.735 (limit 1.16e-05)
+    attention row pos 6 head 3: asm 0.025 run.c 4.54e-07 max 0.408 (limit 7.13e-06)
+    attention row pos 6 head 4: asm 0.0168 run.c 2.02e-07 max 0.758 (limit 1.2e-05)
+    attention row pos 6 head 5: asm 0.0472 run.c 2.06e-07 max 0.445 (limit 7.2e-06)
+    attention row pos 7 head 0: asm 0.0473 run.c 3.46e-07 max 0.279 (limit 4.95e-06)
+    attention row pos 7 head 1: asm 0.0378 run.c 7.27e-08 max 0.7 (limit 1.08e-05)
+    attention row pos 7 head 2: asm 0.0446 run.c 4.79e-07 max 0.657 (limit 1.1e-05)
+    attention row pos 7 head 3: asm 0.0251 run.c 2.74e-07 max 0.655 (limit 1.05e-05)
+    attention row pos 7 head 4: asm 0.0712 run.c 2.01e-07 max 0.406 (limit 6.59e-06)
+    attention row pos 7 head 5: asm 0.0193 run.c 2.8e-07 max 0.417 (limit 6.93e-06)
+    attention row pos 8 head 0: asm 0.0797 run.c 2.56e-07 max 0.422 (limit 6.95e-06)
+    attention row pos 8 head 1: asm 0.0103 run.c 1.58e-07 max 0.69 (limit 1.08e-05)
+    attention row pos 8 head 2: asm 0.0453 run.c 2.3e-07 max 0.551 (limit 8.87e-06)
+    attention row pos 8 head 3: asm 0.0545 run.c 6.82e-08 max 0.355 (limit 5.55e-06)
+    attention row pos 8 head 4: asm 0.061 run.c 2.02e-07 max 0.347 (limit 5.7e-06)
+    attention row pos 8 head 5: asm 0.0153 run.c 8.88e-08 max 0.862 (limit 1.33e-05)
+    attention row pos 9 head 0: asm 0.0181 run.c 5.86e-07 max 0.255 (limit 5.06e-06)
+    attention row pos 9 head 1: asm 0.0459 run.c 1.74e-07 max 0.629 (limit 9.95e-06)
+    attention row pos 9 head 2: asm 0.0612 run.c 6.66e-07 max 0.362 (limit 6.85e-06)
+    attention row pos 9 head 3: asm 0.0542 run.c 3.28e-07 max 0.367 (limit 6.26e-06)
+    attention row pos 9 head 4: asm 0.0577 run.c 1.5e-07 max 0.622 (limit 9.79e-06)
+    attention row pos 9 head 5: asm 0.0257 run.c 4.76e-08 max 0.834 (limit 1.28e-05)
+    attention row pos 10 head 0: asm 0.0155 run.c 4.87e-07 max 0.517 (limit 8.87e-06)
+    attention row pos 10 head 1: asm 0.0357 run.c 1.87e-07 max 0.67 (limit 1.06e-05)
+    attention row pos 10 head 2: asm 0.0953 run.c 1.79e-07 max 0.479 (limit 7.66e-06)
+    attention row pos 10 head 3: asm 0.0906 run.c 4.46e-07 max 0.555 (limit 9.37e-06)
+    attention row pos 10 head 4: asm 0.0575 run.c 9.7e-08 max 0.408 (limit 6.43e-06)
+    attention row pos 10 head 5: asm 0.0739 run.c 1.67e-07 max 0.538 (limit 8.54e-06)
+    attention row pos 11 head 0: asm 0.0625 run.c 4.72e-07 max 0.296 (limit 5.46e-06)
+    attention row pos 11 head 1: asm 0.0415 run.c 1.71e-07 max 0.543 (limit 8.62e-06)
+    attention row pos 11 head 2: asm 0.0499 run.c 4.82e-08 max 0.847 (limit 1.3e-05)
+    attention row pos 11 head 3: asm 0.0349 run.c 1.81e-07 max 0.243 (limit 4.07e-06)
+    attention row pos 11 head 4: asm 0.031 run.c 1.56e-07 max 0.346 (limit 5.59e-06)
+    attention row pos 11 head 5: asm 0.116 run.c 3.12e-07 max 0.479 (limit 7.93e-06)
+    attention row pos 12 head 0: asm 0.0889 run.c 4.81e-07 max 0.574 (limit 9.72e-06)
+    attention row pos 12 head 1: asm 0.118 run.c 1.08e-07 max 0.497 (limit 7.8e-06)
+    attention row pos 12 head 2: asm 0.0717 run.c 2.68e-07 max 0.361 (limit 6.05e-06)
+    attention row pos 12 head 3: asm 0.0594 run.c 1.76e-07 max 0.384 (limit 6.22e-06)
+    attention row pos 12 head 4: asm 0.0587 run.c 2.03e-07 max 0.246 (limit 4.17e-06)
+    attention row pos 12 head 5: asm 0.0649 run.c 2.52e-07 max 0.29 (limit 4.93e-06)
+    attention row pos 13 head 0: asm 0.0303 run.c 6.13e-07 max 0.363 (limit 6.76e-06)
+    attention row pos 13 head 1: asm 0.0486 run.c 1.71e-07 max 0.658 (limit 1.04e-05)
+    attention row pos 13 head 2: asm 0.104 run.c 3.9e-07 max 0.37 (limit 6.43e-06)
+    attention row pos 13 head 3: asm 0.101 run.c 1.43e-07 max 0.759 (limit 1.19e-05)
+    attention row pos 13 head 4: asm 0.0711 run.c 2.29e-07 max 0.265 (limit 4.51e-06)
+    attention row pos 13 head 5: asm 0.0433 run.c 2.39e-07 max 0.397 (limit 6.54e-06)
+    attention row pos 14 head 0: asm 0.0703 run.c 8.2e-08 max 0.26 (limit 4.13e-06)
+    attention row pos 14 head 1: asm 0.0674 run.c 7.8e-08 max 0.565 (limit 8.78e-06)
+    attention row pos 14 head 2: asm 0.0716 run.c 3.99e-07 max 0.446 (limit 7.6e-06)
+    attention row pos 14 head 3: asm 0.0676 run.c 1.73e-07 max 0.382 (limit 6.18e-06)
+    attention row pos 14 head 4: asm 0.0747 run.c 2.59e-07 max 0.253 (limit 4.38e-06)
+    attention row pos 14 head 5: asm 0.138 run.c 1.75e-07 max 0.444 (limit 7.13e-06)
+    attention row pos 15 head 0: asm 0.0871 run.c 2.54e-07 max 0.391 (limit 6.47e-06)
+    attention row pos 15 head 1: asm 0.055 run.c 7.52e-08 max 0.496 (limit 7.72e-06)
+    attention row pos 15 head 2: asm 0.0738 run.c 4.09e-07 max 0.356 (limit 6.26e-06)
+    attention row pos 15 head 3: asm 0.0554 run.c 1.4e-07 max 0.353 (limit 5.66e-06)
+    attention row pos 15 head 4: asm 0.0802 run.c 2.32e-07 max 0.275 (limit 4.66e-06)
+    attention row pos 15 head 5: asm 0.0324 run.c 1.51e-07 max 0.29 (limit 4.72e-06)
+FAIL tests/harness/kernel_test.c:1124: stories15M: logits not bit-identical to the exact model
+FAIL tests/harness/kernel_test.c:1125: stories15M: KV cache not bit-identical to the exact model
+FAIL tests/harness/kernel_test.c:1126: stories15M: logits violate the per-position criterion at 16 positions
+FAIL tests/harness/kernel_test.c:1127: stories15M: 190 (position, layer, K/V) rows violate the criterion
+FAIL tests/harness/kernel_test.c:1128: stories15M: 90 (position, head) attention rows violate the criterion
+FAIL tests/harness/kernel_test.c:1148: stories15M: logits violate the criterion vs the scalar engine at 16 positions
+FAIL tests/harness/kernel_test.c:1150: stories15M: 190 K/V rows violate the criterion vs the scalar engine
+FAIL tests/harness/kernel_test.c:1151: stories15M: 90 attention rows violate the criterion vs the scalar engine
+

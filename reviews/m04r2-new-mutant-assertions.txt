@@ -1,0 +1,73 @@
+MUTANT 87
+status=1
+ownership, failure sweep, signals
+  pipeline: healthy, prompt too long, bad token, write failure, clock failure: all released
+  failure sweep: 6 mmaps and 2 opens each failed in turn; every stage reached, all released
+  manifests: 25 model files and 17 tokenizer files open/close cleanly
+  signals: SIGPIPE ignored, SIGBUS reported with exit 1 (both with negative controls); an
+    inherited SIGBUS block is cleared, the rest of the mask and SIGINT=ignore are kept; each
+    of the 3 policy syscalls failed in turn
+ownership/signal tests: 285 passed, 4 failed
+    child 10536 still running after 10 s: killed
+FAIL tests/harness/own_test.c:447: SIGBUS blocked before the policy: exit 1, not a signal or a hang (status 0x9)
+FAIL tests/harness/own_test.c:449: SIGBUS message with an inherited block: ''
+FAIL tests/harness/own_test.c:453: inherited mask/dispositions: SIGBUS unblocked, SIGUSR1 still blocked, SIGINT still ignored (child status 0x200)
+FAIL tests/harness/own_test.c:458: rt_sigprocmask failure -> LLM_E_SIGNAL with its errno (child status 0x100)
+
+MUTANT 88
+status=1
+ownership, failure sweep, signals
+  pipeline: healthy, prompt too long, bad token, write failure, clock failure: all released
+  failure sweep: 6 mmaps and 2 opens each failed in turn; every stage reached, all released
+  manifests: 25 model files and 17 tokenizer files open/close cleanly
+  signals: SIGPIPE ignored, SIGBUS reported with exit 1 (both with negative controls); an
+    inherited SIGBUS block is cleared, the rest of the mask and SIGINT=ignore are kept; each
+    of the 3 policy syscalls failed in turn
+ownership/signal tests: 284 passed, 5 failed
+    child 10553 still running after 10 s: killed
+FAIL tests/harness/own_test.c:442: with the policy: exit 1, not a signal (status 0x9)
+FAIL tests/harness/own_test.c:443: SIGBUS message: ''
+    child 10705 still running after 10 s: killed
+FAIL tests/harness/own_test.c:447: SIGBUS blocked before the policy: exit 1, not a signal or a hang (status 0x9)
+FAIL tests/harness/own_test.c:449: SIGBUS message with an inherited block: ''
+FAIL tests/harness/own_test.c:453: inherited mask/dispositions: SIGBUS unblocked, SIGUSR1 still blocked, SIGINT still ignored (child status 0x200)
+
+MUTANT 89
+status=1
+ownership, failure sweep, signals
+  pipeline: healthy, prompt too long, bad token, write failure, clock failure: all released
+  failure sweep: 6 mmaps and 2 opens each failed in turn; every stage reached, all released
+  manifests: 25 model files and 17 tokenizer files open/close cleanly
+  signals: SIGPIPE ignored, SIGBUS reported with exit 1 (both with negative controls); an
+    inherited SIGBUS block is cleared, the rest of the mask and SIGINT=ignore are kept; each
+    of the 3 policy syscalls failed in turn
+ownership/signal tests: 286 passed, 3 failed
+    child 10624 still running after 10 s: killed
+FAIL tests/harness/own_test.c:447: SIGBUS blocked before the policy: exit 1, not a signal or a hang (status 0x9)
+FAIL tests/harness/own_test.c:449: SIGBUS message with an inherited block: ''
+FAIL tests/harness/own_test.c:453: inherited mask/dispositions: SIGBUS unblocked, SIGUSR1 still blocked, SIGINT still ignored (child status 0x200)
+
+MUTANT 90
+status=1
+ownership, failure sweep, signals
+  pipeline: healthy, prompt too long, bad token, write failure, clock failure: all released
+  failure sweep: 6 mmaps and 2 opens each failed in turn; every stage reached, all released
+  manifests: 25 model files and 17 tokenizer files open/close cleanly
+  signals: SIGPIPE ignored, SIGBUS reported with exit 1 (both with negative controls); an
+    inherited SIGBUS block is cleared, the rest of the mask and SIGINT=ignore are kept; each
+    of the 3 policy syscalls failed in turn
+ownership/signal tests: 288 passed, 1 failed
+FAIL tests/harness/own_test.c:458: rt_sigprocmask failure -> LLM_E_SIGNAL with its errno (child status 0x100)
+
+MUTANT 91
+status=1
+ownership, failure sweep, signals
+  pipeline: healthy, prompt too long, bad token, write failure, clock failure: all released
+  failure sweep: 6 mmaps and 2 opens each failed in turn; every stage reached, all released
+  manifests: 25 model files and 17 tokenizer files open/close cleanly
+  signals: SIGPIPE ignored, SIGBUS reported with exit 1 (both with negative controls); an
+    inherited SIGBUS block is cleared, the rest of the mask and SIGINT=ignore are kept; each
+    of the 3 policy syscalls failed in turn
+ownership/signal tests: 288 passed, 1 failed
+FAIL tests/harness/own_test.c:458: first rt_sigaction failure -> LLM_E_SIGNAL with its errno (child status 0x100)
+

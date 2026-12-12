@@ -1,0 +1,37 @@
+PASS exact candidate SHA in source checkout
+PASS existing source/review files unchanged
+PASS no staged changes
+PASS all new files confined to reviews
+PASS complete primary validation
+PASS unit count
+PASS fault-injection count
+PASS kernel count
+PASS tokenizer/sampler count
+PASS generation/clock count
+PASS ownership/signal count
+PASS cli count
+PASS complete 86-mutation audit
+PASS 86 unique completed mutants
+PASS no build/setup errors or unexpected timeouts
+PASS only expected FIFO hang
+PASS adversarial checks complete
+PASS mask defect and bounded watchdog reproduced
+PASS syscall controls pass
+PASS delayed disconnect control passes
+PASS report final verdict and SHA
+PASS report mutation result
+PASS reviewer Python syntax
+PASS report link milestone-04-review-request.md
+PASS report link m04_validate.py
+PASS report link m04-candidate-evidence.txt
+PASS report link m04_mutation_audit.py
+PASS report link m04-mutation-evidence.txt
+PASS report link m04-artifact-check.txt
+PASS report link m04_run_extra.py
+PASS report link m04-adversarial-evidence.txt
+PASS report link m04_signal_probe.c
+PASS report link m04_syscall_probe.c
+PASS report link m04_poll_probe.c
+PASS temporary checkout still exact and clean
+PASS verified production binary unchanged
+M04 FINAL ARTIFACT CHECKS COMPLETED

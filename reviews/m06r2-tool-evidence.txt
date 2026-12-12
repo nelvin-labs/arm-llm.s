@@ -1,0 +1,195 @@
+SHA=1a33c6957921f86a59d29f749be7e7ad7424ef34
+START_UTC=2026-12-03T10:25:23Z
+
+$ python3 tools/m6_trace.py --self-test
+m6_trace self-test passed (a valid trace parsed; 17 defective traces rejected)
+EXIT=0
+
+$ python3 tools/m6_summary.py --self-test
+m6_trace self-test passed (a valid trace parsed; 17 defective traces rejected)
+m6_summary self-test passed (a healthy session summarised; 37 defective sessions refused for the right reason)
+EXIT=0
+
+$ python3 reviews/m06r2-independent-audit.py
+TRACE independent checks: 120 traces; overhead range pct -0.247737640439852 0.06562100972312952
+PHASE independent comparisons: 24 published phase-table and 24 per-position rows match
+ACTUAL: 432 rows; raw stderr/time/perf-set/flag discrepancies = 0 []
+RATES warm w1 {'c-acc': 16.505109, 'c-fast': 32.8210495, 'asm-scalar': 16.416780000000003, 'asm-neon': 35.5092765} neon/O2 2.151411208493079 neon/Ofast 1.0819055770900927
+RATES warm w2 {'c-acc': 15.565156, 'c-fast': 30.956734, 'asm-scalar': 15.563613, 'asm-neon': 31.7586845} neon/O2 2.040370459505835 neon/Ofast 1.0259055267264305
+RATES warm w3 {'c-acc': 15.584256, 'c-fast': 31.0229005, 'asm-scalar': 15.592413, 'asm-neon': 31.834623999999998} neon/O2 2.0427426243511397 neon/Ofast 1.0261653000498776
+RATES cold w1 {'c-acc': 16.505109, 'c-fast': 32.829599, 'asm-scalar': 16.41006, 'asm-neon': 35.516403499999996} neon/O2 2.151843014184274 neon/Ofast 1.0818409173989605
+RATES cold w2 {'c-acc': 15.570881499999999, 'c-fast': 30.968057, 'asm-scalar': 15.56551, 'asm-neon': 31.760848} neon/O2 2.0397591491528595 neon/Ofast 1.0256002822521284
+RATES cold w3 {'c-acc': 15.5876035, 'c-fast': 31.0229005, 'asm-scalar': 15.590688499999999, 'asm-neon': 31.830835} neon/O2 2.0420608594515506 neon/Ofast 1.0260431644681323
+PROBE control ACCEPTED [] nonfinite_output= False
+PROBE throttled_but_marked_ok REFUSED ['a: c-acc round 1: flag "ok" does not match its probes (expected "throttled=0x1/0x1")'] nonfinite_output= False
+PROBE clock_changed_but_marked_ok REFUSED ['a: c-acc round 1: flag "ok" does not match its probes (expected "clock-changed;clock-not-nominal")'] nonfinite_output= False
+PROBE infinite_rate REFUSED ['a: c-acc round 1 has no valid rate or time record', 'a: asm-neon round 1 has no valid rate or time record'] nonfinite_output= False
+PROBE nan_wall_time REFUSED ["a: non-numeric or impossible field in ['a', 'run', 'warm', '1', 'c-acc', '1400000000', '1400000000', '45.0', '47.0', '0x0', '0x0', '0', '15.01', 'nan', '63000', '0', '900', '2.4', '0.05', '99', '1', '3', 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'ok']", "a: non-numeric or impossible field in ['a', 'run', 'warm', '1', 'asm-neon', '1400000000', '1400000000', '45.0', '47.0', '0x0', '0x0', '0', '30.01', 'nan', '63000', '0', '900', '2.4', '0.05', '99', '1', '3', 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'ok']"] nonfinite_output= False
+PROBE negative_RSS REFUSED ['a: c-acc round 1 has no valid rate or time record', 'a: asm-neon round 1 has no valid rate or time record'] nonfinite_output= False
+PROBE nan_temperature REFUSED ["a: non-numeric or impossible field in ['a', 'run', 'warm', '1', 'c-acc', '1400000000', '1400000000', 'nan', '47.0', '0x0', '0x0', '0', '15.01', '2.5', '63000', '0', '900', '2.4', '0.05', '99', '1', '3', 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'ok']", "a: non-numeric or impossible field in ['a', 'run', 'warm', '1', 'asm-neon', '1400000000', '1400000000', 'nan', '47.0', '0x0', '0x0', '0', '30.01', '2.5', '63000', '0', '900', '2.4', '0.05', '99', '1', '3', 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'ok']"] nonfinite_output= False
+PROBE missing_perf_event_all_runs REFUSED ['p: c-acc round 1: perf events missing from group G1: instructions', 'p: asm-neon round 1: perf events missing from group G1: instructions'] nonfinite_output= False
+PROBE duplicate_perf_cycles REFUSED ['p: c-acc round 1: duplicate perf event cycles:u', 'p: asm-neon round 1: duplicate perf event cycles:u'] nonfinite_output= False
+TRACE sample-index-999: TraceError first sampling call after 999 forwards, outside 1..6
+EXIT=0
+
+$ python3 reviews/m06r2-qemu-probes.py
+PROBE qemu-check healthy: exit=0 malformed-output-rows=0 claimed-pass=True
+PROBE qemu-check sha-failure: exit=1 malformed-output-rows=0 claimed-pass=False
+EXIT=0
+
+$ bash reviews/m06r2-board-probes.sh
+PROBE board healthy: status=0 complete_csv=yes cpu0=ondemand cpu1=ondemand
+PROBE board restore-hard: status=1 complete_csv=no cpu0=performance cpu1=performance
+PROBE board restore-silent: status=1 complete_csv=no cpu0=performance cpu1=performance
+PROBE board restore-cpu1: status=1 complete_csv=no cpu0=ondemand cpu1=performance
+PROBE board date-after: status=1 complete_csv=no cpu0=ondemand cpu1=ondemand
+PROBE board date-malformed: status=1 complete_csv=no cpu0=ondemand cpu1=ondemand
+PROBE board wall-backward: status=1 complete_csv=no cpu0=ondemand cpu1=ondemand
+PROBE launcher ssh-fail-pgrep: status=1 no launch sent
+PROBE launcher pgrep-missing: status=1 no launch sent
+PROBE launcher pgrep-match: status=1 no launch sent
+PROBE SESSION_DONE rename failure: status=1 no completion marker
+INDEPENDENT_BOARD_PROBES_PASSED
+EXIT=0
+
+$ python3 reviews/m06r2-boundary-probes.py
+PROBE boundary healthy: ACCEPTED
+PROBE boundary clock-inside-1MHz: ACCEPTED
+PROBE boundary clock-exactly-1MHz-unflagged: REFUSED for does not match its probes
+PROBE boundary clock-exactly-1MHz-flagged: ACCEPTED
+PROBE boundary constant-1MHz-low-unflagged: REFUSED for does not match its probes
+PROBE boundary constant-1MHz-low-flagged: ACCEPTED
+PROBE boundary zero-throttle-padding: ACCEPTED
+PROBE boundary uppercase-throttle-flagged: ACCEPTED
+PROBE boundary negative-cpu-percent: REFUSED for no valid rate
+PROBE boundary fractional-fault-count: REFUSED for no valid rate
+PROBE boundary zero-rss: REFUSED for no valid rate
+PROBE boundary flagged-nan-wall: REFUSED for impossible field
+Traceback (most recent call last):
+  File "/mnt/c/.../arm-llm.s/reviews/m06r2-boundary-probes.py", line 54, in <module>
+    assert bool(probs)!=accepted,(name,probs)
+           ^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('G2-healthy', ['p: row belongs to p/perf:G1/warm', 'p: row belongs to p/perf:G1/warm', 'p: row belongs to p/perf:G1/warm', 'p: row belongs to p/perf:G1/warm', 'p: row belongs to p/perf:G1/warm', 'p: row belongs to p/perf:G1/warm'])
+EXIT=1
+SHA=1a33c6957921f86a59d29f749be7e7ad7424ef34
+START_UTC=2026-12-03T10:26:36Z
+REVIEWER_FIXTURE_CORRECTION: G2 schedule and CSV modes now both G2; resuming affected checks.
+
+$ python3 reviews/m06r2-boundary-probes.py
+PROBE boundary healthy: ACCEPTED
+PROBE boundary clock-inside-1MHz: ACCEPTED
+PROBE boundary clock-exactly-1MHz-unflagged: REFUSED for does not match its probes
+PROBE boundary clock-exactly-1MHz-flagged: ACCEPTED
+PROBE boundary constant-1MHz-low-unflagged: REFUSED for does not match its probes
+PROBE boundary constant-1MHz-low-flagged: ACCEPTED
+PROBE boundary zero-throttle-padding: ACCEPTED
+PROBE boundary uppercase-throttle-flagged: ACCEPTED
+PROBE boundary negative-cpu-percent: REFUSED for no valid rate
+PROBE boundary fractional-fault-count: REFUSED for no valid rate
+PROBE boundary zero-rss: REFUSED for no valid rate
+PROBE boundary flagged-nan-wall: REFUSED for impossible field
+PROBE boundary G2-healthy: ACCEPTED
+PROBE boundary G2-missing: REFUSED for missing from group G2
+PROBE boundary G2-runtime-nan: REFUSED for no valid running time
+PROBE boundary G2-runtime-negative: REFUSED for no valid running time
+PROBE boundary G2-percent-inf: REFUSED for no valid running time
+PROBE boundary G2-normalized-duplicate: REFUSED for duplicate perf event
+PROBE trace sample index -1: TraceError
+PROBE trace sample index 0: TraceError
+PROBE trace sample index 999999999999999: TraceError
+INDEPENDENT_BOUNDARY_PROBES_PASSED
+EXIT=0
+REPEAT=1
+
+$ bash tools/check_pi_m6.sh
+  pass: end_to_end
+  pass: prompts
+  pass: bench_failures
+  pass: flags
+  pass: session
+  pass: launcher
+  pass: qemu_check
+pi_m6 controls passed: end to end, 9 prompts, 10 refusals before action, clock-read and governor-restore failures refused, engine failure refused, throttle and clock flags, session resume, launcher checks (incl. 3 unsafe start states), QEMU checker hash failure
+EXIT=0
+REPEAT=2
+
+$ bash tools/check_pi_m6.sh
+  pass: end_to_end
+  pass: prompts
+  pass: bench_failures
+  pass: flags
+  pass: session
+  pass: launcher
+  pass: qemu_check
+pi_m6 controls passed: end to end, 9 prompts, 10 refusals before action, clock-read and governor-restore failures refused, engine failure refused, throttle and clock flags, session resume, launcher checks (incl. 3 unsafe start states), QEMU checker hash failure
+EXIT=0
+REPEAT=3
+
+$ bash tools/check_pi_m6.sh
+  pass: end_to_end
+  pass: prompts
+  pass: bench_failures
+  pass: flags
+  pass: session
+  pass: launcher
+  pass: qemu_check
+pi_m6 controls passed: end to end, 9 prompts, 10 refusals before action, clock-read and governor-restore failures refused, engine failure refused, throttle and clock flags, session resume, launcher checks (incl. 3 unsafe start states), QEMU checker hash failure
+EXIT=0
+REPEAT=4
+
+$ bash tools/check_pi_m6.sh
+  pass: end_to_end
+  pass: prompts
+  pass: bench_failures
+  pass: flags
+  pass: session
+  pass: launcher
+  pass: qemu_check
+pi_m6 controls passed: end to end, 9 prompts, 10 refusals before action, clock-read and governor-restore failures refused, engine failure refused, throttle and clock flags, session resume, launcher checks (incl. 3 unsafe start states), QEMU checker hash failure
+EXIT=0
+REPEAT=5
+
+$ bash tools/check_pi_m6.sh
+  pass: end_to_end
+  pass: prompts
+  pass: bench_failures
+  pass: flags
+  pass: session
+  pass: launcher
+  pass: qemu_check
+pi_m6 controls passed: end to end, 9 prompts, 10 refusals before action, clock-read and governor-restore failures refused, engine failure refused, throttle and clock flags, session resume, launcher checks (incl. 3 unsafe start states), QEMU checker hash failure
+EXIT=0
+REPEAT=6
+
+$ bash tools/check_pi_m6.sh
+  pass: end_to_end
+  pass: prompts
+  pass: bench_failures
+  pass: flags
+  pass: session
+  pass: launcher
+  pass: qemu_check
+pi_m6 controls passed: end to end, 9 prompts, 10 refusals before action, clock-read and governor-restore failures refused, engine failure refused, throttle and clock flags, session resume, launcher checks (incl. 3 unsafe start states), QEMU checker hash failure
+EXIT=0
+
+$ bash tools/check_pi_m6.sh --mutants
+  killed: governor-unchecked, by: bench_failures: performance governor not set: accepted;
+  killed: prompt-unquoted, by: prompts: prompt 1 did not arrive byte for byte;
+  killed: label-unchecked, by: bench_failures: a refused cell touched the system: sudo tee /tmp/tmp.Z65y8ZqXWG/mut-label-unchecked-bfail/sys/cpu0/cpufreq/scaling_governor /tmp/tmp.Z65y8ZqXWG/mut-label-unchecked-bfail/sys/cpu1/cpufreq/scaling_governor <<< performance;
+  killed: no-cache-drop, by: end_to_end: cold cell dropped the cache 0 times, expected 4;bench_failures: cache-drop failure: accepted;
+  killed: no-latin-square, by: end_to_end: m6_summary: session refused (4 problems):;
+  killed: session-hides-fail, by: session: session hid a failed cell;
+  killed: no-hash-check, by: launcher: a corrupted copy was accepted;
+  killed: session-unchecked, by: launcher: bad session name accepted;
+  killed: start-holds-ssh, by: end_to_end: start waited for the whole session;
+  killed: clock-unchecked, by: bench_failures: wall-clock read failure: accepted;
+  killed: restore-unchecked, by: end_to_end: governor not restored;bench_failures: governor restore failure: accepted;
+  killed: pgrep-status-ignored, by: launcher: start launched with ssh-fail-pgrep;
+  killed: no-throttle-flag, by: flags: th: the board script's flags disagree with its probes: m6_summary: session refused (6 problems):;
+  killed: no-clock-flag, by: flags: ck: the board script's flags disagree with its probes: m6_summary: session refused (6 problems):;
+  killed: no-nominal-flag, by: flags: ck: the board script's flags disagree with its probes: m6_summary: session refused (6 problems):;
+  killed: qemu-hash-unchecked, by: qemu_check: a failed hash command passed the QEMU check;
+pi_m6 mutants: all 16 planted defects are caught
+EXIT=0
+ALL_TOOL_CHECKS_PASSED
+END_UTC=2026-12-03T10:50:26Z

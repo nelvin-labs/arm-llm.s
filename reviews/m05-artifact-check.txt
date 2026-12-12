@@ -1,0 +1,77 @@
+PASS source SHA unchanged
+PASS existing files unchanged
+PASS no staged changes
+PASS all new files under reviews
+PASS primary run complete
+PASS unit 766
+PASS fault-injection 48
+PASS kernel 1096
+PASS kernel 1100
+PASS tokenizer/sampler 78
+PASS generation/clock 104
+PASS ownership/signal 289
+PASS cli 105
+PASS 99-mutant completion
+PASS 99 unique detections
+PASS only expected FIFO timeout
+PASS matmul mutant 25 assertion detection
+PASS matmul mutant 92 assertion detection
+PASS matmul mutant 93 assertion detection
+PASS matmul mutant 94 assertion detection
+PASS matmul mutant 95 assertion detection
+PASS matmul mutant 96 assertion detection
+PASS matmul mutant 97 assertion detection
+PASS matmul mutant 98 assertion detection
+PASS matmul mutant 99 assertion detection
+PASS variant probe complete
+PASS gate probe complete
+PASS scalar-gate probe complete
+PASS benchmark probe complete
+PASS stream probe complete
+PASS workload probe complete
+PASS 45 x 1608 calls pass
+PASS scalar failure reproduced
+PASS ISA status false pass reproduced
+PASS stale/invalid configuration reproduced
+PASS sample-count false KEEP reproduced
+PASS benchmark overflow reproduced
+PASS both 222-call outcomes confirmed
+PASS 19 native datasets audited
+PASS exact candidate and clean clone
+PASS frozen scalar Git-blob provenance kernels
+PASS frozen scalar Git-blob provenance attention
+PASS production attention unchanged
+PASS binary unchanged
+PASS report final and exact SHA
+PASS finding M05-01
+PASS finding M05-02
+PASS finding M05-03
+PASS finding M05-04
+PASS finding M05-05
+PASS finding M05-06
+PASS finding M05-07
+PASS reviewer Python syntax
+PASS report link milestone-05-review-request.md
+PASS report link m05_validate.py
+PASS report link m05-candidate-evidence.txt
+PASS report link m05_matmul_probe.c
+PASS report link m05_variant_audit.py
+PASS report link m05-variant-evidence.txt
+PASS report link m05_benchmark_audit.py
+PASS report link m05-benchmark-evidence.txt
+PASS report link m05_scalar_gate_probe.py
+PASS report link m05-scalar-gate-evidence.txt
+PASS report link m05_gate_probe.py
+PASS report link m05-gate-evidence.txt
+PASS report link m05_gate_probe.py
+PASS report link m05_forward_count.c
+PASS report link m05_count_workload.py
+PASS report link m05-workload-evidence.txt
+PASS report link m05-gate-evidence.txt
+PASS report link m05_stream_probe.py
+PASS report link m05-stream-evidence.txt
+PASS report link m05-benchmark-evidence.txt
+PASS report link m05_mutation_audit.py
+PASS report link m05-new-mutant-assertions.txt
+PASS report link m05-artifact-check.txt
+M05 FINAL ARTIFACT CHECKS COMPLETED

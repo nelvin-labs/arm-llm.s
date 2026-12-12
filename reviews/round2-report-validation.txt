@@ -1,0 +1,631 @@
+PASS M00: canonical round-2 verdict, local links, exact archived round-1 bytes
+PASS M01: canonical round-2 verdict, local links, exact archived round-1 bytes
+PASS Python syntax: round2_adversarial.py
+PASS Python syntax: round2_check_reports.py
+PASS Python syntax: round2_contract_controls.py
+PASS Python syntax: round2_m0_controls.py
+PASS Python syntax: round2_validate.py
+PASS completed evidence: round2-candidate-evidence.txt
+PASS completed evidence: round2-adversarial-evidence.txt
+PASS completed evidence: round2-contract-evidence.txt
+PASS completed evidence: round2-m0-controls-evidence.txt
+PASS completed evidence: round2-offline-build-evidence.txt
+diff --git a/ARCHITECTURE.md b/ARCHITECTURE.md
+index 308e70d..61a37f5 100644
+--- a/ARCHITECTURE.md
++++ b/ARCHITECTURE.md
+@@ -144,15 +144,20 @@ mode if needed.
+ 
+ | Call | On success | On any failure |
+ | --- | --- | --- |
+-| `llm_model_open(path, m)` | `m` owns one read-only mapping (`map_base`, `file_size`); no fd is held | Nothing is mapped, `m->map_base == 0`, the fd (if opened) is closed exactly once |
++| `llm_model_open(path, m)` | `m` owns one read-only mapping (`map_base`, `file_size`); no fd is held | Nothing is mapped and the fd (if opened) is closed exactly once. **Every field is 0** except `file_size` and `expected_size`, kept as diagnostics for the error message. No tensor pointer dangles into the unmapped file |
+ | `llm_model_close(m)` | Unmaps and sets `map_base = 0`; idempotent | — |
+-| `llm_state_alloc(model, ctx, s)` | `s` owns one anonymous arena; all buffer pointers set | `s` is zeroed (`arena.base == 0`) |
++| `llm_state_alloc(model, ctx, s)` | `s` owns one anonymous arena; all buffer pointers set | **The whole struct is 0**, including `total_bytes` |
+ | `llm_state_free(s)` | Unmaps and zeroes the arena; idempotent | — |
+-
+-- `open` and `alloc` fully initialise their output struct and never read its previous
+-  contents. **Reusing a struct that still owns a resource leaks it, so callers must
+-  `close`/`free` before reusing one.** The engine has exactly one model and one state,
+-  so it never reuses them.
++| `llm_arena_alloc(a, size, align)` | Returns an **address** aligned to `align`, inside the arena | Returns 0 if `align` is not a nonzero power of two, the arena is unmapped, or the request does not fit; `used` is unchanged |
++
++- `open` and `alloc` never read their output struct's previous contents. They zero it
++  on entry, and on failure they zero it again, as stated above.
++- **Reusing a struct that still owns a resource leaks it, so callers must `close`/`free`
++  before reusing one.** The engine has exactly one model and one state, so it never
++  reuses them.
++- `llm_model_parse` (pure; used by `open` and by tests) only guarantees `map_base`,
++  `file_size` and `expected_size` on failure. Callers outside the tests go through
++  `open`.
+ - `close` and `free` are always safe on a struct that came back from a failed `open`
+   or `alloc`.
+ - EINTR is retried for `openat`, `fstat` and `write`. `close` and `mmap` are never
+@@ -223,22 +228,40 @@ Three layers enforce that:
+    LSE, RDM, FP16 and dot product.
+ 2. **Source scan.** `.arch`, `.arch_extension`, `.cpu` and `.inst` directives are
+    forbidden in `src/`.
+-3. **Disassembly denylist** on a symbol-stripped copy of the linked binary. Stripping
+-   removes the `$d` mapping symbols, so data-encoded instructions in `.text` are decoded
+-   too. The denylist covers:
++3. **Loader-view scan of the linked binary.** The kernel maps executable memory from
++   *program headers*; section names and flags play no part. So for every executable
++   `PT_LOAD` segment, the scan requires:
++   - `memsz == filesz`, so there is no zero-filled executable memory
++   - every byte lies inside a section flagged `X` (SHF_EXECINSTR)
++   - no non-executable section overlaps the segment
++
++   It then disassembles the segment's **raw bytes**
++   (`objdump -D -b binary -m aarch64`), ignoring section headers and mapping symbols.
++   Section headers are only cross-checked; they never exempt a byte.
++   This replaced a section-name check that round 2 showed could be bypassed: an SDOT in
++   a non-`X` section named `.text_payload`, placed inside the `R E` segment.
++4. **Denylist** applied to every decoded instruction:
+    - forbidden mnemonics: dot product, I8MM, BF16, FHM, crypto/SHA3/SM, LS64, LSE,
+-     RDM, FCMA, JSCVT, RCpc, FRINTTS, SME, `.inst`/`.word`/undefined
++     RDM, FCMA, JSCVT, RCpc, FRINTTS, SME, `.inst`/`.word`/undefined, `udf`
+    - SVE/SME register operands
+    - 64-bit PMULL
+    - FP16 arithmetic
+-4. **Segment check.** Every executable `LOAD` segment may contain only `.text`.
+ 
+-Any failure of `objcopy`, `objdump` or `readelf` fails the check.
++   Relocatable objects (`.o`) get the same denylist, applied to a symbol-stripped copy.
++
++Any failure of `objcopy`, `objdump`, `readelf` or `dd` fails the check.
+ 
+ `--self-test` proves the scan flags:
+-- 25 planted forbidden forms
+-- 4 hidden-code executables: unreachable SDOT, SDOT and AESE as `.word` data in
+-  `.text`, and `.rodata` in an executable segment
++- 26 planted forbidden forms
++- 8 executables that each plant exactly one defect, each of which must be reported
++  **for the right reason**:
++  - unreachable SDOT
++  - SDOT or AESE as `.word` data in `.text`
++  - a nop in a non-`X` section inside the executable segment
++  - the round-2 `.text_payload` SDOT
++  - SDOT in an `X` payload section
++  - the ELF header inside the executable segment
++  - `.rodata` inside the executable segment
+ 
+ It also proves none of a set of allowed look-alikes is flagged: 8-bit PMULL, FP16
+ *conversions*, `ldaxr`/`stlxr`, CRC32, and non-executable data containing an SDOT
+diff --git a/src/asm/arena.s b/src/asm/arena.s
+index 8ec09eb..ff33807 100644
+--- a/src/asm/arena.s
++++ b/src/asm/arena.s
+@@ -39,19 +39,26 @@ FUNC llm_arena_init
+     ret
+ ENDFUNC llm_arena_init
+ 
+-// llm_arena_alloc(arena, size, align) -> pointer, or 0 if it does not fit.
+-// align must be a nonzero power of two.
++// llm_arena_alloc(arena, size, align) -> pointer aligned to align, or 0 if align is not a
++// nonzero power of two, the arena is unmapped, or the request does not fit.
++// The absolute address is aligned, not the offset: the base is only page-aligned.
+ FUNC llm_arena_alloc
+-    ldr     x3, [x0, #A_USED]
++    cbz     x2, 1f
+     sub     x4, x2, #1
++    tst     x2, x4
++    b.ne    1f                      // not a power of two
++    ldr     x6, [x0, #A_BASE]
++    cbz     x6, 1f
++    ldr     x3, [x0, #A_USED]
++    add     x3, x6, x3              // current address; base+used lies inside the mapping
+     CKADD   x3, x3, x4, 1f
+-    bic     x3, x3, x4              // aligned offset
++    bic     x3, x3, x4              // aligned address
++    sub     x3, x3, x6              // aligned offset
+     CKADD   x5, x3, x1, 1f          // end offset
+-    ldr     x6, [x0, #A_SIZE]
+-    cmp     x5, x6
++    ldr     x7, [x0, #A_SIZE]
++    cmp     x5, x7
+     b.hi    1f
+     str     x5, [x0, #A_USED]
+-    ldr     x6, [x0, #A_BASE]
+     add     x0, x6, x3
+     ret
+ 1:  mov     x0, #0
+diff --git a/src/asm/include/defs.inc b/src/asm/include/defs.inc
+index 3e44f85..441ecf7 100644
+--- a/src/asm/include/defs.inc
++++ b/src/asm/include/defs.inc
+@@ -131,6 +131,16 @@
+     b.cs    \fail
+ .endm
+ 
++// Zero \bytes (a multiple of 8) at [\base]. Clobbers \tmp and flags.
++.macro ZERO_BYTES base, bytes, tmp
++    mov     \tmp, #0
++.Lzb\@:
++    str     xzr, [\base, \tmp]
++    add     \tmp, \tmp, #8
++    cmp     \tmp, #\bytes
++    b.lo    .Lzb\@
++.endm
++
+ .macro FUNC name
+     .global \name
+     .type   \name, %function
+diff --git a/src/asm/model.s b/src/asm/model.s
+index 1d0d0a7..f0b61c9 100644
+--- a/src/asm/model.s
++++ b/src/asm/model.s
+@@ -177,8 +177,9 @@ ENDFUNC llm_model_parse
+ 
+ // llm_model_open(path, model) -> status
+ // Opens path read-only, checks it is a regular file, maps it PROT_READ/MAP_PRIVATE
+-// and parses it. The fd is closed before returning; on failure nothing stays mapped
+-// and model->map_base is 0. Syscall failures record errno in llm_last_errno.
++// and parses it. The fd is closed before returning. On failure nothing stays mapped
++// and every model field is 0 except file_size and expected_size (diagnostics).
++// Syscall failures record errno in llm_last_errno.
+ .equ OPEN_FRAME, 48 + STAT_BYTES
+ .equ OPEN_STAT,  48
+ FUNC llm_model_open
+@@ -190,8 +191,7 @@ FUNC llm_model_open
+     mov     x20, x1                 // model
+     LA      x9, llm_last_errno
+     str     xzr, [x9]
+-    str     xzr, [x20, #M_MAP_BASE]
+-    str     xzr, [x20, #M_FILE_SIZE]
++    ZERO_BYTES x20, MODEL_BYTES, x9
+ 
+     // O_NONBLOCK: opening a FIFO must not hang before fstat can reject it. It has no
+     // effect on regular files.
+@@ -271,7 +271,15 @@ FUNC llm_model_open
+     bl      sys_close
+     mov     x0, x19
+ .Lo_out:
+-    ldp     x21, x22, [sp, #32]
++    // On failure nothing may point into the (now unmapped) file. Clear everything
++    // except the two sizes the error message reports.
++    cbz     x0, 9f
++    ldr     x10, [x20, #M_FILE_SIZE]
++    ldr     x11, [x20, #M_EXPECTED_SIZE]
++    ZERO_BYTES x20, MODEL_BYTES, x9
++    str     x10, [x20, #M_FILE_SIZE]
++    str     x11, [x20, #M_EXPECTED_SIZE]
++9:  ldp     x21, x22, [sp, #32]
+     ldp     x19, x20, [sp, #16]
+     ldp     x29, x30, [sp], #OPEN_FRAME
+     ret
+diff --git a/src/asm/state.s b/src/asm/state.s
+index d24aec6..d0a8449 100644
+--- a/src/asm/state.s
++++ b/src/asm/state.s
+@@ -92,7 +92,8 @@ FUNC llm_state_bytes
+ ENDFUNC llm_state_bytes
+ 
+ // llm_state_alloc(model, ctx, state) -> status
+-// Maps one zero-filled arena and carves every RunState buffer from it.
++// Maps one zero-filled arena and carves every RunState buffer from it. On failure the
++// whole state struct is zero.
+ .equ SA_FRAME, 64 + 8 * STATE_NBUF
+ .equ SA_TABLE, 64
+ FUNC llm_state_alloc
+@@ -106,11 +107,7 @@ FUNC llm_state_alloc
+     mov     x21, x2                 // state
+     LA      x9, llm_last_errno
+     str     xzr, [x9]
+-    mov     x9, #0
+-2:  str     xzr, [x21, x9]
+-    add     x9, x9, #8
+-    cmp     x9, #STATE_BYTES
+-    b.lo    2b
++    ZERO_BYTES x21, STATE_BYTES, x9     // x0/x1 (model, ctx) untouched
+ 
+     add     x2, x21, #S_TOTAL_BYTES
+     bl      llm_state_bytes
+@@ -155,6 +152,9 @@ FUNC llm_state_alloc
+     bl      llm_arena_free
+     mov     x0, #LLM_E_NOMEM
+ .Lsa_out:
++    cbz     x0, 9f                  // on failure the whole state is zero: no stale pointers
++    ZERO_BYTES x21, STATE_BYTES, x9
++9:
+     ldp     x23, x24, [sp, #48]
+     ldp     x21, x22, [sp, #32]
+     ldp     x19, x20, [sp, #16]
+diff --git a/tests/harness/fault_test.c b/tests/harness/fault_test.c
+index 9fd9abd..7fc2a02 100644
+--- a/tests/harness/fault_test.c
++++ b/tests/harness/fault_test.c
+@@ -171,7 +171,9 @@ static void test_open_faults(const char *model, const char *dir) {
+ 
+     reset();
+     mmap_inject = -ENOMEM;
++    memset(&m, 0x5a, sizeof m);
+     CHECK(llm_model_open(model, &m) == LLM_E_MMAP, "mmap failure -> MMAP");
++    CHECK(m.dim == 0 && m.tok_emb == NULL && m.wcls == NULL, "no stale fields after mmap failure");
+     CHECK(llm_last_errno == ENOMEM, "mmap errno recorded");
+     CHECK(close_calls == 1 && last_closed_fd == last_opened_fd, "fd closed after mmap failure");
+     CHECK(munmap_calls == 0 && m.map_base == NULL, "nothing unmapped or left mapped");
+@@ -197,8 +199,12 @@ static void test_alloc_faults(const char *model) {
+     if (llm_model_open(model, &m) != LLM_OK) { CHECK(0, "open"); return; }
+     reset();
+     mmap_inject = -ENOMEM;
++    memset(&s, 0x5a, sizeof s);
+     CHECK(llm_state_alloc(&m, m.seq_len, &s) == LLM_E_NOMEM, "state arena mmap failure");
+     CHECK(llm_last_errno == ENOMEM && s.arena.base == NULL, "errno recorded, no arena");
++    static const LlmState zero_state;
++    CHECK(memcmp(&s, &zero_state, sizeof s) == 0,
++          "state fully zero after mmap failure (total_bytes=%llu)", (unsigned long long)s.total_bytes);
+     reset();
+     CHECK(llm_state_alloc(&m, m.seq_len, &s) == LLM_OK, "state alloc after failure");
+     llm_state_free(&s);
+diff --git a/tests/harness/test_main.c b/tests/harness/test_main.c
+index 7ac09e0..74545db 100644
+--- a/tests/harness/test_main.c
++++ b/tests/harness/test_main.c
+@@ -130,6 +130,19 @@ static const char *mapping_perms(const void *addr) {
+     return perms;
+ }
+ 
++/* Failure contract: after a failed open every field is 0 except the two diagnostic
++ * sizes; after a failed state_alloc the whole struct is 0. */
++static int model_cleared(const LlmModel *m) {
++    LlmModel c = *m, z;
++    memset(&z, 0, sizeof z);
++    c.file_size = c.expected_size = 0;
++    return memcmp(&c, &z, sizeof c) == 0;
++}
++static int state_cleared(const LlmState *s) {
++    static const LlmState z;
++    return memcmp(s, &z, sizeof z) == 0;
++}
++
+ /* ------------------------------------------------------------------ tests */
+ 
+ static void test_layout(void) {
+@@ -605,6 +618,17 @@ static void test_open(const char *model_path, const char *dir) {
+         uint64_t st = ACALL(llm_model_open, path, &m, 0).value;
+         CHECK_STATUS(st, statuses[i], names[i]);
+         CHECK(m.map_base == NULL, "%s: nothing left mapped after failure", names[i]);
++        CHECK(model_cleared(&m), "%s: failed open left stale fields (dim=0x%llx tok_emb=%p)",
++              names[i], (unsigned long long)m.dim, (const void *)m.tok_emb);
++        if (statuses[i] == LLM_E_TRUNCATED || statuses[i] == LLM_E_TRAILING)
++            CHECK(m.file_size != 0 && m.expected_size != 0 && m.file_size != m.expected_size,
++                  "%s: diagnostic sizes kept", names[i]);
++    }
++    const char *special[] = {"/dev/null", "", "/nonexistent/x.bin", dir};
++    for (size_t i = 0; i < sizeof special / sizeof special[0]; i++) {
++        memset(&m, 0x5a, sizeof m);
++        ACALL(llm_model_open, special[i], &m, 0);
++        CHECK(model_cleared(&m), "failed open of '%s' left stale fields", special[i]);
+     }
+ 
+     snprintf(path, sizeof path, "%s/does_not_exist.bin", dir);
+@@ -719,8 +743,12 @@ static void test_state(const char *model_path, const char *dir) {
+         CHECK(s.arena.base == NULL, "state_free clears arena");
+         ACALL(llm_state_free, &s, 0, 0);
+     }
++    memset(&s, 0x5a, sizeof s);
+     CHECK_STATUS(ACALL(llm_state_alloc, &m, 0, &s).value, LLM_E_CTX, "state_alloc ctx 0");
+-    CHECK(s.arena.base == NULL, "no arena after ctx failure");
++    CHECK(state_cleared(&s), "state fully zero after ctx failure");
++    memset(&s, 0x5a, sizeof s);
++    CHECK_STATUS(ACALL(llm_state_alloc, &m, m.seq_len + 1, &s).value, LLM_E_CTX, "ctx seq_len+1");
++    CHECK(state_cleared(&s), "state fully zero after ctx seq_len+1 failure");
+     ACALL(llm_model_close, &m, 0, 0);
+ 
+     char path[4096];
+@@ -750,9 +778,14 @@ static void test_state(const char *model_path, const char *dir) {
+     CHECK_STATUS(ACALL(llm_state_bytes, &f, 1, &bytes).value, LLM_E_OVERFLOW,
+                  "state_bytes alignment overflow");
+     f.kv_dim = 1ull << 50;
++    memset(&s, 0x5a, sizeof s);
+     CHECK_STATUS(ACALL(llm_state_alloc, &f, 1, &s).value, LLM_E_NOMEM, "state_alloc 8 PiB");
+     CHECK_EQ(llm_last_errno, ENOMEM, "state_alloc errno");
+-    CHECK(s.arena.base == NULL, "no arena after NOMEM");
++    CHECK(state_cleared(&s), "state fully zero after NOMEM (incl. total_bytes)");
++    f.kv_dim = 1ull << 62;
++    memset(&s, 0x5a, sizeof s);
++    CHECK_STATUS(ACALL(llm_state_alloc, &f, 1, &s).value, LLM_E_OVERFLOW, "state_alloc overflow");
++    CHECK(state_cleared(&s), "state fully zero after OVERFLOW");
+ }
+ 
+ static void test_arena(void) {
+@@ -778,6 +811,25 @@ static void test_arena(void) {
+     ACALL(llm_arena_free, &a, 0, 0);
+     CHECK(a.base == NULL && a.size == 0 && a.used == 0, "arena_free resets");
+     ACALL(llm_arena_free, &a, 0, 0);
++    CHECK(ACALL(llm_arena_alloc, &a, 1, 1).value == 0, "alloc on an unmapped arena fails");
++
++    /* The returned *address* must honour the alignment, not just the offset
++     * (reviews round2-adversarial-evidence.txt: 2^63 on a fresh arena returned base). */
++    CHECK_STATUS(ACALL(llm_arena_init, &a, 1 << 20, 0).value, LLM_OK, "arena_init 1 MiB");
++    CHECK(ACALL(llm_arena_alloc, &a, 1, 1ull << 63).value == 0, "2^63 alignment on fresh arena fails");
++    CHECK(ACALL(llm_arena_alloc, &a, 1, 1ull << 40).value == 0, "2^40 alignment fails");
++    CHECK(ACALL(llm_arena_alloc, &a, 1, 0).value == 0, "alignment 0 rejected");
++    CHECK(ACALL(llm_arena_alloc, &a, 1, 3).value == 0, "alignment 3 rejected");
++    CHECK(ACALL(llm_arena_alloc, &a, 1, 96).value == 0, "alignment 96 rejected");
++    CHECK_EQ(a.used, 0, "rejected requests leave used unchanged");
++    static const uint64_t aligns[] = {1, 2, 64, 4096, 8192, 65536, 262144};
++    for (size_t i = 0; i < sizeof aligns / sizeof aligns[0]; i++) {
++        uint64_t p = ACALL(llm_arena_alloc, &a, 24, aligns[i]).value;
++        CHECK(p != 0 && p % aligns[i] == 0, "alloc aligned to %llu: got 0x%llx",
++              (unsigned long long)aligns[i], (unsigned long long)p);
++        CHECK(p + 24 <= U(a.base) + a.size && p >= U(a.base), "aligned alloc inside arena");
++    }
++    ACALL(llm_arena_free, &a, 0, 0);
+ }
+ 
+ int main(int argc, char **argv) {
+diff --git a/tools/check_isa.sh b/tools/check_isa.sh
+index fa3844e..7045cb1 100644
+--- a/tools/check_isa.sh
++++ b/tools/check_isa.sh
+@@ -6,12 +6,18 @@
+ #   check_isa.sh --self-test                 prove the scanner catches planted cases
+ #
+ # The checks:
+-#  1. A symbol-stripped copy is disassembled, so `$d` mapping symbols cannot make objdump
+-#     print instruction words in .text as data. Every executable section is decoded;
+-#     undecodable words appear as ".inst ... ; undefined" and are rejected.
+-#  2. Forbidden mnemonics and operand forms (denylist below).
+-#  3. For linked executables: every executable LOAD segment may contain only .text, so
+-#     no non-disassembled section (e.g. .rodata) is executable.
++#  1. Linked executables are judged the way the kernel loads them, by program header:
++#     - every executable PT_LOAD segment must have memsz == filesz
++#     - every byte of such a segment must belong to an executable (SHF_EXECINSTR)
++#       section
++#     - no non-executable section may overlap it
++#     - its raw bytes are disassembled as AArch64 code, ignoring section names, flags
++#       and mapping symbols
++#     Section headers are only cross-checked; they never exempt a byte from the scan.
++#  2. Relocatable objects: a symbol-stripped copy is disassembled (`$d` mapping symbols
++#     removed), so data-encoded words in executable sections are decoded too.
++#  3. Forbidden mnemonics and operand forms (denylist below). Undecodable words
++#     (.inst / undefined), raw .word, and udf are rejected.
+ #  4. With src_dir: no .arch/.arch_extension/.cpu/.inst directives in the sources.
+ # Inspection-tool failures fail the check; missing evidence is never a pass.
+ set -euo pipefail
+@@ -24,21 +30,14 @@ WORK="$(mktemp -d)"
+ trap 'rm -rf "$WORK"' EXIT
+ 
+ # Forbidden mnemonics (FEAT_DotProd, I8MM, BF16, FHM, crypto/SHA3/SM, LS64, LSE, RDM,
+-# FCMA, JSCVT, RCpc, FRINTTS, SME, raw words).
+-DENY_MNEMONIC='^(sdot|udot|usdot|sudot|smmla|ummla|usmmla|bfdot|bfmmla|bfmlal[bt]|bfcvtn?2?|fmlal2?|fmlsl2?|aes[ed]|aesi?mc|sha1[chmp]|sha1su[01]|sha256h2?|sha256su[01]|sha512h2?|sha512su[01]|sm3[a-z0-9]*|sm4[a-z]*|eor3|bcax|rax1|xar|ld64b|st64bv?0?|cas[a-z]*|swp[a-z]*|ld(add|clr|eor|set|smax|smin|umax|umin)[a-z]*|st(add|clr|eor|set|smax|smin|umax|umin)[a-z]*|sqrdml[as]h|fcmla|fcadd|fjcvtzs|ldapu?r[a-z]*|stlur[a-z]*|frint(32|64)[xz]|smstart|smstop|[.]inst|[.]word)$'
++# FCMA, JSCVT, RCpc, FRINTTS, SME, raw words, permanently-undefined).
++DENY_MNEMONIC='^(sdot|udot|usdot|sudot|smmla|ummla|usmmla|bfdot|bfmmla|bfmlal[bt]|bfcvtn?2?|fmlal2?|fmlsl2?|aes[ed]|aesi?mc|sha1[chmp]|sha1su[01]|sha256h2?|sha256su[01]|sha512h2?|sha512su[01]|sm3[a-z0-9]*|sm4[a-z]*|eor3|bcax|rax1|xar|ld64b|st64bv?0?|cas[a-z]*|swp[a-z]*|ld(add|clr|eor|set|smax|smin|umax|umin)[a-z]*|st(add|clr|eor|set|smax|smin|umax|umin)[a-z]*|sqrdml[as]h|fcmla|fcadd|fjcvtzs|ldapu?r[a-z]*|stlur[a-z]*|frint(32|64)[xz]|smstart|smstop|udf|[.]inst|[.]word)$'
+ 
+ err() { echo "ISA CHECK FAILED: $*" >&2; return 1; }
+ 
+-scan_file() {
+-    local file="$1" bad
+-    [ -f "$file" ] || { err "$file not found"; return 1; }
+-    $OBJCOPY --strip-all "$file" "$WORK/stripped" 2>"$WORK/objcopy.err" ||
+-        { err "objcopy --strip-all failed: $(cat "$WORK/objcopy.err")"; return 1; }
+-    $OBJDUMP -d --no-show-raw-insn "$WORK/stripped" >"$WORK/dis" 2>"$WORK/objdump.err" ||
+-        { err "objdump failed: $(cat "$WORK/objdump.err")"; return 1; }
+-    [ ! -s "$WORK/objdump.err" ] || { err "objdump warnings: $(cat "$WORK/objdump.err")"; return 1; }
+-    grep -q '^Disassembly of section' "$WORK/dis" || { err "$file: no executable section found"; return 1; }
+-
++# deny_scan <objdump-output> <label>: applies the denylist to every decoded instruction.
++deny_scan() {
++    local bad
+     bad="$(awk -v deny="$DENY_MNEMONIC" '
+         /^ *[0-9a-f]+:\t/ {
+             line = $0
+@@ -53,34 +52,92 @@ scan_file() {
+             else if (mnem ~ /^f/ && mnem !~ /^fcvt/ && (ops ~ /\.[48]h/ || ops ~ /(^|[^a-z0-9])h[0-9]+([^0-9]|$)/))
+                                                                reason = "FP16 arithmetic"
+             if (reason != "") print "  " reason ": " $0
+-        }' "$WORK/dis")"
++        }' "$1")"
+     if [ -n "$bad" ]; then
+-        err "$file contains instructions unavailable on Cortex-A53:"$'\n'"$bad"
++        err "$2 contains instructions unavailable on Cortex-A53:"$'\n'"$bad"
+         return 1
+     fi
++}
+ 
+-    $READELF -h "$file" >"$WORK/hdr" 2>&1 || { err "readelf -h failed"; return 1; }
+-    if grep -qE '^[[:space:]]*Type:[[:space:]]+EXEC' "$WORK/hdr"; then
+-        $READELF -lW "$file" >"$WORK/segs" 2>&1 || { err "readelf -lW failed"; return 1; }
+-        # n must start at numeric 0: an unset awk variable used as a subscript is "", so
+-        # the first segment would never match the mapping table's index 0.
+-        bad="$(awk '
+-            BEGIN { n = 0 }
+-            /^Program Headers:/ { ph = 1; next }
+-            /Section to Segment mapping/ { ph = 0; map = 1; next }
+-            ph && /^  [A-Z_]+ +0x/ {
+-                flags = ""; for (i = 7; i < NF; i++) flags = flags $i
+-                type[n] = $1; flg[n] = flags; n++
++scan_object() {
++    local file="$1"
++    $OBJCOPY --strip-all "$file" "$WORK/stripped" 2>"$WORK/objcopy.err" ||
++        { err "objcopy --strip-all failed: $(cat "$WORK/objcopy.err")"; return 1; }
++    $OBJDUMP -d --no-show-raw-insn "$WORK/stripped" >"$WORK/dis" 2>"$WORK/objdump.err" ||
++        { err "objdump failed: $(cat "$WORK/objdump.err")"; return 1; }
++    [ ! -s "$WORK/objdump.err" ] || { err "objdump warnings: $(cat "$WORK/objdump.err")"; return 1; }
++    grep -q '^Disassembly of section' "$WORK/dis" || { err "$file: no executable section found"; return 1; }
++    deny_scan "$WORK/dis" "$file"
++}
++
++scan_executable() {
++    local file="$1" layout off size n=0
++    $READELF -lW "$file" >"$WORK/segs" 2>&1 || { err "readelf -lW failed: $(head -c 300 "$WORK/segs")"; return 1; }
++    $READELF -SW "$file" >"$WORK/secs" 2>&1 || { err "readelf -SW failed: $(head -c 300 "$WORK/secs")"; return 1; }
++    # Emits "SEG <offset> <filesz>" per executable LOAD segment, or "BAD <reason>".
++    # Counters start at numeric 0: an unset awk variable used as a subscript is "".
++    layout="$(awk '
++        BEGIN { ns = 0; nc = 0; file = 0 }
++        function hex(s,   i, v) { s = tolower(s); sub(/^0x/, "", s); v = 0
++            for (i = 1; i <= length(s); i++) v = v * 16 + index("0123456789abcdef", substr(s, i, 1)) - 1
++            return v }
++        FNR == 1 { file++ }
++        file == 1 && /^Program Headers:/ { ph = 1; next }
++        file == 1 && ph && /^  LOAD +0x/ {
++            flags = ""; for (i = 7; i < NF; i++) flags = flags $i
++            if (flags ~ /E/) { so[ns] = hex($2); sf[ns] = hex($5); sm[ns] = hex($6); ns++ }
++            next
++        }
++        file == 2 && /^ *\[ *[0-9]+\]/ {
++            line = $0; sub(/^ *\[ *[0-9]+\] */, "", line); k = split(line, f, /[ \t]+/)
++            if (k < 9 || f[2] == "NULL" || f[2] == "NOBITS") next
++            flg = (k >= 10) ? f[7] : ""
++            if (hex(f[5]) == 0) next
++            name[nc] = f[1]; x[nc] = (flg ~ /X/); a[nc] = hex(f[4]); b[nc] = a[nc] + hex(f[5]); nc++
++        }
++        END {
++            for (s = 0; s < ns; s++) {
++                lo = so[s]; hi = so[s] + sf[s]
++                if (sm[s] != sf[s]) { print "BAD executable segment at file offset " lo " has memsz != filesz (zero-filled executable memory)"; continue }
++                for (c = 0; c < nc; c++)
++                    if (!x[c] && a[c] < hi && b[c] > lo)
++                        print "BAD non-executable section " name[c] " lies inside an executable segment"
++                cur = lo
++                do { moved = 0
++                     for (c = 0; c < nc; c++) if (x[c] && a[c] <= cur && cur < b[c]) { cur = b[c]; moved = 1 }
++                } while (moved && cur < hi)
++                if (cur < hi) print "BAD executable segment bytes " cur ".." hi " are not covered by executable sections"
++                print "SEG " lo " " sf[s]
+             }
+-            map && /^   [0-9]+/ {
+-                idx = $1 + 0
+-                if (type[idx] == "LOAD" && flg[idx] ~ /E/)
+-                    for (i = 2; i <= NF; i++) if ($i !~ /^\.text/) print "  executable segment " idx " contains " $i
+-            }' "$WORK/segs")"
+-        if [ -n "$bad" ]; then
+-            err "$file has non-.text sections in executable segments:"$'\n'"$bad"
+-            return 1
+-        fi
++            if (ns == 0) print "BAD no executable LOAD segment"
++        }' "$WORK/segs" "$WORK/secs")"
++    if grep -q '^BAD' <<<"$layout"; then
++        err "$file has an unsafe executable layout:"$'\n'"$(grep '^BAD' <<<"$layout" | sed 's/^BAD /  /')"
++        return 1
++    fi
++    while read -r _ off size; do
++        n=$((n + 1))
++        # One dd, no pipe: `tail | head` SIGPIPEs under pipefail when the segment ends
++        # before the file does.
++        dd if="$file" of="$WORK/seg$n.bin" iflag=skip_bytes,count_bytes bs=65536 \
++            skip="$off" count="$size" status=none || { err "dd of segment $n failed"; return 1; }
++        [ "$(stat -c %s "$WORK/seg$n.bin")" -eq "$size" ] || { err "could not extract executable segment $n"; return 1; }
++        $OBJDUMP -D -b binary -m aarch64 --no-show-raw-insn "$WORK/seg$n.bin" >"$WORK/seg$n.dis" 2>"$WORK/objdump.err" ||
++            { err "objdump of segment $n failed: $(cat "$WORK/objdump.err")"; return 1; }
++        deny_scan "$WORK/seg$n.dis" "$file (executable segment $n)" || return 1
++    done < <(grep '^SEG' <<<"$layout")
++}
++
++scan_file() {
++    local file="$1"
++    [ -f "$file" ] || { err "$file not found"; return 1; }
++    $READELF -h "$file" >"$WORK/hdr" 2>&1 || { err "readelf -h failed: $(head -c 300 "$WORK/hdr")"; return 1; }
++    if grep -qE '^[[:space:]]*Type:[[:space:]]+EXEC' "$WORK/hdr"; then
++        scan_executable "$file"
++    elif grep -qE '^[[:space:]]*Type:[[:space:]]+REL' "$WORK/hdr"; then
++        scan_object "$file"
++    else
++        err "$file: unsupported ELF type (only EXEC and REL are scanned)"
+     fi
+ }
+ 
+@@ -103,7 +160,8 @@ self_test() {
+         "ldadd x0, x1, [x2]" "casal x0, x1, [x2]" "swp w0, w1, [x2]" "stadd w0, [x1]"
+         "sqrdmlah v0.4s, v1.4s, v2.4s" "fcmla v0.4s, v1.4s, v2.4s, #0" "fjcvtzs w0, d1"
+         "ldapr x0, [x1]" "frint32x v0.4s, v1.4s" "fadd v0.8h, v1.8h, v2.8h" "fadd h0, h1, h2"
+-        "fmov h0, w1" "ld1w {z0.s}, p0/z, [x0]" "ptrue p0.s" "smstart" ".inst 0xffffffff")
++        "fmov h0, w1" "ld1w {z0.s}, p0/z, [x0]" "ptrue p0.s" "smstart" ".inst 0xffffffff"
++        "udf #0")
+     for insn in "${forbidden[@]}"; do
+         printf '.text\n%s\n' "$insn" >"$t/t.s"
+         aarch64-linux-gnu-as -march=armv9.4-a+sve2+sme+crypto+sha3+sm4+i8mm+bf16+fp16fml+ls64 \
+@@ -113,26 +171,38 @@ self_test() {
+         fi
+     done
+ 
+-    # Executables: forbidden code that is unreachable, hidden as .word data in .text
+-    # (with a $d mapping symbol), or placed in an executable non-.text section.
++    # Executables that each plant exactly ONE defect, and the reason the scan must give.
++    # The linker script reproduces reviews/round2-adversarial-evidence.txt: a section
++    # named .text* but not flagged executable, placed in the R E segment without the
++    # ELF header.
++    printf 'SECTIONS { . = 0x400000; .text : { *(.text) } .text_payload : { *(.text_payload) } }\n' >"$t/payload.ld"
++    local SEP="-z separate-code" LDS="-T $t/payload.ld"
+     local exe=(
+-        "unreachable SDOT|_start: mov x8, 93\n svc #0\n.arch_extension dotprod\n sdot v0.4s, v1.16b, v2.16b|"
+-        "SDOT as .word data in .text|_start: mov x8, 93\n svc #0\n.word 0x4e829420|"
+-        "AESE as .word data in .text|_start: mov x8, 93\n svc #0\n.word 0x4e284820|"
+-        ".rodata in an executable segment|_start: mov x8, 93\n svc #0\n.section .rodata\n.word 0|-z noseparate-code")
+-    local case name body ldflags
++        "unreachable SDOT|_start: mov x8, 93\n svc #0\n.arch_extension dotprod\n sdot v0.4s, v1.16b, v2.16b|$SEP|forbidden mnemonic"
++        "SDOT as .word data in .text|_start: mov x8, 93\n svc #0\n.word 0x4e829420|$SEP|forbidden mnemonic"
++        "AESE as .word data in .text|_start: mov x8, 93\n svc #0\n.word 0x4e284820|$SEP|forbidden mnemonic"
++        "nop in a non-exec section in the exec segment|_start: mov x8, 93\n svc #0\n.section .text_payload,\"a\"\n.word 0xd503201f|$LDS|non-executable section .text_payload"
++        "SDOT in a non-exec .text_payload (round-2 case)|_start: mov x8, 93\n svc #0\n.section .text_payload,\"a\"\n.word 0x4e829420|$LDS|executable segment"
++        "SDOT in an executable .text_payload|_start: mov x8, 93\n svc #0\n.section .text_payload,\"ax\"\n.word 0x4e829420|$LDS|forbidden mnemonic"
++        "ELF header inside the executable segment|_start: mov x8, 93\n svc #0|-z noseparate-code|not covered by executable sections"
++        ".rodata in the executable segment|_start: mov x8, 93\n svc #0\n.section .rodata\n.word 0xd503201f|-z noseparate-code|non-executable section .rodata")
++    local case name body ldflags want
+     for case in "${exe[@]}"; do
+-        IFS='|' read -r name body ldflags <<<"$case"
++        IFS='|' read -r name body ldflags want <<<"$case"
+         printf '.global _start\n.text\n%b\n' "$body" >"$t/e.s"
+         aarch64-linux-gnu-as -mcpu=cortex-a53 -o "$t/e.o" "$t/e.s"
+         # shellcheck disable=SC2086
+         aarch64-linux-gnu-ld -static $ldflags -o "$t/e" "$t/e.o"
+-        if (scan_file "$t/e") 2>/dev/null; then
++        if (scan_file "$t/e") 2>"$t/why"; then
+             echo "SELF-TEST FAILED: not flagged: $name" >&2; rc=1
++        elif ! grep -q "$want" "$t/why"; then
++            echo "SELF-TEST FAILED: $name flagged for the wrong reason (want '$want'):" >&2
++            sed 's/^/    /' "$t/why" >&2; rc=1
+         fi
+     done
+ 
+-    # Base ARMv8.0 + AdvSIMD + CRC32 must pass, including look-alikes of forbidden forms.
++    # Base ARMv8.0 + AdvSIMD + CRC32 must pass, including look-alikes of forbidden forms,
++    # with an SDOT encoding present only in non-executable .rodata.
+     cat >"$t/ok.s" <<'EOF'
+ .global _start
+ .text
+@@ -170,7 +240,7 @@ EOF
+     if (scan_sources "$t/src") 2>/dev/null; then
+         echo "SELF-TEST FAILED: .inst directive in sources not flagged" >&2; rc=1
+     fi
+-    [ $rc -eq 0 ] && echo "ISA self-test passed (${#forbidden[@]} forbidden forms and ${#exe[@]} hidden-code executables flagged; allowed set clean)"
++    [ $rc -eq 0 ] && echo "ISA self-test passed (${#forbidden[@]} forbidden forms; ${#exe[@]} single-defect executables flagged for the right reason; allowed set clean)"
+     return $rc
+ }
+ 
+@@ -181,4 +251,4 @@ fi
+ [ $# -ge 1 ] || { echo "usage: $0 <elf-or-object> [src_dir] | --self-test" >&2; exit 2; }
+ scan_file "$1"
+ [ $# -ge 2 ] && scan_sources "$2"
+-echo "ISA check passed: $1 uses only Cortex-A53 (BCM2837) instructions; .text is the only executable section"
++echo "ISA check passed: $1: every executable byte decodes to an allowed Cortex-A53 (BCM2837) instruction and belongs to an executable section"
+diff --git a/tools/mutation_test.py b/tools/mutation_test.py
+index 76c690a..fcf4f12 100644
+--- a/tools/mutation_test.py
++++ b/tools/mutation_test.py
+@@ -44,7 +44,15 @@ MUTANTS = [
+     ("io.s", "    add     x20, x20, x0\n", "", "resume partial write at wrong offset"),
+     ("str.s", "    CKMUL   x0, x0, x4, x5, 9f\n", "    mul     x0, x0, x4\n",
+      "unchecked overflow in parse_u64"),
+-    ("arena.s", "    cmp     x5, x6\n    b.hi    1f\n", "", "arena alloc past its end"),
++    ("arena.s", "    cmp     x5, x7\n    b.hi    1f\n", "", "arena alloc past its end"),
++    ("arena.s", "    add     x3, x6, x3              // current address; base+used lies inside the mapping\n",
++     "", "align the offset, not the address"),
++    ("arena.s", "    tst     x2, x4\n    b.ne    1f                      // not a power of two\n", "",
++     "accept non-power-of-two alignment"),
++    ("model.s", "    ZERO_BYTES x20, MODEL_BYTES, x9\n    str     x10, [x20, #M_FILE_SIZE]",
++     "    str     x10, [x20, #M_FILE_SIZE]", "stale model fields after failed open"),
++    ("state.s", "    cbz     x0, 9f                  // on failure the whole state is zero: no stale pointers\n    ZERO_BYTES x21, STATE_BYTES, x9\n",
++     "", "stale state fields after failed alloc"),
+     ("main.s", ".Lprint_summary:\n    stp     x29, x30, [sp, #-32]!\n    mov     x29, sp\n    stp     x19, x20, [sp, #16]\n    LA      x19, summary_table\n1:  ldr     x1, [x19]\n    cbz     x1, 4f\n    mov     x0, #STDERR",
+      ".Lprint_summary:\n    stp     x29, x30, [sp, #-32]!\n    mov     x29, sp\n    stp     x19, x20, [sp, #16]\n    LA      x19, summary_table\n1:  ldr     x1, [x19]\n    cbz     x1, 4f\n    mov     x0, #STDOUT",
+      "summary label on stdout"),
+Traceback (most recent call last):
+  File "/mnt/c/.../arm-llm.s/reviews/round2_check_reports.py", line 33, in <module>
+    subprocess.run(["git","diff","--exit-code",SHA,"--",*scope],cwd=ROOT,check=True)
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['git', 'diff', '--exit-code', 'e2260a55312394d210aed23583430ac76a130200', '--', 'src', 'tools', 'tests', 'Makefile', 'PLAN.md', 'ARCHITECTURE.md', 'README.md', 'AGENTS.md', 'CLAUDE.md']' returned non-zero exit status 1.

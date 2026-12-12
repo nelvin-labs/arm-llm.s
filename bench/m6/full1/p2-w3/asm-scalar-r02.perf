@@ -1,0 +1,8 @@
+# started on Wed Dec  2 15:19:24 2026
+
+22826668093,,cycles:u,16524365417,100.00,,
+1009333147,,armv8_cortex_a53/bus_access/u,16524365417,100.00,,
+8165655635,,armv8_cortex_a53/mem_access/u,16524365417,100.00,,
+3963108,,armv8_cortex_a53/l1d_tlb_refill/u,16524365417,100.00,,
+24200483,,armv8_cortex_a53/br_mis_pred/u,16524365417,100.00,,
+43806,,armv8_cortex_a53/l1i_cache_refill/u,16524365417,100.00,,

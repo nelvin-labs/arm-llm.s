@@ -1,0 +1,20 @@
+REVIEWED_COMMIT=1a306b513556be181e9fd3973404c178abb8d65c
+M03_ORACLE_GATE=/tmp/arm-llm-m03-review-bdsoi2yf/oracle-gate-9l_9_lly
+COMMAND: qemu-aarch64 -cpu cortex-a53 /tmp/arm-llm-m03-review-bdsoi2yf/oracle-gate-9l_9_lly/healthy/test/run_ref_a64 /tmp/arm-llm-m03-review-bdsoi2yf/checkout/build/test/models/valid_mqa_shared.bin -z /tmp/arm-llm-m03-review-bdsoi2yf/checkout/build/test/models/tok_mqa20.bin -t 0 -n 2
+
+achieved tok/s: 333.333333
+EXIT=0
+COMMAND: bash /tmp/arm-llm-m03-review-bdsoi2yf/oracle-gate-9l_9_lly/healthy.sh /tmp/arm-llm-m03-review-bdsoi2yf/oracle-gate-9l_9_lly/healthy/arm-llm /tmp/arm-llm-m03-review-bdsoi2yf/checkout/reference/stories15M.bin /tmp/arm-llm-m03-review-bdsoi2yf/checkout/build/test/models
+HELPER_PASS=1 HELPER_FAIL=0
+EXIT=0
+COMMAND: aarch64-linux-gnu-gcc -static -O2 -w -mcpu=cortex-a53 /tmp/arm-llm-m03-review-bdsoi2yf/oracle-gate-9l_9_lly/oracle.c -lm -o /tmp/arm-llm-m03-review-bdsoi2yf/oracle-gate-9l_9_lly/exit42/test/run_ref_a64
+EXIT=0
+COMMAND: qemu-aarch64 -cpu cortex-a53 /tmp/arm-llm-m03-review-bdsoi2yf/oracle-gate-9l_9_lly/exit42/test/run_ref_a64 /tmp/arm-llm-m03-review-bdsoi2yf/checkout/build/test/models/valid_mqa_shared.bin -z /tmp/arm-llm-m03-review-bdsoi2yf/checkout/build/test/models/tok_mqa20.bin -t 0 -n 2
+
+achieved tok/s: 333.333333
+EXIT=42
+COMMAND: bash /tmp/arm-llm-m03-review-bdsoi2yf/oracle-gate-9l_9_lly/exit42.sh /tmp/arm-llm-m03-review-bdsoi2yf/oracle-gate-9l_9_lly/exit42/arm-llm /tmp/arm-llm-m03-review-bdsoi2yf/checkout/reference/stories15M.bin /tmp/arm-llm-m03-review-bdsoi2yf/checkout/build/test/models
+HELPER_PASS=1 HELPER_FAIL=0
+EXIT=0
+VERIFIED: identical reference stdout; actual reference exits 0 and 42; unchanged helper passes both.
+M03 ORACLE GATE CONTROLS COMPLETED

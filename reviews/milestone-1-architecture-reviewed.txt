@@ -1,0 +1,187 @@
+# ARCHITECTURE
+
+How the engine is built. Scope is current through Milestone 1. See `CLAUDE.md` for the
+hard constraints and `PLAN.md` for the roadmap.
+
+## Production vs. development code
+
+| Path | What | Linked into `build/arm-llm`? |
+| --- | --- | --- |
+| `src/asm/*.s`, `src/asm/include/defs.inc` | Handwritten AArch64 assembly | **Yes, only these** |
+| `src/asm/smoke/` | Milestone 0 syscall smoke test | No (separate binary) |
+| `tests/harness/*.c`, `abi_probe.s` | Unit, differential, fault-injection and RSS tests | No |
+| `tests/cli/` | CLI integration tests (bash) | No |
+| `tools/` | Model download, fixtures, model generator, ISA scan, RSS, mutation test | No |
+| `reference/llama2.c` | Pinned numerical reference (submodule) | No |
+
+The production binary is linked with `aarch64-linux-gnu-ld -static` from the assembly
+objects alone: no C runtime and no libraries. `make isa` checks that it contains only
+Cortex-A53 instructions.
+
+## Modules
+
+| Module | Exports | Notes |
+| --- | --- | --- |
+| `sys.s` | `sys_openat`, `sys_close`, `sys_read`, `sys_write`, `sys_fstat`, `sys_mmap`, `sys_munmap`, `sys_exit_group`, `llm_last_errno` | Raw `svc #0`; returns the kernel result (`-errno` on failure). No policy. |
+| `io.s` | `llm_write_all`, `llm_puts`, `llm_put_u64` | `write_all` retries EINTR, resumes partial writes, and maps a zero-byte write to `-EIO`. |
+| `str.s` | `llm_strlen`, `llm_streq`, `llm_parse_u64` | `parse_u64` accepts digits only and is overflow-checked. |
+| `arith.s` | `llm_ck_mul`, `llm_ck_add`, `llm_align_up` | Return `(value, overflow)` in `(x0, x1)`. The same checks exist as `CKMUL`/`CKADD` macros. |
+| `model.s` | `llm_model_parse`, `llm_model_open`, `llm_model_close`, `llm_model_struct_bytes` | Checkpoint validation and mapping. |
+| `arena.s` | `llm_arena_init`, `llm_arena_alloc`, `llm_arena_free` | Bump allocator over one anonymous mapping. |
+| `state.s` | `llm_state_bytes`, `llm_state_alloc`, `llm_state_free`, `llm_state_struct_bytes` | llama2.c `RunState` buffers for a chosen context length. |
+| `main.s` | `_start` | CLI, error reporting, summary. |
+
+Symbol prefixes: `sys_` for raw syscalls and `llm_` for everything else exported. Labels
+local to a module use `.L`.
+
+## ABI conventions
+
+- **AAPCS64 throughout.** Every exported function preserves x19–x28, x29, sp and d8–d15.
+  sp stays 16-byte aligned. Every non-leaf function has a frame record (`stp x29, x30`).
+  The test harness checks this on every call into the assembly through `abi_call`
+  (`tests/harness/abi_probe.s`), and the probe itself is shown to catch clobbers.
+- **All integer arguments are 64-bit.** AAPCS64 leaves the upper half of a register
+  unspecified when a 32-bit value is passed, so C prototypes use `int64_t`/`uint64_t`.
+- **Status codes** are `0` for success and a positive `LLM_E_*` for failure
+  (`defs.inc`, mirrored in `tests/harness/llm_api.h`). When the failure is a syscall,
+  its errno is also stored in `llm_last_errno`.
+- **Struct layouts** live in `defs.inc` as `.equ` offsets and are mirrored by C structs.
+  `_Static_assert`s and the exported `llm_*_struct_bytes` constants catch drift.
+- x16/x17 (IP0/IP1) are used as scratch only inside leaf code that makes no calls, since
+  linker veneers may clobber them across a call. x18 (platform register) is never used.
+
+## Checkpoint format (legacy llama2.c FP32, version 0)
+
+```
+offset 0   int32 dim, hidden_dim, n_layers, n_heads, n_kv_heads, vocab_size, seq_len
+offset 28  float token_embedding [vocab × dim]
+           float rms_att         [L × dim]
+           float wq              [L × dim × dim]
+           float wk, wv          [L × dim × kv_dim]  each
+           float wo              [L × dim × dim]
+           float rms_ffn         [L × dim]
+           float w1, w2, w3      [L × dim × hidden]  each
+           float rms_final       [dim]
+           float freq_cis_real   [seq_len × head_size / 2]   legacy, skipped
+           float freq_cis_imag   [seq_len × head_size / 2]   legacy, skipped
+           float wcls            [vocab × dim]       only if vocab_size < 0
+```
+
+`head_size = dim / n_heads` and `kv_dim = n_kv_heads × head_size`. A positive
+`vocab_size` means the classifier shares the token-embedding table. The order and sizes
+are taken from `run.c` `memory_map_weights` at the pinned commit, and the harness checks
+them against that function directly.
+
+### Validation (`llm_model_parse`)
+
+Checks run in order, and the first failure is reported:
+
+1. `file_size ≥ 28`, else `TOO_SMALL`. Nothing is dereferenced before this check; the
+   harness passes a NULL base to prove it.
+2. The first word is not `0x616b3432` (`"ak42"`, the magic of newer llama2.c export
+   formats), else `FORMAT`.
+3. All seven fields are read as signed int32. Every dimension must be > 0, and
+   `vocab_size ≠ 0` with `|vocab_size| ≤ INT32_MAX`; otherwise `BAD_VALUE`. run.c's
+   `abs(INT_MIN)` would be undefined behaviour.
+4. `dim % n_heads == 0`, else `HEADS`.
+5. `n_kv_heads ≤ n_heads` and `n_heads % n_kv_heads == 0`, else `KV_HEADS`.
+6. `head_size` is even, else `HEAD_ODD`. RoPE rotates pairs, and the legacy table size
+   `seq_len × head_size / 2` is only exact for even `head_size`.
+7. Every element count, byte size and running offset is computed with checked 64-bit
+   arithmetic (`umulh` for products, carry for sums); any overflow → `OVERFLOW`.
+   Because every input is < 2³¹, each individual product needs at most three factors.
+8. **`file_size` must equal the computed size exactly**: smaller → `TRUNCATED`,
+   larger → `TRAILING`. A legacy export writes exactly this layout, so any other size
+   means the wrong format or a corrupted file. The expected size is kept so the error
+   message can report both numbers.
+
+### Loading (`llm_model_open`)
+
+`openat(AT_FDCWD, path, O_RDONLY|O_CLOEXEC|O_NONBLOCK|O_NOCTTY)` is retried on EINTR.
+`O_NONBLOCK` means a FIFO cannot block the open; it does nothing for regular files.
+Then:
+
+1. `fstat` rejects any non-regular file (`NOT_REGULAR`) and any file under 28 bytes.
+2. The whole file is mapped with `mmap(PROT_READ, MAP_PRIVATE)`. Weights are used in
+   place and never copied.
+3. The mapping is parsed. On failure it is unmapped and `map_base` set to 0.
+4. The fd is closed on every path after a successful open, exactly once. A failed
+   `close(2)` is not retried, because on Linux the fd is gone either way.
+
+Fault-injection tests cover each of these paths.
+
+Tensor pointers are only 4-byte aligned, because the 28-byte header leaves the weights
+at offset 28 ≡ 12 (mod 16). AdvSIMD `ld1` tolerates this. Whether realigning (copying
+or padding) pays off on the A53 is a Milestone 5 measurement question.
+
+## Memory layout
+
+```
+ read-only, file-backed, MAP_PRIVATE        read-write, anonymous, zero-filled (one arena)
+┌──────────────────────────────────┐        ┌──────────────────────────────────────────┐
+│ header │ weights (in place)      │        │ x │ xb │ xb2 │ q │ hb │ hb2 │ key_cache │
+│  28 B  │ 60,816,000 B stories15M │        │ value_cache │ att │ logits               │
+└──────────────────────────────────┘        └──────────────────────────────────────────┘
+                                              each buffer starts on a 64-byte boundary
+```
+
+| Buffer | floats |
+| --- | --- |
+| x, xb, xb2, q | dim each |
+| hb, hb2 | hidden_dim each |
+| key_cache, value_cache | n_layers × ctx × kv_dim each |
+| att | n_heads × ctx |
+| logits | vocab_size |
+
+- These are run.c's `malloc_run_state` sizes with `seq_len` replaced by the configured
+  context length `ctx` (`-c`, default `seq_len`, which must satisfy `1 ≤ ctx ≤ seq_len`).
+- The FP32 KV-cache takes `2 × n_layers × ctx × kv_dim × 4` bytes.
+- All sizes are computed with checked arithmetic and rounded up to 64 bytes (the A53 L1
+  line). Everything is allocated once, up front, so token generation will never allocate.
+
+### stories15M figures
+
+| Quantity | Value |
+| --- | --- |
+| Config | dim 288, hidden 768, 6 layers, 6 heads, 6 KV heads, vocab 32000, seq_len 256 |
+| Derived | head_size 48, kv_dim 288, shared classifier |
+| File / weights | 60,816,028 B (58.0 MiB) |
+| KV-cache at ctx 256 | 3,538,944 B (3.4 MiB) |
+| All state buffers at ctx 256 | 3,683,840 B (3.5 MiB) |
+| Measured peak RSS under QEMU, every page touched | 70.2 MiB, including ~8 MiB of QEMU's own baseline (upper bound) |
+| Peak RSS on a Raspberry Pi | pending |
+
+## Command-line interface (Milestone 1)
+
+```
+arm-llm <model.bin> [-c <context_len>]
+```
+
+- On success it prints a `key=value` summary on **stderr** and exits 0. stdout is
+  reserved for generated text.
+- Exit status 1 means a model or runtime error; the message is
+  `arm-llm: error: <reason>[ (expected N bytes, file has M bytes)][ (errno=E)][: <path>]`.
+- Exit status 2 means a usage error: a specific message, then the usage line.
+
+## Instruction-set policy (`tools/check_isa.sh`)
+
+The Pi 3B's BCM2837 is ARMv8.0-A with AdvSIMD and CRC32, but **no crypto extension**.
+Three layers enforce that:
+
+1. **Assembler.** `as -mcpu=cortex-a53` rejects later extensions, including crypto,
+   LSE, RDM, FP16 and dot product.
+2. **Source scan.** `.arch`, `.arch_extension`, `.cpu` and `.inst` directives are
+   forbidden in `src/`.
+3. **Disassembly denylist** on the linked binary:
+   - forbidden mnemonics: dot product, I8MM, BF16, FHM, crypto/SHA3/SM, LS64, LSE,
+     RDM, FCMA, JSCVT, RCpc, FRINTTS, SME, `.inst`/undefined
+   - SVE/SME register operands
+   - 64-bit PMULL
+   - FP16 arithmetic
+
+`--self-test` proves the scan flags 25 planted forbidden forms and none of a set of
+allowed look-alikes (8-bit PMULL, FP16 *conversions*, `ldaxr`/`stlxr`, CRC32 and
+others).
+
+QEMU `-cpu cortex-a53` is a fourth, partial layer. Executing SDOT there raises SIGILL,
+but only code paths that actually run are covered.

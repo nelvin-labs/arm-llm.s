@@ -1,0 +1,6 @@
+llama2.c commit: 350e04fe35433e6d2941dce5a1f53308f87058eb
+compiler: cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+build: cc -O3 -o build/run_ref reference/llama2.c/run.c -lm  (run.c taken from the pinned commit's blob)
+run: build/run_ref reference/stories15M.bin -z reference/llama2.c/tokenizer.bin -t 0.0 -s 42 -n 64 -i "Once upon a time"
+stories15M.bin sha256: cd590644d963867a2b6e5a1107f51fad663c41d79c149fbecbbb1f95fa81f49a
+tokenizer.bin sha256: 50a52ef822ee9e83de5ce9d0be0a025a773d019437f58b5ff9dcafb063ece361

@@ -1,0 +1,7 @@
+A: A2U2R1P0 = build/mm/A2U2R1P0/arm-llm (4dfcd6d55a7a69ae)
+B: A2U2R2P0 = build/mm/A2U2R2P0/arm-llm (d527a45f11cd8ce9)
+10 pairs, 64 steps, prompt "Once upon a time", greedy
+      A2U2R1P0: n=10  median   35.480 tok/s  min   35.406  max   35.580  spread 0.49 %  stdout 32680de023a5
+      A2U2R2P0: n=10  median   22.505 tok/s  min   22.495  max   22.514  spread 0.09 %  stdout 32680de023a5
+A2U2R2P0 vs A2U2R1P0: median -36.57 %, 0/10 pairs favour A2U2R2P0; 0 flagged runs; temperature 47.2-49.9 C
+keep rule: DROP A2U2R2P0

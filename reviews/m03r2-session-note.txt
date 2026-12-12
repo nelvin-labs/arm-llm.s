@@ -1,0 +1,20 @@
+Review target: d20f00ff9004a04062a77e77e479ea584bfe189f
+
+All baseline commands and the 73-mutant audit returned zero. The launcher then
+checked the isolated candidate Git status, recorded it clean, and printed
+M03R2 CANDIDATE CHECKS COMPLETED. Those results are saved in the primary log.
+
+The optional --hold operation occurred after the log was closed and all checks
+completed. Its input() encountered EOF because the noninteractive stdin was closed.
+That produced an EOFError and launcher-process exit 1 after successful validation;
+it was not a product/test failure. The launcher was updated to catch EOF for future
+runs and to explain that holding requires interactive stdin.
+
+At final artifact checking, /tmp/arm-llm-m03r2-review-oa_t_tdt was no longer present.
+No cause for its removal is asserted. The completed test logs, reference/production
+hashes, reviewer scripts and archive remain saved under reviews/. Git cleanliness,
+production hashing and independent rebuild byte equality were checked during the
+run; the final checker cannot inspect the former temporary binaries again.
+
+Reproduction should run consecutive commands in one WSL shell, starting with
+reviews/m03r2_validate.py to create a fresh workspace. No network access is needed.

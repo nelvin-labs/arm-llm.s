@@ -1,0 +1,20 @@
+# Milestone 6 full session (PLAN.md, Milestone 6): 10 runs per unmodified cell, 5 per traced
+# cell, 3 per counter group. Fields: cell mode cache prompt-file steps rounds labels...
+w1-warm run warm w1.txt 64 10 c-acc c-fast asm-scalar asm-neon
+w2-warm run warm w2.txt 255 10 c-acc c-fast asm-scalar asm-neon
+w3-warm run warm w3.txt 255 10 c-acc c-fast asm-scalar asm-neon
+w1-cold run cold w1.txt 64 10 c-acc c-fast asm-scalar asm-neon
+w2-cold run cold w2.txt 255 10 c-acc c-fast asm-scalar asm-neon
+w3-cold run cold w3.txt 255 10 c-acc c-fast asm-scalar asm-neon
+t-w1-warm run warm w1.txt 64 5 c-acc-trace c-fast-trace asm-scalar-trace asm-neon-trace
+t-w2-warm run warm w2.txt 255 5 c-acc-trace c-fast-trace asm-scalar-trace asm-neon-trace
+t-w3-warm run warm w3.txt 255 5 c-acc-trace c-fast-trace asm-scalar-trace asm-neon-trace
+t-w1-cold run cold w1.txt 64 5 c-acc-trace c-fast-trace asm-scalar-trace asm-neon-trace
+t-w2-cold run cold w2.txt 255 5 c-acc-trace c-fast-trace asm-scalar-trace asm-neon-trace
+t-w3-cold run cold w3.txt 255 5 c-acc-trace c-fast-trace asm-scalar-trace asm-neon-trace
+p1-w1 perf:G1 warm w1.txt 64 3 c-acc c-fast asm-scalar asm-neon
+p2-w1 perf:G2 warm w1.txt 64 3 c-acc c-fast asm-scalar asm-neon
+p1-w2 perf:G1 warm w2.txt 255 3 c-acc c-fast asm-scalar asm-neon
+p2-w2 perf:G2 warm w2.txt 255 3 c-acc c-fast asm-scalar asm-neon
+p1-w3 perf:G1 warm w3.txt 255 3 c-acc c-fast asm-scalar asm-neon
+p2-w3 perf:G2 warm w3.txt 255 3 c-acc c-fast asm-scalar asm-neon

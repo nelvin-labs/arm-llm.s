@@ -1,0 +1,24 @@
+COMMAND: aarch64-linux-gnu-gcc -static -O1 -g -mcpu=cortex-a53 -fsanitize=undefined,bounds -fno-sanitize-recover=all /tmp/arm-llm-m05-review-chkqgm1n/checkout/tests/bench/stream_read.c -o /tmp/arm-llm-m05-review-chkqgm1n/stream-probe/stream_ubsan
+EXIT=0
+
+COMMAND: qemu-aarch64 -cpu cortex-a53 /tmp/arm-llm-m05-review-chkqgm1n/stream-probe/stream_ubsan 1 1
+EXIT=0
+buffer 1 MiB, 1 repeats; GB/s = 1e9 bytes/s; best / median
+-- start address 0 mod 16
+plain             0.503 /  0.503   (checksum 6.21076e-33)
+prefetch 128B     0.401 /  0.401   (checksum 6.21076e-33)
+prefetch 256B     0.495 /  0.495   (checksum 6.21076e-33)
+prefetch 512B     0.435 /  0.435   (checksum 6.21076e-33)
+prefetch 1024B    0.469 /  0.469   (checksum 6.21076e-33)
+-- start address 4 mod 16
+plain             0.522 /  0.522   (checksum 6.21076e-33)
+prefetch 128B     0.415 /  0.415   (checksum 6.21076e-33)
+prefetch 256B     0.505 /  0.505   (checksum 6.21076e-33)
+prefetch 512B     0.494 /  0.494   (checksum 6.21076e-33)
+prefetch 1024B    0.468 /  0.468   (checksum 6.21076e-33)
+
+COMMAND: qemu-aarch64 -cpu cortex-a53 /tmp/arm-llm-m05-review-chkqgm1n/stream-probe/stream_ubsan 1 65
+EXIT=1
+/tmp/arm-llm-m05-review-chkqgm1n/checkout/tests/bench/stream_read.c:73:26: runtime error: index 64 out of bounds for type 'double [64]'
+
+M05 STREAM BOUNDARY PROBE COMPLETED

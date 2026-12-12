@@ -1,0 +1,23 @@
+REVIEWED_COMMIT=e2260a55312394d210aed23583430ac76a130200
+EXTRA=/tmp/arm-llm-round2-mlb84zgs/contract-controls-j3dan5uy
+COMMAND: aarch64-linux-gnu-gcc -static -O1 -mcpu=cortex-a53 -o /tmp/arm-llm-round2-mlb84zgs/contract-controls-j3dan5uy/rss-high /tmp/arm-llm-round2-mlb84zgs/contract-controls-j3dan5uy/rss-high.c
+EXIT=0
+COMMAND: bash tools/measure_rss.sh /tmp/arm-llm-round2-mlb84zgs/contract-controls-j3dan5uy/rss-high build/arm-llm reference/stories15M.bin
+QEMU baseline (smoke binary)                                   8316 KiB (   8.1 MiB)
+arm-llm load+validate+alloc (weights untouched)                8580 KiB (   8.4 MiB)
+rss_probe: every weight + state page touched                 295768 KiB ( 288.8 MiB)
+touched working set above baseline (approx.)                 287452 KiB ( 280.7 MiB)
+RSS GATE FAILED: touched peak 295768 KiB >= limit 262144 KiB (256 MiB)
+EXIT=1
+COMMAND: aarch64-linux-gnu-gcc -static -O1 -mcpu=cortex-a53 -o /tmp/arm-llm-round2-mlb84zgs/contract-controls-j3dan5uy/exit77 /tmp/arm-llm-round2-mlb84zgs/contract-controls-j3dan5uy/exit77.c
+EXIT=0
+COMMAND: bash tools/measure_rss.sh /tmp/arm-llm-round2-mlb84zgs/contract-controls-j3dan5uy/exit77 build/arm-llm reference/stories15M.bin
+RSS MEASUREMENT FAILED: '/tmp/arm-llm-round2-mlb84zgs/contract-controls-j3dan5uy/exit77 reference/stories15M.bin' exited non-zero: 
+EXIT=1
+COMMAND: aarch64-linux-gnu-gcc -static -O1 -Wall -Wextra -Werror -mcpu=cortex-a53 -I /tmp/arm-llm-round2-mlb84zgs/checkout/tests/harness -Wl,--wrap=sys_mmap -o /tmp/arm-llm-round2-mlb84zgs/contract-controls-j3dan5uy/ownership /tmp/arm-llm-round2-mlb84zgs/contract-controls-j3dan5uy/ownership.c /tmp/arm-llm-round2-mlb84zgs/checkout/build/obj/sys.o /tmp/arm-llm-round2-mlb84zgs/checkout/build/obj/model.o /tmp/arm-llm-round2-mlb84zgs/checkout/build/obj/arena.o /tmp/arm-llm-round2-mlb84zgs/checkout/build/obj/state.o
+EXIT=0
+COMMAND: qemu-aarch64 -cpu cortex-a53 /tmp/arm-llm-round2-mlb84zgs/contract-controls-j3dan5uy/ownership
+state_alloc: status=15 arena.base=(nil) total_bytes=640
+model_open: status=1 map_base=(nil) dim=0x5a5a5a5a5a5a5a5a
+EXIT=0
+CONTRACT CONTROLS COMPLETED

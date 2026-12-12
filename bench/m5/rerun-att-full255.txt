@@ -1,0 +1,8 @@
+A: m5neon = /tmp/m5rerun/arm-llm-m5 (4dfcd6d55a7a69ae)
+B: m5att = /tmp/m5rerun/arm-llm-att (8ce3a46dd7f312c5)
+10 pairs, up to 255 steps, prompt "Lily and Tom went to the big forest", greedy
+positions executed: 255 (run.c forward calls for this workload; run.c stdout 38ea80d2b4487dfb; every Pi run's stdout identical to it: yes)
+        m5neon: n=10  median   31.778 tok/s  min   31.748  max   31.814  spread 0.21 %  stdout 38ea80d2b448
+         m5att: n=10  median   32.530 tok/s  min   32.494  max   32.549  spread 0.17 %  stdout 38ea80d2b448
+m5att vs m5neon: median +2.37 %, 10/10 pairs favour m5att; 0 flagged runs; temperature 43.5-52.6 C
+keep rule: DROP m5att

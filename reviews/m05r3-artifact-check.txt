@@ -1,0 +1,125 @@
+PASS source HEAD unchanged
+PASS only canonical tracked report modified
+PASS no staged changes
+PASS all repository changes confined to reviews
+PASS round-2 archive byte exact
+PASS round-1 archive preserved
+PASS main validation complete
+PASS unit 766
+PASS fault-injection 48
+PASS kernel 1096
+PASS kernel 1100
+PASS tokenizer/sampler 78
+PASS generation/clock 104
+PASS ownership/signal 289
+PASS cli 105
+PASS check_mm_params self-test passed
+PASS count_positions self-test passed
+PASS count_engine_calls self-test passed
+PASS pi_ab_run controls passed
+PASS all 5 planted defects are caught
+PASS the engine makes all 255 forward calls
+PASS fixture-check self-test passed
+PASS ab_summary self-test: 10/10
+PASS 99 exact unique mutant detections
+PASS mutation audit complete
+PASS only documented expected FIFO timeout
+PASS matmul mutant 25 killed by assertions
+PASS matmul mutant 92 killed by assertions
+PASS matmul mutant 93 killed by assertions
+PASS matmul mutant 94 killed by assertions
+PASS matmul mutant 95 killed by assertions
+PASS matmul mutant 96 killed by assertions
+PASS matmul mutant 97 killed by assertions
+PASS matmul mutant 98 killed by assertions
+PASS matmul mutant 99 killed by assertions
+PASS gate evidence complete
+PASS helper evidence complete
+PASS counter evidence complete
+PASS workload evidence complete
+PASS benchmark evidence complete
+PASS noop evidence complete
+PASS 9 real board-script prompt paths
+PASS 7 individual remote status controls
+PASS both count status controls
+PASS all 6 failed-build controls rejected
+PASS 4 invalid tokens refused before remote action
+PASS new counter 64/222/255
+PASS wrapped forward ABI and numerical probe
+PASS all exit statuses preserved
+PASS three independently counted engines
+PASS archived binary reproduced
+PASS 21 native datasets audited
+PASS canonical mutator healthy and setup controls
+PASS exact clean candidate checkout
+PASS production/harness/oracles unchanged from round 1
+PASS registered mutants unchanged from round 2
+PASS production hash and length
+PASS independent release rebuild matches
+PASS no counter wrapper in production
+PASS report SHA date verdict
+PASS M05-01 accounted for
+PASS M05-02 accounted for
+PASS M05-03 accounted for
+PASS M05-04 accounted for
+PASS M05-05 accounted for
+PASS M05-06 accounted for
+PASS M05-07 accounted for
+PASS M05-08 accounted for
+PASS M05-09 accounted for
+PASS M05-10 accounted for
+PASS M05-11 accounted for
+PASS M05-12 accounted for
+PASS reviewer Python syntax
+PASS milestone-05.md link milestone-05-review-request.md
+PASS milestone-05.md link milestone-05-responses.md
+PASS milestone-05.md link milestone-05-round-1.md
+PASS milestone-05.md link milestone-05-round-2.md
+PASS milestone-05.md link m05r3_validate.py
+PASS milestone-05.md link m05r3-candidate-evidence.txt
+PASS milestone-05.md link m05r3_mutation_audit.py
+PASS milestone-05.md link m05r3-helper-evidence.txt
+PASS milestone-05.md link m05r3-gate-evidence.txt
+PASS milestone-05.md link m05r3-counter-evidence.txt
+PASS milestone-05.md link m05r3-workload-evidence.txt
+PASS milestone-05.md link m05r3-benchmark-evidence.txt
+PASS milestone-05.md link m05r3-mutation-evidence.txt
+PASS milestone-05.md link m05r3-new-mutant-assertions.txt
+PASS milestone-05.md link m05r3-mutator-controls.txt
+PASS milestone-05.md link m05r3-noop-evidence.txt
+PASS milestone-05.md link m05r3-artifact-check.txt
+PASS milestone-05.md link m05r3-helper-attempt-1.txt
+PASS milestone-05.md link m05r3-counter-attempt-1.txt
+PASS 05-AdvSIMD-and-Controlled-Optimization.md link ../arm-llm.s/reviews/milestone-05.md
+PASS 05-AdvSIMD-and-Controlled-Optimization.md link ../arm-llm.s/reference/llama2.c/run.c
+PASS 05-AdvSIMD-and-Controlled-Optimization.md link ../arm-llm.s/src/asm/kernels.s
+PASS 05-AdvSIMD-and-Controlled-Optimization.md link ../arm-llm.s/tests/harness/kernel_test.c
+PASS 05-AdvSIMD-and-Controlled-Optimization.md link ../arm-llm.s/tests/harness/abi_probe.s
+PASS 05-AdvSIMD-and-Controlled-Optimization.md link ../arm-llm.s/PLAN.md
+PASS 05-AdvSIMD-and-Controlled-Optimization.md link ../arm-llm.s/bench/m5/rerun-final-full255.csv
+PASS 05-AdvSIMD-and-Controlled-Optimization.md link ../arm-llm.s/bench/m5/rerun-att-full255.csv
+PASS 05-AdvSIMD-and-Controlled-Optimization.md link ../arm-llm.s/reviews/milestone-05.md
+PASS 05-AdvSIMD-and-Controlled-Optimization.md link 02-Scalar-Numerical-Engine.md
+PASS 05-AdvSIMD-and-Controlled-Optimization.md link 00-Development-Environment.md#10-further-reading
+PASS README.md link 00-Development-Environment.md
+PASS README.md link Glossary.md
+PASS README.md link 02-Scalar-Numerical-Engine.md
+PASS README.md link 03-Tokenizer-Sampling-and-Generation.md
+PASS README.md link 04-System-Interface-and-Failure-Handling.md
+PASS README.md link 05-AdvSIMD-and-Controlled-Optimization.md
+PASS README.md link 00-Development-Environment.md
+PASS README.md link 02-Scalar-Numerical-Engine.md
+PASS README.md link 03-Tokenizer-Sampling-and-Generation.md
+PASS README.md link 04-System-Interface-and-Failure-Handling.md
+PASS README.md link 05-AdvSIMD-and-Controlled-Optimization.md
+PASS README.md link ../arm-llm.s/reviews/milestone-00.md
+PASS README.md link ../arm-llm.s/reviews/milestone-01.md
+PASS README.md link ../arm-llm.s/reviews/milestone-02.md
+PASS README.md link ../arm-llm.s/reviews/milestone-03.md
+PASS README.md link ../arm-llm.s/reviews/milestone-04.md
+PASS README.md link ../arm-llm.s/reviews/milestone-05.md
+PASS Glossary.md link 00-Development-Environment.md
+PASS Glossary.md link 04-System-Interface-and-Failure-Handling.md
+PASS Glossary.md link 05-AdvSIMD-and-Controlled-Optimization.md
+PASS study guide tied to exact approval
+M05R3 FINAL ARTIFACT CHECKS COMPLETED

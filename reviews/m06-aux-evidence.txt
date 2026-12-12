@@ -1,0 +1,24 @@
+$ python3 tools/m6_summary.py --self-test
+m6_trace self-test passed (a valid trace parsed; 14 defective traces rejected)
+m6_summary self-test passed (a healthy session summarised; 15 defective sessions refused for the right reason)
+EXIT=0
+$ bash tools/check_pi_m6.sh
+  pass: end_to_end
+  pass: prompts
+  pass: bench_failures
+  pass: session
+  pass: launcher
+pi_m6 controls passed: end to end, 9 prompts, 10 refusals before action, engine failure refused, session resume, launcher checks
+EXIT=0
+$ bash tools/check_pi_m6.sh --mutants
+  killed: governor-unchecked, by: bench_failures: governor failure: accepted;
+  killed: prompt-unquoted, by: prompts: prompt 1 did not arrive byte for byte;
+  killed: label-unchecked, by: bench_failures: a refused cell touched the system: sudo tee /tmp/tmp.uCPR8icqPl/mut-label-unchecked-bfail/sys/cpu0/cpufreq/scaling_governor /tmp/tmp.uCPR8icqPl/mut-label-unchecked-bfail/sys/cpu1/cpufreq/scaling_governor <<< performance;
+  killed: no-cache-drop, by: end_to_end: cold cell dropped the cache 0 times, expected 4;bench_failures: cache-drop failure: accepted;
+  killed: no-latin-square, by: end_to_end: m6_summary: session refused (4 problems):;
+  killed: session-hides-fail, by: session: session hid a failed cell;
+  killed: no-hash-check, by: launcher: a corrupted copy was accepted;
+  killed: session-unchecked, by: launcher: bad session name accepted;
+  killed: start-holds-ssh, by: end_to_end: start waited for the whole session;
+pi_m6 mutants: all 9 planted defects are caught
+EXIT=0

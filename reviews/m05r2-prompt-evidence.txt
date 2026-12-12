@@ -1,0 +1,28 @@
+COMMAND: private SSH-shell control; prompt-case=positive; prompt='controlled prompt'
+EXIT=0
+A: A = /tmp/arm-llm-m05r2-review-v6bvvye8/failure-controls/board/A (08e6ae12383a0590)
+B: B = /tmp/arm-llm-m05r2-review-v6bvvye8/failure-controls/board/B (77959db80a9d9be3)
+10 pairs, up to 255 steps, prompt "controlled prompt", greedy
+positions executed: 255 (run.c forward calls for this workload; run.c stdout 1b6c55df8ef49e5a; every Pi run's stdout identical to it: yes)
+             A: n=10  median   10.000 tok/s  min   10.000  max   10.000  spread 0.00 %  stdout 1b6c55df8ef4
+             B: n=10  median   11.000 tok/s  min   11.000  max   11.000  spread 0.00 %  stdout 1b6c55df8ef4
+B vs A: median +10.00 %, 10/10 pairs favour B; 0 flagged runs; temperature 45.0-47.0 C
+keep rule: KEEP B
+
+COMMAND: private SSH-shell control; prompt-case=apostrophe; prompt="Lily's little dog"
+EXIT=2
+bash: -c: line 1: unexpected EOF while looking for matching `''
+
+COMMAND: private SSH-shell control; prompt-case=shell-marker; prompt="'; printf CONTROLLED > /tmp/arm-llm-m05r2-review-v6bvvye8/failure-controls/private-remote/prompt-was-executed.txt; #"
+EXIT=0
+A: A = /tmp/arm-llm-m05r2-review-v6bvvye8/failure-controls/board/A (08e6ae12383a0590)
+B: B = /tmp/arm-llm-m05r2-review-v6bvvye8/failure-controls/board/B (77959db80a9d9be3)
+10 pairs, up to 255 steps, prompt "'; printf CONTROLLED > /tmp/arm-llm-m05r2-review-v6bvvye8/failure-controls/private-remote/prompt-was-executed.txt; #", greedy
+positions executed: 255 (run.c forward calls for this workload; run.c stdout 1b6c55df8ef49e5a; every Pi run's stdout identical to it: yes)
+             A: n=10  median   10.000 tok/s  min   10.000  max   10.000  spread 0.00 %  stdout 1b6c55df8ef4
+             B: n=10  median   11.000 tok/s  min   11.000  max   11.000  spread 0.00 %  stdout 1b6c55df8ef4
+B vs A: median +10.00 %, 10/10 pairs favour B; 0 flagged runs; temperature 45.0-47.0 C
+keep rule: KEEP B
+
+VERIFIED: prompt text became a shell command; marker created only in private remote fixture
+M05R2 PROMPT QUOTING PROBE COMPLETED

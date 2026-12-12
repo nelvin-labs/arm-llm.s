@@ -1,0 +1,190 @@
+# arm-llm.s Milestone 6 board snapshot
+date_utc: 2026-12-02T20:08:56Z
+
+### board model
+$ tr -d \0
+Raspberry Pi 3 Model A Plus Rev 1.0[exit 0]
+
+
+### kernel
+$ uname -a
+Linux raspberrypi 6.12.115+rpt-rpi-v8 #1 SMP PREEMPT Debian 1:6.12.115-1+rpt1 (2026-11-03) aarch64 GNU/Linux
+[exit 0]
+
+### OS release
+$ cat /etc/os-release
+PRETTY_NAME="Debian GNU/Linux 12 (bookworm)"
+NAME="Debian GNU/Linux"
+VERSION_ID="12"
+VERSION="12 (bookworm)"
+VERSION_CODENAME=bookworm
+ID=debian
+HOME_URL="https://www.debian.org/"
+SUPPORT_URL="https://www.debian.org/support"
+BUG_REPORT_URL="https://bugs.debian.org/"
+[exit 0]
+
+### firmware
+$ vcgencmd version
+Sep 14 2026 14:50:56 
+Copyright (c) 2012 Broadcom
+version a86983925695a7e63166327d7c002d64040ed31d (clean) (release) (start_cd)
+[exit 0]
+
+### memory
+$ free -m
+               total        used        free      shared  buff/cache   available
+Mem:             464         153         210           6         156         310
+Swap:            479           0         479
+[exit 0]
+
+### GPU split (arm)
+$ vcgencmd get_mem arm
+arm=496M
+[exit 0]
+
+### GPU split (gpu)
+$ vcgencmd get_mem gpu
+gpu=16M
+[exit 0]
+
+### governor (cpu0)
+$ cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor
+ondemand
+[exit 0]
+
+### frequency limits
+$ cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_min_freq /sys/devices/system/cpu/cpu0/cpufreq/scaling_max_freq
+600000
+1400000
+[exit 0]
+
+### ARM clock
+$ vcgencmd measure_clock arm
+frequency(48)=1000000000
+[exit 0]
+
+### temperature
+$ vcgencmd measure_temp
+temp=41.3'C
+[exit 0]
+
+### throttle state
+$ vcgencmd get_throttled
+throttled=0x0
+[exit 0]
+
+### time sync
+$ timedatectl show -p NTPSynchronized -p NTP
+NTP=yes
+NTPSynchronized=yes
+[exit 0]
+
+### load
+$ cat /proc/loadavg
+0.00 0.01 0.00 2/142 53345
+[exit 0]
+
+### page-cache drop needs sudo -n
+$ sudo -n true
+[exit 0]
+
+### perf version
+$ perf --version
+perf version 6.12.115
+[exit 0]
+
+### perf_event_paranoid
+$ cat /proc/sys/kernel/perf_event_paranoid
+2
+[exit 0]
+
+### PMU name
+$ ls /sys/bus/event_source/devices
+armv8_cortex_a53
+breakpoint
+kprobe
+software
+tracepoint
+[exit 0]
+
+### PMU events exposed
+$ ls /sys/bus/event_source/devices/armv8_cortex_a53/events
+br_immed_retired
+br_mis_pred
+br_pred
+bus_access
+bus_cycles
+cid_write_retired
+cpu_cycles
+exc_return
+exc_taken
+inst_retired
+l1d_cache
+l1d_cache_refill
+l1d_cache_wb
+l1d_tlb_refill
+l1i_cache
+l1i_cache_refill
+l1i_tlb_refill
+l2d_cache
+l2d_cache_refill
+l2d_cache_wb
+ld_retired
+mem_access
+memory_error
+pc_write_retired
+st_retired
+unaligned_ldst_retired
+[exit 0]
+
+### GNU time
+$ /usr/bin/time --version
+time (GNU Time) UNKNOWN
+Copyright (C) 2018 Free Software Foundation, Inc.
+License GPLv3+: GNU GPL version 3 or later <https://gnu.org/licenses/gpl.html>.
+This is free software: you are free to change and redistribute it.
+There is NO WARRANTY, to the extent permitted by law.
+
+Written by David Keppel, David MacKenzie, and Assaf Gordon.
+[exit 0]
+
+### file hashes
+$ bash -c cd '.' && sha256sum stories15M.bin tokenizer.bin
+cd590644d963867a2b6e5a1107f51fad663c41d79c149fbecbbb1f95fa81f49a  stories15M.bin
+50a52ef822ee9e83de5ce9d0be0a025a773d019437f58b5ff9dcafb063ece361  tokenizer.bin
+[exit 0]
+
+### perf probe G1
+$ perf stat -x, -e {cycles:u,instructions:u,armv8_cortex_a53/l1d_cache_refill/u,armv8_cortex_a53/l1d_cache/u,armv8_cortex_a53/l2d_cache/u,armv8_cortex_a53/l2d_cache_refill/u} -- dd if=/dev/zero of=/dev/null bs=1M count=300 status=none
+659645,,cycles:u,123590157,100.00,,
+214685,,instructions:u,123590157,100.00,0.33,insn per cycle
+3265,,armv8_cortex_a53/l1d_cache_refill/u,123590157,100.00,,
+84062,,armv8_cortex_a53/l1d_cache/u,123590157,100.00,,
+14034,,armv8_cortex_a53/l2d_cache/u,123590157,100.00,,
+3846,,armv8_cortex_a53/l2d_cache_refill/u,123590157,100.00,,
+[exit 0]
+
+### perf probe G2
+$ perf stat -x, -e {cycles:u,armv8_cortex_a53/bus_access/u,armv8_cortex_a53/mem_access/u,armv8_cortex_a53/l1d_tlb_refill/u,armv8_cortex_a53/br_mis_pred/u,armv8_cortex_a53/l1i_cache_refill/u} -- dd if=/dev/zero of=/dev/null bs=1M count=300 status=none
+730561,,cycles:u,117879274,100.00,,
+14683,,armv8_cortex_a53/bus_access/u,117879274,100.00,,
+84438,,armv8_cortex_a53/mem_access/u,117879274,100.00,,
+195,,armv8_cortex_a53/l1d_tlb_refill/u,117879274,100.00,,
+5674,,armv8_cortex_a53/br_mis_pred/u,117879274,100.00,,
+4927,,armv8_cortex_a53/l1i_cache_refill/u,117879274,100.00,,
+[exit 0]
+
+# end of snapshot
+
+### stated by the user (cannot be read from the board)
+- cooling: bare board, no heatsink, no fan
+- power supply: not stated; under-voltage is detected by get_throttled on every run
+
+### notes (host)
+- Taken on 2026-12-02 at 20:08 UTC, after session full1 (10:10-15:26 UTC). The board
+  has not rebooted since 2026-11-30 05:21 (uptime -s), so this is the same boot, kernel
+  and firmware as the session and as step 0 (bench/m6/step0-env.txt). Against step 0,
+  only the time, free memory, idle clock and temperature, and the perf probe counts differ.
+- Executables, prompts, model and tokenizer were hash-verified on the board by
+  pi_m6_run.sh stage before the session started.

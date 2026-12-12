@@ -1,0 +1,9 @@
+COMMAND: qemu counted-production <model> -z <tokenizer> -t 0 -n 1 -i byte-0x01
+EXIT=0; steps=1; actual-calls=1; stdout=b'\n'
+COMMAND: qemu counted-production <model> -z <tokenizer> -t 0 -n 2 -i byte-0x01
+EXIT=0; steps=2; actual-calls=2; stdout=b'\n'
+VERIFIED: equal stdout does not imply equal engine forward-call count
+SAME_COMMAND_CONTROL mode=0; max-steps=3; prompt=empty; valid-sampler-ids=[1]; calls=1; stdout=b'\n'
+SAME_COMMAND_CONTROL mode=1; max-steps=3; prompt=empty; valid-sampler-ids=[4,1]; calls=2; stdout=b'\n'
+VERIFIED: same prompt and step limit can also have equal stdout with different counts, using controlled valid token choices
+M05R2 OUTPUT NONINJECTIVITY PROOF COMPLETED

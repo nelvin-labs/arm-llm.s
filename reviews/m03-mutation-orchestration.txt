@@ -1,0 +1,24 @@
+Canonical all-suites-per-mutant run stopped in favor of short-circuit detection.
+No canonical 69/69 result claimed; baseline make test/debug/ELF/rebuild finished successfully.
+Target: /tmp/arm-llm-m03-review-bdsoi2yf/mutants
+Sent SIGTERM to verified review-owned PID 10621
+Sent SIGTERM to verified review-owned PID 10620
+Sent SIGTERM to verified review-owned PID 10618
+Sent SIGTERM to verified review-owned PID 10617
+Sent SIGTERM to verified review-owned PID 10613
+Sent SIGTERM to verified review-owned PID 10612
+Sent SIGTERM to verified review-owned PID 10608
+Sent SIGTERM to verified review-owned PID 10607
+Sent SIGTERM to verified review-owned PID 10605
+Sent SIGTERM to verified review-owned PID 10604
+Sent SIGTERM to verified review-owned PID 10565
+Sent SIGTERM to verified review-owned PID 10555
+Sent SIGTERM to verified review-owned PID 10554
+Sent SIGTERM to verified review-owned PID 10226
+Sent SIGTERM to verified review-owned PID 9405
+Sent SIGTERM to verified review-owned PID 9057
+Sent SIGTERM to verified review-owned PID 8118
+Sent SIGTERM to verified review-owned PID 7961
+Sent SIGTERM to verified review-owned PID 7948
+Sent SIGTERM to verified review-owned PID 7501
+Sent SIGTERM to verified review-owned PID 1871

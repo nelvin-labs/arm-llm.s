@@ -1,0 +1,61 @@
+COMMAND: aarch64-linux-gnu-gcc -static -O1 -g -Wall -Wextra -Werror -mcpu=cortex-a53 -I /tmp/arm-llm-m04r2-review-64tkahnw/checkout/tests/harness /mnt/c/.../arm-llm.s/reviews/m04_signal_probe.c /tmp/arm-llm-m04r2-review-64tkahnw/checkout/tests/harness/abi_probe.s /tmp/arm-llm-m04r2-review-64tkahnw/checkout/build/obj/arena.o /tmp/arm-llm-m04r2-review-64tkahnw/checkout/build/obj/arith.o /tmp/arm-llm-m04r2-review-64tkahnw/checkout/build/obj/attention.o /tmp/arm-llm-m04r2-review-64tkahnw/checkout/build/obj/forward.o /tmp/arm-llm-m04r2-review-64tkahnw/checkout/build/obj/generate.o /tmp/arm-llm-m04r2-review-64tkahnw/checkout/build/obj/io.o /tmp/arm-llm-m04r2-review-64tkahnw/checkout/build/obj/kernels.o /tmp/arm-llm-m04r2-review-64tkahnw/checkout/build/obj/mapfile.o /tmp/arm-llm-m04r2-review-64tkahnw/checkout/build/obj/mathf.o /tmp/arm-llm-m04r2-review-64tkahnw/checkout/build/obj/model.o /tmp/arm-llm-m04r2-review-64tkahnw/checkout/build/obj/rope.o /tmp/arm-llm-m04r2-review-64tkahnw/checkout/build/obj/sampler.o /tmp/arm-llm-m04r2-review-64tkahnw/checkout/build/obj/signal.o /tmp/arm-llm-m04r2-review-64tkahnw/checkout/build/obj/state.o /tmp/arm-llm-m04r2-review-64tkahnw/checkout/build/obj/str.o /tmp/arm-llm-m04r2-review-64tkahnw/checkout/build/obj/sys.o /tmp/arm-llm-m04r2-review-64tkahnw/checkout/build/obj/tokenizer.o -o /tmp/arm-llm-m04r2-review-64tkahnw/extra/signal_probe
+EXIT=0
+COMMAND: qemu-aarch64 -cpu cortex-a53 /tmp/arm-llm-m04r2-review-64tkahnw/extra/signal_probe
+no-policy: init=not-called SIGBUS-blocked-after-init=0 ABI=preserved
+no-policy: exit=-1 signal=7 watchdog-timeout=0 exact-diagnostic=0 stderr=qemu: uncaught target signal 7 (Bus error) - core dumped
+
+normal-policy: init=OK SIGBUS-blocked-after-init=0 ABI=preserved
+normal-policy: exit=1 signal=0 watchdog-timeout=0 exact-diagnostic=1 stderr=arm-llm: error: bus error (SIGBUS): a mapped model or tokenizer file was truncated or became unreadable while in use
+
+blocked-before-init: init=OK SIGBUS-blocked-after-init=0 ABI=preserved
+blocked-before-init: exit=1 signal=0 watchdog-timeout=0 exact-diagnostic=1 stderr=arm-llm: error: bus error (SIGBUS): a mapped model or tokenizer file was truncated or became unreadable while in use
+
+unblock-after-init: init=OK SIGBUS-blocked-after-init=0 ABI=preserved
+unblock-after-init: exit=1 signal=0 watchdog-timeout=0 exact-diagnostic=1 stderr=arm-llm: error: bus error (SIGBUS): a mapped model or tokenizer file was truncated or became unreadable while in use
+
+BLOCKED_SIGBUS_POLICY_VIOLATION=0
+EXIT=0
+COMMAND: aarch64-linux-gnu-gcc -static -O1 -g -Wall -Wextra -Werror -mcpu=cortex-a53 -I /tmp/arm-llm-m04r2-review-64tkahnw/checkout/tests/harness /mnt/c/.../arm-llm.s/reviews/m04_syscall_probe.c /tmp/arm-llm-m04r2-review-64tkahnw/checkout/tests/harness/abi_probe.s /tmp/arm-llm-m04r2-review-64tkahnw/checkout/build/obj/arena.o /tmp/arm-llm-m04r2-review-64tkahnw/checkout/build/obj/arith.o /tmp/arm-llm-m04r2-review-64tkahnw/checkout/build/obj/attention.o /tmp/arm-llm-m04r2-review-64tkahnw/checkout/build/obj/forward.o /tmp/arm-llm-m04r2-review-64tkahnw/checkout/build/obj/generate.o /tmp/arm-llm-m04r2-review-64tkahnw/checkout/build/obj/io.o /tmp/arm-llm-m04r2-review-64tkahnw/checkout/build/obj/kernels.o /tmp/arm-llm-m04r2-review-64tkahnw/checkout/build/obj/mapfile.o /tmp/arm-llm-m04r2-review-64tkahnw/checkout/build/obj/mathf.o /tmp/arm-llm-m04r2-review-64tkahnw/checkout/build/obj/model.o /tmp/arm-llm-m04r2-review-64tkahnw/checkout/build/obj/rope.o /tmp/arm-llm-m04r2-review-64tkahnw/checkout/build/obj/sampler.o /tmp/arm-llm-m04r2-review-64tkahnw/checkout/build/obj/signal.o /tmp/arm-llm-m04r2-review-64tkahnw/checkout/build/obj/state.o /tmp/arm-llm-m04r2-review-64tkahnw/checkout/build/obj/str.o /tmp/arm-llm-m04r2-review-64tkahnw/checkout/build/obj/sys.o /tmp/arm-llm-m04r2-review-64tkahnw/checkout/build/obj/tokenizer.o -Wl,--wrap=sys_rt_sigaction -o /tmp/arm-llm-m04r2-review-64tkahnw/extra/syscall_probe
+EXIT=0
+COMMAND: qemu-aarch64 -cpu cortex-a53 /tmp/arm-llm-m04r2-review-64tkahnw/extra/syscall_probe
+rt_sigaction fail-at=0: status=0 errno=0 calls=2 argument/layout/alignment-errors=0 ABI-mask=0 SIGINT-still-ignored=1 PASS
+rt_sigaction fail-at=1: status=26 errno=13 calls=1 argument/layout/alignment-errors=0 ABI-mask=0 SIGINT-still-ignored=1 PASS
+rt_sigaction fail-at=2: status=26 errno=13 calls=2 argument/layout/alignment-errors=0 ABI-mask=0 SIGINT-still-ignored=1 PASS
+SYSCALL_BOUNDARY_FAILURES=0
+EXIT=0
+COMMAND: aarch64-linux-gnu-gcc -static -O1 -g -Wall -Wextra -Werror -mcpu=cortex-a53 -I /tmp/arm-llm-m04r2-review-64tkahnw/checkout/tests/harness /mnt/c/.../arm-llm.s/reviews/m04_poll_probe.c /tmp/arm-llm-m04r2-review-64tkahnw/checkout/tests/harness/abi_probe.s /tmp/arm-llm-m04r2-review-64tkahnw/checkout/build/obj/arena.o /tmp/arm-llm-m04r2-review-64tkahnw/checkout/build/obj/arith.o /tmp/arm-llm-m04r2-review-64tkahnw/checkout/build/obj/attention.o /tmp/arm-llm-m04r2-review-64tkahnw/checkout/build/obj/forward.o /tmp/arm-llm-m04r2-review-64tkahnw/checkout/build/obj/generate.o /tmp/arm-llm-m04r2-review-64tkahnw/checkout/build/obj/io.o /tmp/arm-llm-m04r2-review-64tkahnw/checkout/build/obj/kernels.o /tmp/arm-llm-m04r2-review-64tkahnw/checkout/build/obj/mapfile.o /tmp/arm-llm-m04r2-review-64tkahnw/checkout/build/obj/mathf.o /tmp/arm-llm-m04r2-review-64tkahnw/checkout/build/obj/model.o /tmp/arm-llm-m04r2-review-64tkahnw/checkout/build/obj/rope.o /tmp/arm-llm-m04r2-review-64tkahnw/checkout/build/obj/sampler.o /tmp/arm-llm-m04r2-review-64tkahnw/checkout/build/obj/signal.o /tmp/arm-llm-m04r2-review-64tkahnw/checkout/build/obj/state.o /tmp/arm-llm-m04r2-review-64tkahnw/checkout/build/obj/str.o /tmp/arm-llm-m04r2-review-64tkahnw/checkout/build/obj/sys.o /tmp/arm-llm-m04r2-review-64tkahnw/checkout/build/obj/tokenizer.o -Wl,--wrap=sys_write,--wrap=sys_ppoll -o /tmp/arm-llm-m04r2-review-64tkahnw/extra/poll_probe
+EXIT=0
+COMMAND: qemu-aarch64 -cpu cortex-a53 /tmp/arm-llm-m04r2-review-64tkahnw/extra/poll_probe
+full nonblocking pipe, delayed reader disconnect: result=-32 writes=2 EAGAIN=1 ppoll=1 revents=0x8 layout/alignment-errors=0 ABI=preserved PASS
+EXIT=0
+COMMAND: aarch64-linux-gnu-gcc -static -O1 -g -Wall -Wextra -Werror -mcpu=cortex-a53 -I /tmp/arm-llm-m04r2-review-64tkahnw/checkout/tests/harness /mnt/c/.../arm-llm.s/reviews/m04r2_policy_probe.c /tmp/arm-llm-m04r2-review-64tkahnw/checkout/tests/harness/abi_probe.s /tmp/arm-llm-m04r2-review-64tkahnw/checkout/build/obj/arena.o /tmp/arm-llm-m04r2-review-64tkahnw/checkout/build/obj/arith.o /tmp/arm-llm-m04r2-review-64tkahnw/checkout/build/obj/attention.o /tmp/arm-llm-m04r2-review-64tkahnw/checkout/build/obj/forward.o /tmp/arm-llm-m04r2-review-64tkahnw/checkout/build/obj/generate.o /tmp/arm-llm-m04r2-review-64tkahnw/checkout/build/obj/io.o /tmp/arm-llm-m04r2-review-64tkahnw/checkout/build/obj/kernels.o /tmp/arm-llm-m04r2-review-64tkahnw/checkout/build/obj/mapfile.o /tmp/arm-llm-m04r2-review-64tkahnw/checkout/build/obj/mathf.o /tmp/arm-llm-m04r2-review-64tkahnw/checkout/build/obj/model.o /tmp/arm-llm-m04r2-review-64tkahnw/checkout/build/obj/rope.o /tmp/arm-llm-m04r2-review-64tkahnw/checkout/build/obj/sampler.o /tmp/arm-llm-m04r2-review-64tkahnw/checkout/build/obj/signal.o /tmp/arm-llm-m04r2-review-64tkahnw/checkout/build/obj/state.o /tmp/arm-llm-m04r2-review-64tkahnw/checkout/build/obj/str.o /tmp/arm-llm-m04r2-review-64tkahnw/checkout/build/obj/sys.o /tmp/arm-llm-m04r2-review-64tkahnw/checkout/build/obj/tokenizer.o -Wl,--wrap=sys_rt_sigaction,--wrap=sys_rt_sigprocmask -o /tmp/arm-llm-m04r2-review-64tkahnw/extra/policy_probe
+EXIT=0
+COMMAND: qemu-aarch64 -cpu cortex-a53 /tmp/arm-llm-m04r2-review-64tkahnw/extra/policy_probe
+mask[0] before=0000000000000000 after=0000000000000000 two initializations, exact preservation, SIGINT-ignore, arguments, ABI: PASS
+mask[1] before=0000000000000040 after=0000000000000000 two initializations, exact preservation, SIGINT-ignore, arguments, ABI: PASS
+mask[2] before=0000000000000240 after=0000000000000200 two initializations, exact preservation, SIGINT-ignore, arguments, ABI: PASS
+mask[3] before=0001000000000040 after=0001000000000000 two initializations, exact preservation, SIGINT-ignore, arguments, ABI: PASS
+mask[4] before=1ffffffffffbfeff after=1ffffffffffbfebf two initializations, exact preservation, SIGINT-ignore, arguments, ABI: PASS
+pending blocked SIGBUS: handler installed before unblock, exact diagnostic, exit 1: PASS
+policy failure call=1 injected=13 status=26 errno=13 stops-at-failure, arguments, ABI: PASS
+policy failure call=1 injected=1 status=26 errno=1 stops-at-failure, arguments, ABI: PASS
+policy failure call=1 injected=22 status=26 errno=22 stops-at-failure, arguments, ABI: PASS
+policy failure call=1 injected=12 status=26 errno=12 stops-at-failure, arguments, ABI: PASS
+policy failure call=2 injected=13 status=26 errno=13 stops-at-failure, arguments, ABI: PASS
+policy failure call=2 injected=1 status=26 errno=1 stops-at-failure, arguments, ABI: PASS
+policy failure call=2 injected=22 status=26 errno=22 stops-at-failure, arguments, ABI: PASS
+policy failure call=2 injected=12 status=26 errno=12 stops-at-failure, arguments, ABI: PASS
+policy failure call=3 injected=13 status=26 errno=13 stops-at-failure, arguments, ABI: PASS
+policy failure call=3 injected=1 status=26 errno=1 stops-at-failure, arguments, ABI: PASS
+policy failure call=3 injected=22 status=26 errno=22 stops-at-failure, arguments, ABI: PASS
+policy failure call=3 injected=12 status=26 errno=12 stops-at-failure, arguments, ABI: PASS
+INDEPENDENT_POLICY_CASES=18/18
+EXIT=0
+COMMAND: aarch64-linux-gnu-gcc -c -O1 -ffreestanding -fno-stack-protector -fno-asynchronous-unwind-tables -fno-unwind-tables -mcpu=cortex-a53 /mnt/c/.../arm-llm.s/reviews/m04r2_cli_fault.c -o /tmp/arm-llm-m04r2-review-64tkahnw/extra/cli_fault.o
+EXIT=0
+COMMAND: aarch64-linux-gnu-ld -static -z separate-code -z noexecstack --wrap=sys_rt_sigprocmask /tmp/arm-llm-m04r2-review-64tkahnw/checkout/build/obj/arena.o /tmp/arm-llm-m04r2-review-64tkahnw/checkout/build/obj/arith.o /tmp/arm-llm-m04r2-review-64tkahnw/checkout/build/obj/attention.o /tmp/arm-llm-m04r2-review-64tkahnw/checkout/build/obj/forward.o /tmp/arm-llm-m04r2-review-64tkahnw/checkout/build/obj/generate.o /tmp/arm-llm-m04r2-review-64tkahnw/checkout/build/obj/io.o /tmp/arm-llm-m04r2-review-64tkahnw/checkout/build/obj/kernels.o /tmp/arm-llm-m04r2-review-64tkahnw/checkout/build/obj/mapfile.o /tmp/arm-llm-m04r2-review-64tkahnw/checkout/build/obj/mathf.o /tmp/arm-llm-m04r2-review-64tkahnw/checkout/build/obj/model.o /tmp/arm-llm-m04r2-review-64tkahnw/checkout/build/obj/rope.o /tmp/arm-llm-m04r2-review-64tkahnw/checkout/build/obj/sampler.o /tmp/arm-llm-m04r2-review-64tkahnw/checkout/build/obj/signal.o /tmp/arm-llm-m04r2-review-64tkahnw/checkout/build/obj/state.o /tmp/arm-llm-m04r2-review-64tkahnw/checkout/build/obj/str.o /tmp/arm-llm-m04r2-review-64tkahnw/checkout/build/obj/sys.o /tmp/arm-llm-m04r2-review-64tkahnw/checkout/build/obj/tokenizer.o /tmp/arm-llm-m04r2-review-64tkahnw/checkout/build/obj/main.o /tmp/arm-llm-m04r2-review-64tkahnw/extra/cli_fault.o -o /tmp/arm-llm-m04r2-review-64tkahnw/extra/cli_fault
+EXIT=0
+COMMAND: qemu-aarch64 -cpu cortex-a53 /tmp/arm-llm-m04r2-review-64tkahnw/extra/cli_fault nonexistent.bin --info
+EXIT=1; STDOUT=b''; STDERR=b'arm-llm: error: cannot install the signal policy (errno=1)\n'
+PASS startup rt_sigprocmask error is reported before model open
+M04R2 ADVERSARIAL CHECKS COMPLETED

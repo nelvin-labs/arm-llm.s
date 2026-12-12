@@ -1,0 +1,17 @@
+# Build output
+/build/
+*.o
+*.elf
+
+# Downloaded model checkpoints (large; verified via checksums in tools/ instead).
+# Note: this does not affect reference/llama2.c/tokenizer.bin, which is tracked inside
+# that submodule's own repository, not by this .gitignore.
+/*.bin
+/reference/*.bin
+/reference/stories15M.bin
+/reference/*.partial.*
+
+# OS/editor cruft
+.DS_Store
+Thumbs.db
+__pycache__/

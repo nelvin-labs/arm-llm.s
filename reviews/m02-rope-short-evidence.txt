@@ -1,0 +1,15 @@
+REVIEWED_COMMIT=3d4ef84475abbd17cf62bf407b13d2d33849cf99
+ROPE_REPRO=/tmp/arm-llm-m02-review-6nfd5ova/rope-repro-0v87ql32
+VALID_CONFIG=(150, 1, 1, 1, 1, 1, 112); FILE_BYTES=431428
+HIGH_PRECISION_POWER=50.89401435807040428494953163796398930650620038819033369023536504910037103923514495629905371970763785
+DISTANCE_TO_ASM_POWER=0.00000190689852928494953163796398930650620038819033369023536504910037103923514495629905371970763785
+DISTANCE_TO_GLIBC_POWER=0.00000190779873634005046836203601069349379961180966630976463495089962896076485504370094628029236215
+COMMAND: aarch64-linux-gnu-gcc -static -O1 -ffp-contract=off -mcpu=cortex-a53 -I /tmp/arm-llm-m02-review-6nfd5ova/checkout/tests/harness /tmp/arm-llm-m02-review-6nfd5ova/rope-repro-0v87ql32/rope.c /tmp/arm-llm-m02-review-6nfd5ova/checkout/build/obj/arena.o /tmp/arm-llm-m02-review-6nfd5ova/checkout/build/obj/arith.o /tmp/arm-llm-m02-review-6nfd5ova/checkout/build/obj/attention.o /tmp/arm-llm-m02-review-6nfd5ova/checkout/build/obj/forward.o /tmp/arm-llm-m02-review-6nfd5ova/checkout/build/obj/io.o /tmp/arm-llm-m02-review-6nfd5ova/checkout/build/obj/kernels.o /tmp/arm-llm-m02-review-6nfd5ova/checkout/build/obj/mathf.o /tmp/arm-llm-m02-review-6nfd5ova/checkout/build/obj/model.o /tmp/arm-llm-m02-review-6nfd5ova/checkout/build/obj/rope.o /tmp/arm-llm-m02-review-6nfd5ova/checkout/build/obj/state.o /tmp/arm-llm-m02-review-6nfd5ova/checkout/build/obj/str.o /tmp/arm-llm-m02-review-6nfd5ova/checkout/build/obj/sys.o -lm -o /tmp/arm-llm-m02-review-6nfd5ova/rope-repro-0v87ql32/rope
+EXIT=0
+COMMAND: qemu-aarch64 -cpu cortex-a53 /tmp/arm-llm-m02-review-6nfd5ova/rope-repro-0v87ql32/rope /tmp/arm-llm-m02-review-6nfd5ova/rope-repro-0v87ql32/valid-head150.bin
+model_open=0
+state_alloc=0 ctx=112
+first_sin_violation pos=111 j=32 asm=0x1.a3996p-1 run_c=0x1.a39966p-1 ulp=3 abs=1.78814e-07
+max_sin_ulp=3 at_pos=111 state_bytes=204800
+EXIT=0
+M02 REAL-MODEL ROPE REPRODUCTION COMPLETED

@@ -1,0 +1,24 @@
+PRESERVED: original draft probe inputs under reviews/fixtures/m1-initial
+LATE_DRAFT_SHA256 ARCHITECTURE.md: 96b604fa998ad380f19943e83566315a487151f9998b33e9479dcd247ce2c30e
+LATE_DRAFT_SHA256 src/asm/model.s: cce7023976e6b255244af49ae0d74a8db4b8708f48f8093453fabdcb7a766b2e
+LATE_DRAFT_SHA256 src/asm/sys.s: dc63f389d5bf3df911ac5fbd775d10c2a7a58153736ebbaef6af2bc0c26758c6
+LATE_DRAFT_SHA256 src/asm/include/defs.inc: 1d250287b134c04447ba80df4c0f2ee7624cd400f69b43427d631fe37d02cca0
+COMMAND: aarch64-linux-gnu-as -mcpu=cortex-a53 -I /tmp/arm-llm-late-draft-z6ou8jgu/include -o /tmp/arm-llm-late-draft-z6ou8jgu/sys.o /tmp/arm-llm-late-draft-z6ou8jgu/sys.s
+EXIT=0
+COMMAND: aarch64-linux-gnu-as -mcpu=cortex-a53 -I /tmp/arm-llm-late-draft-z6ou8jgu/include -o /tmp/arm-llm-late-draft-z6ou8jgu/model.o /tmp/arm-llm-late-draft-z6ou8jgu/model.s
+EXIT=0
+COMMAND: aarch64-linux-gnu-gcc -static -mcpu=cortex-a53 -o /tmp/arm-llm-late-draft-z6ou8jgu/open-probe /tmp/arm-llm-late-draft-z6ou8jgu/open-probe.c /tmp/arm-llm-late-draft-z6ou8jgu/sys.o /tmp/arm-llm-late-draft-z6ou8jgu/model.o
+EXIT=0
+COMMAND: timeout 2s qemu-aarch64 -cpu cortex-a53 /tmp/arm-llm-late-draft-z6ou8jgu/open-probe /tmp/arm-llm-late-draft-z6ou8jgu/input.fifo
+status=3
+EXIT=1
+COMMAND: qemu-aarch64 -cpu cortex-a53 /tmp/arm-llm-late-draft-z6ou8jgu/open-probe /mnt/c/.../arm-llm.s/reference/stories15M.bin
+status=0
+EXIT=0
+VERIFIED: later draft rejects writerless FIFO and still opens valid model
+COMMAND: aarch64-linux-gnu-as -mcpu=cortex-a53 -o /tmp/arm-llm-late-draft-z6ou8jgu/crypto.o /tmp/arm-llm-late-draft-z6ou8jgu/crypto.s
+/tmp/arm-llm-late-draft-z6ou8jgu/crypto.s: Assembler messages:
+/tmp/arm-llm-late-draft-z6ou8jgu/crypto.s:4: Error: selected processor does not support `aese v0.16b,v1.16b'
+EXIT=1
+LATE_DRAFT_WORKSPACE=/tmp/arm-llm-late-draft-z6ou8jgu
+LATE DRAFT CHECK COMPLETED

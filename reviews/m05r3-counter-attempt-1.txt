@@ -1,0 +1,52 @@
+COMMAND: ['qemu-aarch64', '-cpu', 'cortex-a53', '/tmp/arm-llm-m05r3-review-9nx2msk_/checkout/build/test/arm-llm-count', '/tmp/arm-llm-m05r3-review-9nx2msk_/checkout/reference/stories15M.bin', '-z', '/tmp/arm-llm-m05r3-review-9nx2msk_/checkout/reference/llama2.c/tokenizer.bin', '-t', '0', '-n', '64', '-i', 'Once upon a time']
+EXIT=0; stdout bytes=234
+achieved tok/s: 2.870947
+engine forward calls: 64
+
+COMMAND: ['qemu-aarch64', '-cpu', 'cortex-a53', '/tmp/arm-llm-m05r3-review-9nx2msk_/checkout/build/arm-llm', '/tmp/arm-llm-m05r3-review-9nx2msk_/checkout/reference/stories15M.bin', '-z', '/tmp/arm-llm-m05r3-review-9nx2msk_/checkout/reference/llama2.c/tokenizer.bin', '-t', '0', '-n', '64', '-i', 'Once upon a time']
+EXIT=0; stdout bytes=234
+achieved tok/s: 3.501913
+
+CANDIDATE_ENGINE_COUNTER steps=64; actual_calls=64; stdout_sha256=32680de023a55d9eda57ec35c0a134eac7907285edf9b83827a946e2afaadfb5; stdout equals uninstrumented production
+COMMAND: ['qemu-aarch64', '-cpu', 'cortex-a53', '/tmp/arm-llm-m05r3-review-9nx2msk_/checkout/build/test/arm-llm-count', '/tmp/arm-llm-m05r3-review-9nx2msk_/checkout/reference/stories15M.bin', '-z', '/tmp/arm-llm-m05r3-review-9nx2msk_/checkout/reference/llama2.c/tokenizer.bin', '-t', '0', '-n', '255', '-i', 'Once upon a time']
+EXIT=0; stdout bytes=813
+achieved tok/s: 3.185373
+engine forward calls: 222
+
+COMMAND: ['qemu-aarch64', '-cpu', 'cortex-a53', '/tmp/arm-llm-m05r3-review-9nx2msk_/checkout/build/arm-llm', '/tmp/arm-llm-m05r3-review-9nx2msk_/checkout/reference/stories15M.bin', '-z', '/tmp/arm-llm-m05r3-review-9nx2msk_/checkout/reference/llama2.c/tokenizer.bin', '-t', '0', '-n', '255', '-i', 'Once upon a time']
+EXIT=0; stdout bytes=813
+achieved tok/s: 3.393220
+
+CANDIDATE_ENGINE_COUNTER steps=255; actual_calls=222; stdout_sha256=aed31b5dccc53ec57b969b614bb701d6c270b30bb2d9eb75061af2360b4e2658; stdout equals uninstrumented production
+COMMAND: ['qemu-aarch64', '-cpu', 'cortex-a53', '/tmp/arm-llm-m05r3-review-9nx2msk_/checkout/build/test/arm-llm-count', '/tmp/arm-llm-m05r3-review-9nx2msk_/checkout/reference/stories15M.bin', '-z', '/tmp/arm-llm-m05r3-review-9nx2msk_/checkout/reference/llama2.c/tokenizer.bin', '-t', '0', '-n', '255', '-i', 'Lily and Tom went to the big forest']
+EXIT=0; stdout bytes=819
+achieved tok/s: 3.394987
+engine forward calls: 255
+
+COMMAND: ['qemu-aarch64', '-cpu', 'cortex-a53', '/tmp/arm-llm-m05r3-review-9nx2msk_/checkout/build/arm-llm', '/tmp/arm-llm-m05r3-review-9nx2msk_/checkout/reference/stories15M.bin', '-z', '/tmp/arm-llm-m05r3-review-9nx2msk_/checkout/reference/llama2.c/tokenizer.bin', '-t', '0', '-n', '255', '-i', 'Lily and Tom went to the big forest']
+EXIT=0; stdout bytes=819
+achieved tok/s: 3.329662
+
+CANDIDATE_ENGINE_COUNTER steps=255; actual_calls=255; stdout_sha256=38ea80d2b4487dfb2a1b58c1bbf5eea045d3a978c796d73a501fbfcc1546c44b; stdout equals uninstrumented production
+COMMAND: ['qemu-aarch64', '-cpu', 'cortex-a53', '/tmp/arm-llm-m05r3-review-9nx2msk_/checkout/build/test/arm-llm-count', '/tmp/arm-llm-m05r3-review-9nx2msk_/checkout/reference/stories15M.bin', '--info']
+EXIT=0; stdout bytes=0
+arm-llm: model ok
+  dim=288 hidden_dim=768 n_layers=6 n_heads=6 n_kv_heads=6 vocab_size=32000 seq_len=256
+  head_size=48 kv_dim=288 shared_classifier=1
+  file_bytes=60816028
+  context=256 kv_cache_bytes=3538944 state_bytes=3732992
+engine forward calls: 0
+
+COUNTER_EXIT_CONTROL status=0; calls=0; original exit preserved
+COMMAND: ['qemu-aarch64', '-cpu', 'cortex-a53', '/tmp/arm-llm-m05r3-review-9nx2msk_/checkout/build/test/arm-llm-count', '/tmp/arm-llm-m05r3-review-9nx2msk_/counter-probes/missing-model']
+EXIT=1; stdout bytes=0
+arm-llm: error: model: cannot open file (errno=2): /tmp/arm-llm-m05r3-review-9nx2msk_/counter-probes/missing-model
+engine forward calls: 0
+
+COUNTER_EXIT_CONTROL status=1; calls=0; original exit preserved
+COMMAND: ['qemu-aarch64', '-cpu', 'cortex-a53', '/tmp/arm-llm-m05r3-review-9nx2msk_/checkout/build/test/arm-llm-count']
+EXIT=2; stdout bytes=0
+usage: arm-llm <model.bin> [-n steps] [-i prompt] [-t temperature] [-p topp]
+                           [-k topk] [-s seed] [-z tokenizer] [-c context] [--info]
+engine forward calls: 0
+

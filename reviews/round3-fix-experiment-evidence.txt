@@ -1,0 +1,61 @@
+COMMAND: git clone --quiet --no-hardlinks --no-checkout /mnt/c/.../arm-llm.s /tmp/arm-llm-zero-fix-yj18zkwu/checkout
+COMMAND: git -C /tmp/arm-llm-zero-fix-yj18zkwu/checkout checkout --quiet --detach 2a914e8b55027a3d80685efaa25369330ab7d8c1
+COMMAND: make -C /tmp/arm-llm-zero-fix-yj18zkwu/checkout build
+make: Entering directory '/tmp/arm-llm-zero-fix-yj18zkwu/checkout'
+aarch64-linux-gnu-as -mcpu=cortex-a53 -I src/asm/include -o build/obj/sys.o src/asm/sys.s
+aarch64-linux-gnu-as -mcpu=cortex-a53 -I src/asm/include -o build/obj/io.o src/asm/io.s
+aarch64-linux-gnu-as -mcpu=cortex-a53 -I src/asm/include -o build/obj/str.o src/asm/str.s
+aarch64-linux-gnu-as -mcpu=cortex-a53 -I src/asm/include -o build/obj/arith.o src/asm/arith.s
+aarch64-linux-gnu-as -mcpu=cortex-a53 -I src/asm/include -o build/obj/arena.o src/asm/arena.s
+aarch64-linux-gnu-as -mcpu=cortex-a53 -I src/asm/include -o build/obj/model.o src/asm/model.s
+aarch64-linux-gnu-as -mcpu=cortex-a53 -I src/asm/include -o build/obj/state.o src/asm/state.s
+aarch64-linux-gnu-as -mcpu=cortex-a53 -I src/asm/include -o build/obj/main.o src/asm/main.s
+aarch64-linux-gnu-ld -static -z separate-code -z noexecstack -o build/arm-llm build/obj/sys.o build/obj/io.o build/obj/str.o build/obj/arith.o build/obj/arena.o build/obj/model.o build/obj/state.o build/obj/main.o
+make: Leaving directory '/tmp/arm-llm-zero-fix-yj18zkwu/checkout'
+EXPERIMENT ONLY: two -z options in a /tmp copy; production script unchanged
+COMMAND: bash /tmp/arm-llm-zero-fix-yj18zkwu/check_isa_with_zeroes.sh --self-test (existing self-test)
+ISA self-test passed (26 forbidden forms; 8 single-defect executables flagged for the right reason; allowed set clean)
+EXIT=0
+COMMAND: bash /tmp/arm-llm-zero-fix-yj18zkwu/check_isa_with_zeroes.sh /tmp/arm-llm-zero-fix-yj18zkwu/checkout/build/arm-llm /tmp/arm-llm-zero-fix-yj18zkwu/checkout/src/asm (production ELF)
+ISA check passed: /tmp/arm-llm-zero-fix-yj18zkwu/checkout/build/arm-llm: every executable byte decodes to an allowed Cortex-A53 (BCM2837) instruction and belongs to an executable section
+EXIT=0
+COMMAND: bash /tmp/arm-llm-zero-fix-yj18zkwu/check_isa_with_zeroes.sh /tmp/arm-llm-zero-fix-yj18zkwu/zero-tail.o (zero-filled object)
+ISA CHECK FAILED: /tmp/arm-llm-zero-fix-yj18zkwu/zero-tail.o contains instructions unavailable on Cortex-A53:
+  forbidden mnemonic or raw word:    c:	udf	#0
+  forbidden mnemonic or raw word:   10:	udf	#0
+  forbidden mnemonic or raw word:   14:	udf	#0
+  forbidden mnemonic or raw word:   18:	udf	#0
+  forbidden mnemonic or raw word:   1c:	udf	#0
+  forbidden mnemonic or raw word:   20:	udf	#0
+  forbidden mnemonic or raw word:   24:	udf	#0
+  forbidden mnemonic or raw word:   28:	udf	#0
+  forbidden mnemonic or raw word:   2c:	udf	#0
+  forbidden mnemonic or raw word:   30:	udf	#0
+  forbidden mnemonic or raw word:   34:	udf	#0
+  forbidden mnemonic or raw word:   38:	udf	#0
+  forbidden mnemonic or raw word:   3c:	udf	#0
+  forbidden mnemonic or raw word:   40:	udf	#0
+  forbidden mnemonic or raw word:   44:	udf	#0
+  forbidden mnemonic or raw word:   48:	udf	#0
+EXIT=1
+COMMAND: bash /tmp/arm-llm-zero-fix-yj18zkwu/check_isa_with_zeroes.sh /tmp/arm-llm-zero-fix-yj18zkwu/zero-tail (zero-filled tail)
+ISA CHECK FAILED: /tmp/arm-llm-zero-fix-yj18zkwu/zero-tail (executable segment 1) contains instructions unavailable on Cortex-A53:
+  forbidden mnemonic or raw word:    c:	udf	#0
+  forbidden mnemonic or raw word:   10:	udf	#0
+  forbidden mnemonic or raw word:   14:	udf	#0
+  forbidden mnemonic or raw word:   18:	udf	#0
+  forbidden mnemonic or raw word:   1c:	udf	#0
+  forbidden mnemonic or raw word:   20:	udf	#0
+  forbidden mnemonic or raw word:   24:	udf	#0
+  forbidden mnemonic or raw word:   28:	udf	#0
+  forbidden mnemonic or raw word:   2c:	udf	#0
+  forbidden mnemonic or raw word:   30:	udf	#0
+  forbidden mnemonic or raw word:   34:	udf	#0
+  forbidden mnemonic or raw word:   38:	udf	#0
+  forbidden mnemonic or raw word:   3c:	udf	#0
+  forbidden mnemonic or raw word:   40:	udf	#0
+  forbidden mnemonic or raw word:   44:	udf	#0
+  forbidden mnemonic or raw word:   48:	udf	#0
+EXIT=1
+PASS proposed correction preserves existing controls and rejects zero-tail
+ROUND 3 SCRATCH FIX EXPERIMENT COMPLETED

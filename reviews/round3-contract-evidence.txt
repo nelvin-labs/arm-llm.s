@@ -1,0 +1,29 @@
+REVIEWED_COMMIT=2a914e8b55027a3d80685efaa25369330ab7d8c1
+EXTRA=/tmp/arm-llm-round3-lp383ovc/contract-controls-ggp5t5kt
+COMMAND: aarch64-linux-gnu-gcc -static -O1 -mcpu=cortex-a53 -o /tmp/arm-llm-round3-lp383ovc/contract-controls-ggp5t5kt/rss-high /tmp/arm-llm-round3-lp383ovc/contract-controls-ggp5t5kt/rss-high.c
+EXIT=0
+COMMAND: bash tools/measure_rss.sh /tmp/arm-llm-round3-lp383ovc/contract-controls-ggp5t5kt/rss-high build/arm-llm reference/stories15M.bin
+QEMU baseline (smoke binary)                                   8444 KiB (   8.2 MiB)
+arm-llm load+validate+alloc (weights untouched)                8580 KiB (   8.4 MiB)
+rss_probe: every weight + state page touched                 295892 KiB ( 289.0 MiB)
+touched working set above baseline (approx.)                 287448 KiB ( 280.7 MiB)
+RSS GATE FAILED: touched peak 295892 KiB >= limit 262144 KiB (256 MiB)
+EXIT=1
+COMMAND: aarch64-linux-gnu-gcc -static -O1 -mcpu=cortex-a53 -o /tmp/arm-llm-round3-lp383ovc/contract-controls-ggp5t5kt/exit77 /tmp/arm-llm-round3-lp383ovc/contract-controls-ggp5t5kt/exit77.c
+EXIT=0
+COMMAND: bash tools/measure_rss.sh /tmp/arm-llm-round3-lp383ovc/contract-controls-ggp5t5kt/exit77 build/arm-llm reference/stories15M.bin
+RSS MEASUREMENT FAILED: '/tmp/arm-llm-round3-lp383ovc/contract-controls-ggp5t5kt/exit77 reference/stories15M.bin' exited non-zero: 
+EXIT=1
+COMMAND: aarch64-linux-gnu-gcc -static -O1 -Wall -Wextra -Werror -mcpu=cortex-a53 -I /tmp/arm-llm-round3-lp383ovc/checkout/tests/harness -Wl,--wrap=sys_mmap -o /tmp/arm-llm-round3-lp383ovc/contract-controls-ggp5t5kt/ownership /tmp/arm-llm-round3-lp383ovc/contract-controls-ggp5t5kt/ownership.c /tmp/arm-llm-round3-lp383ovc/checkout/build/obj/sys.o /tmp/arm-llm-round3-lp383ovc/checkout/build/obj/model.o /tmp/arm-llm-round3-lp383ovc/checkout/build/obj/arena.o /tmp/arm-llm-round3-lp383ovc/checkout/build/obj/state.o
+EXIT=0
+COMMAND: qemu-aarch64 -cpu cortex-a53 /tmp/arm-llm-round3-lp383ovc/contract-controls-ggp5t5kt/ownership
+state_alloc: status=15 arena.base=(nil) total_bytes=0
+model_open: status=1 map_base=(nil) dim=0x0
+EXIT=0
+CONTRACT CONTROLS COMPLETED
+COMMAND: qemu-aarch64 -cpu cortex-a53 /tmp/arm-llm-round3-lp383ovc/contract-controls-ggp5t5kt/ownership
+state_alloc: status=15 arena.base=(nil) total_bytes=0
+model_open: status=1 map_base=(nil) dim=0x0
+EXIT=0
+PASS exact round-2 ownership probes now show cleared fields
+ROUND 3 CONTRACT CONTROLS COMPLETED

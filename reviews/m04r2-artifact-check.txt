@@ -1,0 +1,48 @@
+PASS source checkout exact SHA
+PASS only canonical report modified
+PASS no staged changes
+PASS all repository changes under reviews
+PASS round-1 archive exact
+PASS primary validation complete
+PASS unit count
+PASS fault-injection count
+PASS kernel count
+PASS tokenizer/sampler count
+PASS generation/clock count
+PASS ownership/signal count
+PASS cli count
+PASS 91 unique detected mutations
+PASS mutation completion
+PASS only expected FIFO hang
+PASS new mutant 87 fails assertions
+PASS new mutant 88 fails assertions
+PASS new mutant 89 fails assertions
+PASS new mutant 90 fails assertions
+PASS new mutant 91 fails assertions
+PASS adversarial checks complete
+PASS original mask reproduction fixed
+PASS additional policy cases pass
+PASS startup fault CLI passes
+PASS final approved report
+PASS report mutation result
+PASS reviewer Python syntax
+PASS report link milestone-04-review-request.md
+PASS report link milestone-04-responses.md
+PASS report link milestone-04-round-1.md
+PASS report link m04r2_validate.py
+PASS report link m04r2-candidate-evidence.txt
+PASS report link m04_signal_probe.c
+PASS report link m04r2_run_extra.py
+PASS report link m04r2_policy_probe.c
+PASS report link m04r2_cli_fault.c
+PASS report link m04r2-adversarial-evidence.txt
+PASS report link m04r2_mutation_audit.py
+PASS report link m04r2-mutation-evidence.txt
+PASS report link m04r2-new-mutant-assertions.txt
+PASS report link m04r2-artifact-check.txt
+PASS temporary checkout exact and clean
+PASS production binary unchanged
+PASS study guide baseline and verdict
+PASS study index/glossary link README.md
+PASS study index/glossary link Glossary.md
+M04R2 FINAL ARTIFACT CHECKS COMPLETED

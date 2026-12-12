@@ -1,0 +1,10 @@
+Reviewed SHA verified: d20f00ff9004a04062a77e77e479ea584bfe189f
+PASS round-1 report archived byte for byte
+PASS only tracked repository change is the canonical M3 report; Git index unchanged
+PASS git diff --check; production/test/instruction files untouched
+PASS completed baseline, 73/73 exact candidate mutations, independent clock/cleanup/oracle controls
+PASS extra leak negative control: committed suite blind spot distinguished from actual candidate behavior
+PASS syntax: 5 round-2 review scripts
+PASS 4 report/study documents, 40 local links and balanced code fences
+PASS exact SHA, approval verdict and study exercise/answer sections
+NOTE temporary checkout no longer present; clean status/hash/byte equality checked during completed run; saved evidence retained

@@ -1,0 +1,35 @@
+CLEAN_CHECKOUT=/tmp/arm-llm-clean-review-lknfkvci/checkout; REVIEWED_COMMIT=d8c8b55e6e79f47d47f501a9d9f1b4b1de0addaa
+COMMAND: git clone --quiet --no-hardlinks --no-checkout /mnt/c/.../arm-llm.s /tmp/arm-llm-clean-review-lknfkvci/checkout
+EXIT=0
+COMMAND: git -c core.autocrlf=true checkout --quiet --detach d8c8b55e6e79f47d47f501a9d9f1b4b1de0addaa
+EXIT=0
+PASS: LF maintained on clean checkout with autocrlf=true
+COMMAND: git submodule update --init --recursive
+Submodule path 'reference/llama2.c': checked out '350e04fe35433e6d2941dce5a1f53308f87058eb'
+Submodule 'reference/llama2.c' (https://github.com/karpathy/llama2.c) registered for path 'reference/llama2.c'
+Cloning into '/tmp/arm-llm-clean-review-lknfkvci/checkout/reference/llama2.c'...
+EXIT=0
+COMMAND: git submodule status
+ 350e04fe35433e6d2941dce5a1f53308f87058eb reference/llama2.c (heads/master)
+EXIT=0
+COMMAND: make smoke
+mkdir -p build
+aarch64-linux-gnu-as -mcpu=cortex-a53 -o build/smoke.o src/asm/smoke/smoke.s
+aarch64-linux-gnu-ld -static -o build/smoke build/smoke.o
+SMOKE TEST PASSED
+  qemu cpu model : -cpu cortex-a53
+  exit code      : 0
+  stdout         : Milestone 0 smoke test: AArch64 syscalls OK
+EXIT=0
+PASS: independent Git checkout produces identical smoke executable
+COMMAND: aarch64-linux-gnu-gcc -static -O3 -mcpu=cortex-a53 -o /tmp/arm-llm-clean-review-lknfkvci/checkout/build/run_ref_aarch64 /tmp/arm-llm-clean-review-lknfkvci/checkout/reference/llama2.c/run.c -lm
+EXIT=0
+COMMAND: qemu-aarch64 -cpu cortex-a53 /tmp/arm-llm-clean-review-lknfkvci/checkout/build/run_ref_aarch64 /mnt/c/.../arm-llm.s/reference/stories15M.bin -z /tmp/arm-llm-clean-review-lknfkvci/checkout/reference/llama2.c/tokenizer.bin -t 0.0 -s 42 -n 64 -i Once upon a time
+Once upon a time, there was a little girl named Lily. She loved to play outside in the sunshine. One day, she saw a big, red ball in the sky. It was the sun! She thought it was so pretty.
+Lily wanted to play with the ball, but it was
+achieved tok/s: 4.245283
+EXIT=0
+PASS: AArch64 C reference under cortex-a53 also matches golden fixture exactly
+COMMAND: git status --porcelain
+EXIT=0
+CLEAN CHECKOUT REVIEW COMPLETED

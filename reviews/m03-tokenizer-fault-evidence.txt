@@ -1,0 +1,8 @@
+REVIEWED_COMMIT=1a306b513556be181e9fd3973404c178abb8d65c
+M03_TOKEN_FAULTS=/tmp/arm-llm-m03-review-bdsoi2yf/token-faults-_vkej0q_
+COMMAND: aarch64-linux-gnu-gcc -static -O1 -g -mcpu=cortex-a53 -I /tmp/arm-llm-m03-review-bdsoi2yf/checkout/tests/harness /tmp/arm-llm-m03-review-bdsoi2yf/token-faults-_vkej0q_/faults.c /tmp/arm-llm-m03-review-bdsoi2yf/checkout/tests/harness/misalign.s /tmp/arm-llm-m03-review-bdsoi2yf/checkout/build/obj/arena.o /tmp/arm-llm-m03-review-bdsoi2yf/checkout/build/obj/arith.o /tmp/arm-llm-m03-review-bdsoi2yf/checkout/build/obj/attention.o /tmp/arm-llm-m03-review-bdsoi2yf/checkout/build/obj/forward.o /tmp/arm-llm-m03-review-bdsoi2yf/checkout/build/obj/generate.o /tmp/arm-llm-m03-review-bdsoi2yf/checkout/build/obj/io.o /tmp/arm-llm-m03-review-bdsoi2yf/checkout/build/obj/kernels.o /tmp/arm-llm-m03-review-bdsoi2yf/checkout/build/obj/mapfile.o /tmp/arm-llm-m03-review-bdsoi2yf/checkout/build/obj/mathf.o /tmp/arm-llm-m03-review-bdsoi2yf/checkout/build/obj/model.o /tmp/arm-llm-m03-review-bdsoi2yf/checkout/build/obj/rope.o /tmp/arm-llm-m03-review-bdsoi2yf/checkout/build/obj/sampler.o /tmp/arm-llm-m03-review-bdsoi2yf/checkout/build/obj/state.o /tmp/arm-llm-m03-review-bdsoi2yf/checkout/build/obj/str.o /tmp/arm-llm-m03-review-bdsoi2yf/checkout/build/obj/tokenizer.o -o /tmp/arm-llm-m03-review-bdsoi2yf/token-faults-_vkej0q_/faults
+EXIT=0
+COMMAND: qemu-aarch64 -cpu cortex-a53 /tmp/arm-llm-m03-review-bdsoi2yf/token-faults-_vkej0q_/faults /tmp/arm-llm-m03-review-bdsoi2yf/checkout/reference/llama2.c/tokenizer.bin /tmp/arm-llm-m03-review-bdsoi2yf/checkout/build/test/models
+M03_TOKENIZER_FAULTS passed=29 failed=0
+EXIT=0
+M03 TOKENIZER FAULT CHECKS COMPLETED

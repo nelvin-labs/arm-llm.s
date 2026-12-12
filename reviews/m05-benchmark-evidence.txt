@@ -1,0 +1,28 @@
+Recomputation of repository-supplied hardware records; reviewer has not run physical-Pi timing
+ab1-scalar-vs-A1.csv: scalar=16.413582; A1U1R1P0=29.662378; gain=+80.718493%; wins=10/10; KEEP; temps=41.9..48.9
+ab2-A1U1R1P0-vs-A2U2R1P0.csv: A1U1R1P0=29.635750; A2U2R1P0=35.538040; gain=+19.916115%; wins=10/10; KEEP; temps=45.1..49.4
+ab2-A2U2R1P0-vs-A4U4R1P0.csv: A2U2R1P0=35.535547; A4U4R1P0=36.474167; gain=+2.641354%; wins=10/10; DROP; temps=46.2..49.4
+ab3-A2U2R1P0-vs-A2U2R2P0.csv: A2U2R1P0=35.480323; A2U2R2P0=22.505437; gain=-36.569243%; wins=0/10; DROP; temps=47.2..49.9
+ab3-A2U2R1P0-vs-A2U4R1P0.csv: A2U2R1P0=35.538727; A2U4R1P0=36.229067; gain=+1.942501%; wins=10/10; DROP; temps=45.1..49.4
+ab3-A2U2R1P0-vs-A2U4R2P0.csv: A2U2R1P0=35.473854; A2U4R2P0=20.965646; gain=-40.898314%; wins=0/10; DROP; temps=46.7..49.4
+ab3-A2U2R1P0-vs-A2U4R4P0.csv: A2U2R1P0=35.501222; A2U4R4P0=16.872968; gain=-52.472150%; wins=0/10; DROP; temps=47.2..49.4
+ab3-A2U2R1P0-vs-A2U8R1P0.csv: A2U2R1P0=35.548969; A2U8R1P0=36.169348; gain=+1.745138%; wins=10/10; DROP; temps=47.2..49.9
+ab3-A2U2R1P0-vs-A4U4R2P0.csv: A2U2R1P0=35.530831; A4U4R2P0=21.095288; gain=-40.628216%; wins=0/10; DROP; temps=47.2..49.9
+ab3-A2U2R1P0-vs-A4U4R4P0.csv: A2U2R1P0=35.534157; A4U4R4P0=17.012521; gain=-52.123472%; wins=0/10; DROP; temps=47.2..49.4
+ab4-A2U2R1P0-vs-A2U2R1P1024.csv: A2U2R1P0=35.525809; A2U2R1P1024=7.908277; gain=-77.739348%; wins=0/10; DROP; temps=47.2..52.1
+ab4-A2U2R1P0-vs-A2U2R1P512.csv: A2U2R1P0=35.513125; A2U2R1P512=17.039573; gain=-52.018942%; wins=0/10; DROP; temps=46.2..51.5
+ab4-A2U2R1P0-vs-A2U4R1P1024.csv: A2U2R1P0=35.470444; A2U4R1P1024=27.279693; gain=-23.091764%; wins=0/10; DROP; temps=47.2..49.9
+ab4-A2U2R1P0-vs-A2U4R1P512.csv: A2U2R1P0=35.489879; A2U4R1P512=26.576625; gain=-25.114916%; wins=0/10; DROP; temps=47.2..50.5
+ab5-A2U2R1P0-vs-A4U8R1P0.csv: A2U2R1P0=35.549841; A4U8R1P0=36.527458; gain=+2.749990%; wins=10/10; DROP; temps=46.2..49.4
+ab6-att-n255.csv: step2=32.361919; step3att=32.974472; gain=+1.892820%; wins=10/10; DROP; temps=42.9..52.1
+ab6-att-n64.csv: step2=35.528262; step3att=35.715588; gain=+0.527259%; wins=10/10; DROP; temps=47.2..49.4
+final-n255.csv: m4scalar=15.719238; m5neon=32.341798; gain=+105.746598%; wins=10/10; KEEP; temps=47.2..53.2
+final-n64.csv: m4scalar=16.420647; m5neon=35.541218; gain=+116.442258%; wins=10/10; KEEP; temps=44.0..49.9
+PASS recomputed 19 complete 10-pair A/B logs; no duplicates/missing pairs/flagged or invalid records
+Recorded native RSS: n64 61264 KiB = 59.82812500 MiB; n255 63440 KiB = 61.95312500 MiB
+COMMAND: qemu-aarch64 -cpu cortex-a53 /tmp/arm-llm-m05-review-chkqgm1n/checkout/build/arm-llm /tmp/arm-llm-m05-review-chkqgm1n/checkout/reference/stories15M.bin -z /tmp/arm-llm-m05-review-chkqgm1n/checkout/reference/llama2.c/tokenizer.bin -t 0 -n 255 -i Once upon a time
+PASS build/arm-llm: exit=0; stdout-bytes=813; stdout-sha256=aed31b5dccc53ec57b969b614bb701d6c270b30bb2d9eb75061af2360b4e2658
+COMMAND: qemu-aarch64 -cpu cortex-a53 /tmp/arm-llm-m05-review-chkqgm1n/checkout/build/test/arm-llm-scalar /tmp/arm-llm-m05-review-chkqgm1n/checkout/reference/stories15M.bin -z /tmp/arm-llm-m05-review-chkqgm1n/checkout/reference/llama2.c/tokenizer.bin -t 0 -n 255 -i Once upon a time
+PASS build/test/arm-llm-scalar: exit=0; stdout-bytes=813; stdout-sha256=aed31b5dccc53ec57b969b614bb701d6c270b30bb2d9eb75061af2360b4e2658
+PASS both 255-step local outputs equal all recorded final-native output hashes
+M05 BENCHMARK AUDIT COMPLETED

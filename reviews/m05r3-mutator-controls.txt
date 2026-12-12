@@ -1,0 +1,9 @@
+COMMAND: MUTANTS_ONLY=25 python3 /tmp/arm-llm-m05r3-review-9nx2msk_/checkout/tools/mutation_test.py /tmp/arm-llm-m05r3-review-9nx2msk_/checkout /tmp/arm-llm-m05r3-review-9nx2msk_/canonical-mutator-controls/missing-models /tmp/arm-llm-m05r3-review-9nx2msk_/canonical-mutator-controls/missing-scratch
+SETUP ERROR: no generated models in /tmp/arm-llm-m05r3-review-9nx2msk_/canonical-mutator-controls/missing-models
+EXIT=2
+COMMAND: MUTANTS_ONLY=25 python3 /tmp/arm-llm-m05r3-review-9nx2msk_/checkout/tools/mutation_test.py /tmp/arm-llm-m05r3-review-9nx2msk_/checkout /tmp/arm-llm-m05r3-review-9nx2msk_/checkout/build/test/models /tmp/arm-llm-m05r3-review-9nx2msk_/canonical-mutator-controls/one-mutant
+[00] healthy control (no mutation): every suite passes
+[25] matmul unfused multiply-add              killed by kernels
+mutation test: 1/1 mutants killed (subset)
+EXIT=0
+M05R3 CANONICAL MUTATOR CONTROLS COMPLETED

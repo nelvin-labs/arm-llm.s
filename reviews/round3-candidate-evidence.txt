@@ -1,0 +1,158 @@
+REVIEWED_COMMIT=2a914e8b55027a3d80685efaa25369330ab7d8c1
+ROUND3_WORKSPACE=/tmp/arm-llm-round3-lp383ovc
+COMMAND: uname -a
+Linux wsl-host 6.6.87.2-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Thu Jun  5 18:30:46 UTC 2025 x86_64 x86_64 x86_64 GNU/Linux
+EXIT=0
+COMMAND: git clone --quiet --no-hardlinks --no-checkout /mnt/c/.../arm-llm.s /tmp/arm-llm-round3-lp383ovc/checkout
+EXIT=0
+COMMAND: git -c core.autocrlf=true checkout --quiet --detach 2a914e8b55027a3d80685efaa25369330ab7d8c1
+EXIT=0
+COMMAND: git clone --quiet --no-hardlinks /mnt/c/.../arm-llm.s/reference/llama2.c /tmp/arm-llm-round3-lp383ovc/checkout/reference/llama2.c
+EXIT=0
+COMMAND: git checkout --quiet --detach 350e04fe35433e6d2941dce5a1f53308f87058eb
+EXIT=0
+COMMAND: make clean
+rm -rf build
+EXIT=0
+COMMAND: make test
+aarch64-linux-gnu-as -mcpu=cortex-a53 -o build/smoke.o src/asm/smoke/smoke.s
+aarch64-linux-gnu-ld -static -o build/smoke build/smoke.o
+SMOKE TEST PASSED
+  qemu cpu model : -cpu cortex-a53
+  exit code      : 0
+  stdout         : Milestone 0 smoke test: AArch64 syscalls OK
+gate regression tests: 20 passed, 0 failed
+reference fixture verified: inputs pinned, greedy stdout identical (32680de023a55d9eda57ec35c0a134eac7907285edf9b83827a946e2afaadfb5)
+aarch64-linux-gnu-as -mcpu=cortex-a53 -I src/asm/include -o build/obj/sys.o src/asm/sys.s
+aarch64-linux-gnu-as -mcpu=cortex-a53 -I src/asm/include -o build/obj/io.o src/asm/io.s
+aarch64-linux-gnu-as -mcpu=cortex-a53 -I src/asm/include -o build/obj/str.o src/asm/str.s
+aarch64-linux-gnu-as -mcpu=cortex-a53 -I src/asm/include -o build/obj/arith.o src/asm/arith.s
+aarch64-linux-gnu-as -mcpu=cortex-a53 -I src/asm/include -o build/obj/arena.o src/asm/arena.s
+aarch64-linux-gnu-as -mcpu=cortex-a53 -I src/asm/include -o build/obj/model.o src/asm/model.s
+aarch64-linux-gnu-as -mcpu=cortex-a53 -I src/asm/include -o build/obj/state.o src/asm/state.s
+aarch64-linux-gnu-as -mcpu=cortex-a53 -I src/asm/include -o build/obj/main.o src/asm/main.s
+aarch64-linux-gnu-ld -static -z separate-code -z noexecstack -o build/arm-llm build/obj/sys.o build/obj/io.o build/obj/str.o build/obj/arith.o build/obj/arena.o build/obj/model.o build/obj/state.o build/obj/main.o
+ISA self-test passed (26 forbidden forms; 8 single-defect executables flagged for the right reason; allowed set clean)
+ISA check passed: build/arm-llm: every executable byte decodes to an allowed Cortex-A53 (BCM2837) instruction and belongs to an executable section
+aarch64-linux-gnu-gcc -static -O1 -g -Wall -Wextra -Werror -mcpu=cortex-a53 \
+    -I tests/harness -isystem build/ref \
+    -o build/test/harness tests/harness/test_main.c tests/harness/abi_probe.s build/obj/sys.o build/obj/io.o build/obj/str.o build/obj/arith.o build/obj/arena.o build/obj/model.o build/obj/state.o -lm
+aarch64-linux-gnu-gcc -static -O1 -g -Wall -Wextra -Werror -mcpu=cortex-a53 -I tests/harness \
+    -o build/test/fault_test tests/harness/fault_test.c tests/harness/misalign.s build/obj/io.o build/obj/str.o build/obj/arith.o build/obj/arena.o build/obj/model.o build/obj/state.o
+python3 tools/gen_test_models.py reference/stories15M.bin build/test/models
+wrote 24 test models to build/test/models
+timeout 600 qemu-aarch64 -cpu cortex-a53 build/test/harness reference/stories15M.bin build/test/models
+unit tests: 737 passed, 0 failed, 200552 ABI-checked calls into assembly
+timeout 300 qemu-aarch64 -cpu cortex-a53 build/test/fault_test reference/stories15M.bin build/test/models
+fault-injection tests: 39 passed, 0 failed
+cli tests: 48 passed, 0 failed (48 cases)
+aarch64-linux-gnu-gcc -static -O1 -Wall -Wextra -Werror -mcpu=cortex-a53 -I tests/harness \
+    -o build/test/rss_probe tests/harness/rss_probe.c build/obj/sys.o build/obj/io.o build/obj/str.o build/obj/arith.o build/obj/arena.o build/obj/model.o build/obj/state.o
+QEMU baseline (smoke binary)                                   8316 KiB (   8.1 MiB)
+arm-llm load+validate+alloc (weights untouched)                8456 KiB (   8.3 MiB)
+rss_probe: every weight + state page touched                  72172 KiB (  70.5 MiB)
+touched working set above baseline (approx.)                  63856 KiB (  62.4 MiB)
+RSS gate passed: touched peak (incl. QEMU overhead) < 256 MiB. Native Pi measurement pending.
+EXIT=0
+COMMAND: make debug
+aarch64-linux-gnu-as -mcpu=cortex-a53 -I src/asm/include -g -o build/dbg/sys.o src/asm/sys.s
+aarch64-linux-gnu-as -mcpu=cortex-a53 -I src/asm/include -g -o build/dbg/io.o src/asm/io.s
+aarch64-linux-gnu-as -mcpu=cortex-a53 -I src/asm/include -g -o build/dbg/str.o src/asm/str.s
+aarch64-linux-gnu-as -mcpu=cortex-a53 -I src/asm/include -g -o build/dbg/arith.o src/asm/arith.s
+aarch64-linux-gnu-as -mcpu=cortex-a53 -I src/asm/include -g -o build/dbg/arena.o src/asm/arena.s
+aarch64-linux-gnu-as -mcpu=cortex-a53 -I src/asm/include -g -o build/dbg/model.o src/asm/model.s
+aarch64-linux-gnu-as -mcpu=cortex-a53 -I src/asm/include -g -o build/dbg/state.o src/asm/state.s
+aarch64-linux-gnu-as -mcpu=cortex-a53 -I src/asm/include -g -o build/dbg/main.o src/asm/main.s
+aarch64-linux-gnu-ld -static -z separate-code -z noexecstack -o build/debug/arm-llm build/dbg/sys.o build/dbg/io.o build/dbg/str.o build/dbg/arith.o build/dbg/arena.o build/dbg/model.o build/dbg/state.o build/dbg/main.o
+EXIT=0
+COMMAND: aarch64-linux-gnu-readelf -h -lW -d build/arm-llm
+ELF Header:
+  Magic:   7f 45 4c 46 02 01 01 00 00 00 00 00 00 00 00 00 
+  Class:                             ELF64
+  Data:                              2's complement, little endian
+  Version:                           1 (current)
+  OS/ABI:                            UNIX - System V
+  ABI Version:                       0
+  Type:                              EXEC (Executable file)
+  Machine:                           AArch64
+  Version:                           0x1
+  Entry point address:               0x410a5c
+  Start of program headers:          64 (bytes into file)
+  Start of section headers:          155568 (bytes into file)
+  Flags:                             0x0
+  Size of this header:               64 (bytes)
+  Size of program headers:           56 (bytes)
+  Number of program headers:         5
+  Size of section headers:           64 (bytes)
+  Number of section headers:         7
+  Section header string table index: 6
+
+Program Headers:
+  Type           Offset   VirtAddr           PhysAddr           FileSiz  MemSiz   Flg Align
+  LOAD           0x000000 0x0000000000400000 0x0000000000400000 0x000158 0x000158 R   0x10000
+  LOAD           0x010000 0x0000000000410000 0x0000000000410000 0x000d64 0x000d64 R E 0x10000
+  LOAD           0x020000 0x0000000000420000 0x0000000000420000 0x00069d 0x00069d R   0x10000
+  LOAD           0x0006c0 0x00000000004306c0 0x00000000004306c0 0x000000 0x0001c0 RW  0x10000
+  GNU_STACK      0x000000 0x0000000000000000 0x0000000000000000 0x000000 0x000000 RW  0x10
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     
+   01     .text 
+   02     .rodata 
+   03     .bss 
+   04     
+
+There is no dynamic section in this file.
+EXIT=0
+COMMAND: aarch64-linux-gnu-nm -u build/arm-llm
+EXIT=0
+COMMAND: qemu-aarch64 -cpu cortex-a53 build/debug/arm-llm reference/stories15M.bin -c 16
+arm-llm: model ok
+  dim=288 hidden_dim=768 n_layers=6 n_heads=6 n_kv_heads=6 vocab_size=32000 seq_len=256
+  head_size=48 kv_dim=288 shared_classifier=1
+  file_bytes=60816028
+  context=16 kv_cache_bytes=221184 state_bytes=360320
+EXIT=0
+PRODUCTION_SHA256=f66563a04df6284b167bf9336c0dc9f186744562a00a601c2851a946b0816a51; BYTES=156016
+COMMAND: make BUILD=build/repro build
+aarch64-linux-gnu-as -mcpu=cortex-a53 -I src/asm/include -o build/repro/obj/sys.o src/asm/sys.s
+aarch64-linux-gnu-as -mcpu=cortex-a53 -I src/asm/include -o build/repro/obj/io.o src/asm/io.s
+aarch64-linux-gnu-as -mcpu=cortex-a53 -I src/asm/include -o build/repro/obj/str.o src/asm/str.s
+aarch64-linux-gnu-as -mcpu=cortex-a53 -I src/asm/include -o build/repro/obj/arith.o src/asm/arith.s
+aarch64-linux-gnu-as -mcpu=cortex-a53 -I src/asm/include -o build/repro/obj/arena.o src/asm/arena.s
+aarch64-linux-gnu-as -mcpu=cortex-a53 -I src/asm/include -o build/repro/obj/model.o src/asm/model.s
+aarch64-linux-gnu-as -mcpu=cortex-a53 -I src/asm/include -o build/repro/obj/state.o src/asm/state.s
+aarch64-linux-gnu-as -mcpu=cortex-a53 -I src/asm/include -o build/repro/obj/main.o src/asm/main.s
+aarch64-linux-gnu-ld -static -z separate-code -z noexecstack -o build/repro/arm-llm build/repro/obj/sys.o build/repro/obj/io.o build/repro/obj/str.o build/repro/obj/arith.o build/repro/obj/arena.o build/repro/obj/model.o build/repro/obj/state.o build/repro/obj/main.o
+EXIT=0
+PASS byte-identical production rebuild
+COMMAND: python3 tools/mutation_test.py . build/test/models /tmp/arm-llm-round3-lp383ovc/mutants
+[01] accept trailing data                     killed by unit, cli
+[02] accept dim % n_heads != 0                killed by unit, cli
+[03] accept odd head_size                     killed by unit, cli
+[04] forget one legacy RoPE table             killed by unit, fault, cli
+[05] swap w2/w3 offsets                       killed by unit
+[06] unchecked cumulative offset add          killed by unit, cli
+[07] no fstat EINTR retry                     killed by fault
+[08] read header before size check            killed by unit
+[09] accept |INT32_MIN| vocab                 killed by unit, cli
+[10] leak the fd                              killed by unit, fault
+[11] leak the mapping on parse failure        killed by unit, fault
+[12] clobber x27/x28 (AAPCS64)                killed by unit
+[13] drop O_NONBLOCK (FIFO hang)              killed by unit(timeout), cli
+[14] 16-byte buffer alignment                 killed by unit
+[15] accept ctx > seq_len                     killed by unit, cli
+[16] spin on zero-progress write              killed by fault
+[17] resume partial write at wrong offset     killed by fault
+[18] unchecked overflow in parse_u64          killed by unit
+[19] arena alloc past its end                 killed by unit
+[20] align the offset, not the address        killed by unit, fault, cli
+[21] accept non-power-of-two alignment        killed by unit
+[22] stale model fields after failed open     killed by unit
+[23] stale state fields after failed alloc    killed by unit, fault
+[24] summary label on stdout                  killed by cli
+mutation test: 24/24 mutants killed
+EXIT=0
+PASS isolated candidate Git status clean
+ROUND 3 CANDIDATE CHECKS COMPLETED

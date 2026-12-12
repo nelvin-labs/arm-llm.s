@@ -1,0 +1,6 @@
+COMMAND: make -s build build/test/kernel_test AS=false CC=false LD=false
+Every compilation/link command would fail if invoked; existing default outputs are present
+EXIT=0
+
+PASS unchanged values run no assembler, compiler or linker
+M05R2 NOOP BUILD PROBE COMPLETED

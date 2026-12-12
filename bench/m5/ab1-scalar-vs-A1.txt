@@ -1,0 +1,7 @@
+A: scalar = build/test/arm-llm-scalar (cfd8677f0951f554)
+B: A1U1R1P0 = build/mm/A1U1R1P0/arm-llm (39b47575df075b69)
+10 pairs, 64 steps, prompt "Once upon a time", greedy
+        scalar: n=10  median   16.414 tok/s  min   16.405  max   16.425  spread 0.12 %  stdout 32680de023a5
+      A1U1R1P0: n=10  median   29.662 tok/s  min   20.603  max   29.716  spread 30.72 %  stdout 32680de023a5
+A1U1R1P0 vs scalar: median +80.72 %, 10/10 pairs favour A1U1R1P0; 0 flagged runs; temperature 41.9-48.9 C
+keep rule: KEEP A1U1R1P0

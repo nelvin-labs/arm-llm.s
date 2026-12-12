@@ -1,0 +1,85 @@
+REVIEWED_COMMIT=d20f00ff9004a04062a77e77e479ea584bfe189f
+M03R2_PROBES=/tmp/arm-llm-m03r2-review-oa_t_tdt/independent-probes-zr7ert70
+COMMAND: aarch64-linux-gnu-gcc -static -O1 -mcpu=cortex-a53 -I /tmp/arm-llm-m03r2-review-oa_t_tdt/checkout/tests/harness /tmp/arm-llm-m03r2-review-oa_t_tdt/independent-probes-zr7ert70/clock_cleanup.c /tmp/arm-llm-m03r2-review-oa_t_tdt/checkout/tests/harness/abi_probe.s /tmp/arm-llm-m03r2-review-oa_t_tdt/checkout/build/obj/arena.o /tmp/arm-llm-m03r2-review-oa_t_tdt/checkout/build/obj/arith.o /tmp/arm-llm-m03r2-review-oa_t_tdt/checkout/build/obj/attention.o /tmp/arm-llm-m03r2-review-oa_t_tdt/checkout/build/obj/forward.o /tmp/arm-llm-m03r2-review-oa_t_tdt/checkout/build/obj/generate.o /tmp/arm-llm-m03r2-review-oa_t_tdt/checkout/build/obj/io.o /tmp/arm-llm-m03r2-review-oa_t_tdt/checkout/build/obj/kernels.o /tmp/arm-llm-m03r2-review-oa_t_tdt/checkout/build/obj/mapfile.o /tmp/arm-llm-m03r2-review-oa_t_tdt/checkout/build/obj/mathf.o /tmp/arm-llm-m03r2-review-oa_t_tdt/checkout/build/obj/model.o /tmp/arm-llm-m03r2-review-oa_t_tdt/checkout/build/obj/rope.o /tmp/arm-llm-m03r2-review-oa_t_tdt/checkout/build/obj/sampler.o /tmp/arm-llm-m03r2-review-oa_t_tdt/checkout/build/obj/state.o /tmp/arm-llm-m03r2-review-oa_t_tdt/checkout/build/obj/str.o /tmp/arm-llm-m03r2-review-oa_t_tdt/checkout/build/obj/sys.o /tmp/arm-llm-m03r2-review-oa_t_tdt/checkout/build/obj/tokenizer.o -Wl,--wrap=sys_clock_gettime,--wrap=sys_mmap,--wrap=sys_munmap,--wrap=sys_write -o /tmp/arm-llm-m03r2-review-oa_t_tdt/independent-probes-zr7ert70/clock_cleanup
+EXIT=0
+COMMAND: qemu-aarch64 -cpu cortex-a53 /tmp/arm-llm-m03r2-review-oa_t_tdt/independent-probes-zr7ert70/clock_cleanup /tmp/arm-llm-m03r2-review-oa_t_tdt/checkout/build/test/models/valid_gqa_unshared.bin /tmp/arm-llm-m03r2-review-oa_t_tdt/checkout/build/test/models/tok_gqa50.bin
+GEN_CONTROL mode=1 status=0 clock_calls=2 maps=1 unmaps=1 stderr=achieved tok/s: 0.833333
+GEN_CONTROL mode=2 status=0 clock_calls=1 maps=1 unmaps=1 stderr=arm-llm: warning: cannot read the monotonic clock (errno=5); tok/s not reported
+GEN_CONTROL mode=3 status=0 clock_calls=2 maps=1 unmaps=1 stderr=arm-llm: warning: cannot read the monotonic clock (errno=5); tok/s not reported
+GEN_CONTROL mode=4 status=0 clock_calls=1 maps=1 unmaps=1 stderr=arm-llm: warning: cannot read the monotonic clock (errno=5); tok/s not reported
+GEN_CONTROL mode=5 status=0 clock_calls=1 maps=1 unmaps=1 stderr=arm-llm: warning: cannot read the monotonic clock (errno=22); tok/s not reported
+GEN_CONTROL mode=6 status=0 clock_calls=2 maps=1 unmaps=1 stderr=arm-llm: warning: cannot read the monotonic clock (errno=22); tok/s not reported
+GEN_CONTROL mode=7 status=0 clock_calls=2 maps=1 unmaps=1 stderr=
+M03R2_INDEPENDENT_CHECKS passed=97 failed=0 abi_calls=38
+EXIT=0
+COMMAND: qemu-aarch64 -cpu cortex-a53 /tmp/arm-llm-m03r2-review-oa_t_tdt/checkout/build/arm-llm /tmp/arm-llm-m03r2-review-oa_t_tdt/checkout/build/test/models/valid_gqa_unshared.bin -z /tmp/arm-llm-m03r2-review-oa_t_tdt/checkout/build/test/models/tok_gqa50.bin -n 2 -t 0 -i a -s 42
+aw07
+achieved tok/s: 647.667974
+EXIT=0
+COMMAND: aarch64-linux-gnu-gcc -c -O2 -ffreestanding -fno-stack-protector -mcpu=cortex-a53 -DFAIL_CLOCK=0 /tmp/arm-llm-m03r2-review-oa_t_tdt/independent-probes-zr7ert70/cli_clock.c -o /tmp/arm-llm-m03r2-review-oa_t_tdt/independent-probes-zr7ert70/cli_clock0.o
+EXIT=0
+COMMAND: aarch64-linux-gnu-ld -static -z separate-code -z noexecstack --wrap=sys_clock_gettime -o /tmp/arm-llm-m03r2-review-oa_t_tdt/independent-probes-zr7ert70/cli_clock0 /tmp/arm-llm-m03r2-review-oa_t_tdt/checkout/build/obj/arena.o /tmp/arm-llm-m03r2-review-oa_t_tdt/checkout/build/obj/arith.o /tmp/arm-llm-m03r2-review-oa_t_tdt/checkout/build/obj/attention.o /tmp/arm-llm-m03r2-review-oa_t_tdt/checkout/build/obj/forward.o /tmp/arm-llm-m03r2-review-oa_t_tdt/checkout/build/obj/generate.o /tmp/arm-llm-m03r2-review-oa_t_tdt/checkout/build/obj/io.o /tmp/arm-llm-m03r2-review-oa_t_tdt/checkout/build/obj/kernels.o /tmp/arm-llm-m03r2-review-oa_t_tdt/checkout/build/obj/main.o /tmp/arm-llm-m03r2-review-oa_t_tdt/checkout/build/obj/mapfile.o /tmp/arm-llm-m03r2-review-oa_t_tdt/checkout/build/obj/mathf.o /tmp/arm-llm-m03r2-review-oa_t_tdt/checkout/build/obj/model.o /tmp/arm-llm-m03r2-review-oa_t_tdt/checkout/build/obj/rope.o /tmp/arm-llm-m03r2-review-oa_t_tdt/checkout/build/obj/sampler.o /tmp/arm-llm-m03r2-review-oa_t_tdt/checkout/build/obj/state.o /tmp/arm-llm-m03r2-review-oa_t_tdt/checkout/build/obj/str.o /tmp/arm-llm-m03r2-review-oa_t_tdt/checkout/build/obj/sys.o /tmp/arm-llm-m03r2-review-oa_t_tdt/checkout/build/obj/tokenizer.o /tmp/arm-llm-m03r2-review-oa_t_tdt/independent-probes-zr7ert70/cli_clock0.o
+EXIT=0
+COMMAND: qemu-aarch64 -cpu cortex-a53 /tmp/arm-llm-m03r2-review-oa_t_tdt/independent-probes-zr7ert70/cli_clock0 /tmp/arm-llm-m03r2-review-oa_t_tdt/checkout/build/test/models/valid_gqa_unshared.bin -z /tmp/arm-llm-m03r2-review-oa_t_tdt/checkout/build/test/models/tok_gqa50.bin -n 2 -t 0 -i a
+arm-llm: error: cannot read the clock to choose a random seed (use -s to set one) (errno=5)
+EXIT=1
+COMMAND: qemu-aarch64 -cpu cortex-a53 /tmp/arm-llm-m03r2-review-oa_t_tdt/independent-probes-zr7ert70/cli_clock0 /tmp/arm-llm-m03r2-review-oa_t_tdt/checkout/build/test/models/valid_gqa_unshared.bin -z /tmp/arm-llm-m03r2-review-oa_t_tdt/checkout/build/test/models/tok_gqa50.bin -n 2 -t 0 -i a -s 42
+aw07
+achieved tok/s: 438.845748
+EXIT=0
+PASS CLI: failed default seed is exit 1; explicit seed bypasses CLOCK_REALTIME
+COMMAND: aarch64-linux-gnu-gcc -c -O2 -ffreestanding -fno-stack-protector -mcpu=cortex-a53 -DFAIL_CLOCK=1 /tmp/arm-llm-m03r2-review-oa_t_tdt/independent-probes-zr7ert70/cli_clock.c -o /tmp/arm-llm-m03r2-review-oa_t_tdt/independent-probes-zr7ert70/cli_clock1.o
+EXIT=0
+COMMAND: aarch64-linux-gnu-ld -static -z separate-code -z noexecstack --wrap=sys_clock_gettime -o /tmp/arm-llm-m03r2-review-oa_t_tdt/independent-probes-zr7ert70/cli_clock1 /tmp/arm-llm-m03r2-review-oa_t_tdt/checkout/build/obj/arena.o /tmp/arm-llm-m03r2-review-oa_t_tdt/checkout/build/obj/arith.o /tmp/arm-llm-m03r2-review-oa_t_tdt/checkout/build/obj/attention.o /tmp/arm-llm-m03r2-review-oa_t_tdt/checkout/build/obj/forward.o /tmp/arm-llm-m03r2-review-oa_t_tdt/checkout/build/obj/generate.o /tmp/arm-llm-m03r2-review-oa_t_tdt/checkout/build/obj/io.o /tmp/arm-llm-m03r2-review-oa_t_tdt/checkout/build/obj/kernels.o /tmp/arm-llm-m03r2-review-oa_t_tdt/checkout/build/obj/main.o /tmp/arm-llm-m03r2-review-oa_t_tdt/checkout/build/obj/mapfile.o /tmp/arm-llm-m03r2-review-oa_t_tdt/checkout/build/obj/mathf.o /tmp/arm-llm-m03r2-review-oa_t_tdt/checkout/build/obj/model.o /tmp/arm-llm-m03r2-review-oa_t_tdt/checkout/build/obj/rope.o /tmp/arm-llm-m03r2-review-oa_t_tdt/checkout/build/obj/sampler.o /tmp/arm-llm-m03r2-review-oa_t_tdt/checkout/build/obj/state.o /tmp/arm-llm-m03r2-review-oa_t_tdt/checkout/build/obj/str.o /tmp/arm-llm-m03r2-review-oa_t_tdt/checkout/build/obj/sys.o /tmp/arm-llm-m03r2-review-oa_t_tdt/checkout/build/obj/tokenizer.o /tmp/arm-llm-m03r2-review-oa_t_tdt/independent-probes-zr7ert70/cli_clock1.o
+EXIT=0
+COMMAND: qemu-aarch64 -cpu cortex-a53 /tmp/arm-llm-m03r2-review-oa_t_tdt/independent-probes-zr7ert70/cli_clock1 /tmp/arm-llm-m03r2-review-oa_t_tdt/checkout/build/test/models/valid_gqa_unshared.bin -z /tmp/arm-llm-m03r2-review-oa_t_tdt/checkout/build/test/models/tok_gqa50.bin -n 2 -t 0 -i a -s 42
+aw07
+arm-llm: warning: cannot read the monotonic clock (errno=5); tok/s not reported
+EXIT=0
+PASS CLI: failed timing preserves stdout/status and reports warning without rate
+COMMAND: aarch64-linux-gnu-gcc -static -O2 -w -mcpu=cortex-a53 /tmp/arm-llm-m03r2-review-oa_t_tdt/independent-probes-zr7ert70/bad_oracle.c -lm -o /tmp/arm-llm-m03r2-review-oa_t_tdt/independent-probes-zr7ert70/oracle_exit42
+EXIT=0
+COMMAND: qemu-aarch64 -cpu cortex-a53 /tmp/arm-llm-m03r2-review-oa_t_tdt/checkout/build/test/run_ref_a64 /tmp/arm-llm-m03r2-review-oa_t_tdt/checkout/build/test/models/valid_mqa_shared.bin -z /tmp/arm-llm-m03r2-review-oa_t_tdt/checkout/build/test/models/tok_mqa20.bin -t 0 -n 2
+
+achieved tok/s: 500.000000
+EXIT=0
+COMMAND: qemu-aarch64 -cpu cortex-a53 /tmp/arm-llm-m03r2-review-oa_t_tdt/independent-probes-zr7ert70/oracle_exit42 /tmp/arm-llm-m03r2-review-oa_t_tdt/checkout/build/test/models/valid_mqa_shared.bin -z /tmp/arm-llm-m03r2-review-oa_t_tdt/checkout/build/test/models/tok_mqa20.bin -t 0 -n 2
+
+achieved tok/s: 333.333333
+EXIT=42
+COMMAND: bash /tmp/arm-llm-m03r2-review-oa_t_tdt/independent-probes-zr7ert70/oracle_healthy.sh /tmp/arm-llm-m03r2-review-oa_t_tdt/checkout/build/arm-llm /tmp/arm-llm-m03r2-review-oa_t_tdt/checkout/reference/stories15M.bin /tmp/arm-llm-m03r2-review-oa_t_tdt/checkout/build/test/models
+HELPER_PASS=1 HELPER_FAIL=0
+EXIT=0
+PASS independent oracle healthy: passes=1, failures=0
+COMMAND: bash /tmp/arm-llm-m03r2-review-oa_t_tdt/independent-probes-zr7ert70/oracle_exit42.sh /tmp/arm-llm-m03r2-review-oa_t_tdt/checkout/build/arm-llm /tmp/arm-llm-m03r2-review-oa_t_tdt/checkout/reference/stories15M.bin /tmp/arm-llm-m03r2-review-oa_t_tdt/checkout/build/test/models
+HELPER_PASS=0 HELPER_FAIL=1
+FAIL independent oracle control
+    reference exited 42, so its output is not an oracle; stderr: achieved tok/s: 333.333333
+EXIT=0
+PASS independent oracle exit42: passes=0, failures=1
+COMMAND: bash /tmp/arm-llm-m03r2-review-oa_t_tdt/independent-probes-zr7ert70/oracle_signal.sh /tmp/arm-llm-m03r2-review-oa_t_tdt/checkout/build/arm-llm /tmp/arm-llm-m03r2-review-oa_t_tdt/checkout/reference/stories15M.bin /tmp/arm-llm-m03r2-review-oa_t_tdt/checkout/build/test/models
+HELPER_PASS=0 HELPER_FAIL=1
+Terminated
+FAIL independent oracle control
+    reference exited 143, so its output is not an oracle; stderr: achieved tok/s: 500.000000
+EXIT=0
+PASS independent oracle signal: passes=0, failures=1
+COMMAND: bash /tmp/arm-llm-m03r2-review-oa_t_tdt/independent-probes-zr7ert70/oracle_timeout.sh /tmp/arm-llm-m03r2-review-oa_t_tdt/checkout/build/arm-llm /tmp/arm-llm-m03r2-review-oa_t_tdt/checkout/reference/stories15M.bin /tmp/arm-llm-m03r2-review-oa_t_tdt/checkout/build/test/models
+HELPER_PASS=0 HELPER_FAIL=1
+FAIL independent oracle control
+    reference exited 124, so its output is not an oracle; stderr: 
+EXIT=0
+PASS independent oracle timeout: passes=0, failures=1
+COMMAND: bash /tmp/arm-llm-m03r2-review-oa_t_tdt/independent-probes-zr7ert70/oracle_empty.sh /tmp/arm-llm-m03r2-review-oa_t_tdt/checkout/build/arm-llm /tmp/arm-llm-m03r2-review-oa_t_tdt/checkout/reference/stories15M.bin /tmp/arm-llm-m03r2-review-oa_t_tdt/checkout/build/test/models
+HELPER_PASS=0 HELPER_FAIL=1
+FAIL independent oracle control
+    reference exited 3, so its output is not an oracle; stderr: simulated-failure
+EXIT=0
+PASS independent oracle empty: passes=0, failures=1
+COMMAND: bash /tmp/arm-llm-m03r2-review-oa_t_tdt/independent-probes-zr7ert70/oracle_partial.sh /tmp/arm-llm-m03r2-review-oa_t_tdt/checkout/build/arm-llm /tmp/arm-llm-m03r2-review-oa_t_tdt/checkout/reference/stories15M.bin /tmp/arm-llm-m03r2-review-oa_t_tdt/checkout/build/test/models
+HELPER_PASS=0 HELPER_FAIL=1
+FAIL independent oracle control
+    reference exited 4, so its output is not an oracle; stderr: 
+EXIT=0
+PASS independent oracle partial: passes=0, failures=1
+M03R2 INDEPENDENT PROBES COMPLETED

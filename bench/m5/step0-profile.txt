@@ -1,0 +1,56 @@
+===== n=16  frequency(48)=1400000000 temp=46.2'C throttled=0x0
+achieved tok/s: 16.677559
+ Performance counter stats for './arm-llm-debug stories15M.bin -z tokenizer.bin -t 0 -n 16 -i Once upon a time':
+     1,448,215,153      cycles                                                                
+     1,290,951,447      instructions                     #    0.89  insn per cycle            
+         1,811,722      cache-misses                     #    0.36% of all cache refs         
+       508,915,366      cache-references                                                      
+         1,811,722      L1-dcache-load-misses            #    0.36% of all L1-dcache accesses 
+       508,915,366      L1-dcache-loads                                                       
+       1.042327339 seconds time elapsed
+       1.030312000 seconds user
+       0.012026000 seconds sys
+    90.71%  [.] llm_matmul                 -      -            
+     1.21%  [.] 0x0000000000011614         -      -            
+     0.97%  [.] llm_exp                    -      -            
+     0.75%  [.] 0x0000000000011618         -      -            
+     0.59%  [.] 0x00000000000117a8         -      -            
+     0.45%  [.] 0x0000000000011790         -      -            
+     0.35%  [.] llm_attention              -      -            
+     0.35%  [.] 0x000000000001162c         -      -            
+     0.32%  [.] llm_tok_load               -      -            
+     0.28%  [.] 0x0000000000011784         -      -            
+     0.24%  [.] 0x0000000000011620         -      -            
+     0.21%  [.] llm_swiglu                 -      -            
+     0.21%  [k] next_uptodate_folio        -      -            
+     0.19%  [.] 0x000000000001178c         -      -            
+     0.19%  [.] 0x00000000000117e8         -      -            
+   after: frequency(48)=1400000000 temp=47.2'C throttled=0x0
+===== n=255  frequency(48)=1400000000 temp=45.1'C throttled=0x0
+achieved tok/s: 15.736846
+ Performance counter stats for './arm-llm-debug stories15M.bin -z tokenizer.bin -t 0 -n 255 -i Once upon a time':
+    19,841,463,621      cycles                                                                
+    17,789,843,623      instructions                     #    0.90  insn per cycle            
+        13,804,567      cache-misses                     #    0.20% of all cache refs         
+     7,074,138,882      cache-references                                                      
+        13,804,567      L1-dcache-load-misses            #    0.20% of all L1-dcache accesses 
+     7,074,138,882      L1-dcache-loads                                                       
+      14.186494797 seconds time elapsed
+      14.161212000 seconds user
+       0.019996000 seconds sys
+    91.76%  [.] llm_matmul                   -      -            
+     5.19%  [.] llm_attention                -      -            
+     1.55%  [.] llm_exp                      -      -            
+     0.27%  [.] llm_argmax                   -      -            
+     0.17%  [.] llm_swiglu                   -      -            
+     0.12%  [.] llm_expf                     -      -            
+     0.12%  [.] llm_softmax                  -      -            
+     0.08%  [.] llm_rmsnorm                  -      -            
+     0.07%  [.] 0x0000000000011614           -      -            
+     0.06%  [.] 0x0000000000011790           -      -            
+     0.05%  [.] 0x00000000000117a8           -      -            
+     0.04%  [.] 0x0000000000011618           -      -            
+     0.04%  [.] llm_rope                     -      -            
+     0.03%  [.] llm_add                      -      -            
+     0.03%  [.] llm_forward                  -      -            
+   after: frequency(48)=1400000000 temp=50.5'C throttled=0x0

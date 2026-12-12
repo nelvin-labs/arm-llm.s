@@ -1,0 +1,8 @@
+# started on Wed Dec  2 15:03:50 2026
+
+22830255177,,cycles:u,16523916617,100.00,,
+20538414058,,instructions:u,16523916617,100.00,0.90,insn per cycle
+17933692,,armv8_cortex_a53/l1d_cache_refill/u,16523916617,100.00,,
+8165626412,,armv8_cortex_a53/l1d_cache/u,16523916617,100.00,,
+537973750,,armv8_cortex_a53/l2d_cache/u,16523916617,100.00,,
+252791839,,armv8_cortex_a53/l2d_cache_refill/u,16523916617,100.00,,

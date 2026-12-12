@@ -1,0 +1,49 @@
+COMMAND: bash tools/mm_variants.sh check 2 2 1 0
+EXIT=0
+STDOUT=build/mm/A2U2R1P0: kernel_test rc=0 (kernel tests: 1 passed, 0 failed) | isa rc=0 (CONTROLLED ISA result: 0)
+STDERR=
+VARIANT_GATE_CONTROL=positive; ISA_RC=0; KERNEL_RC=0; GATE_EXIT=0
+COMMAND: bash tools/mm_variants.sh check 2 2 1 0
+EXIT=1
+STDOUT=build/mm/A2U2R1P0: kernel_test rc=0 (kernel tests: 1 passed, 0 failed) | isa rc=1 (CONTROLLED ISA result: 1)
+STDERR=
+VARIANT_GATE_CONTROL=ISA-failure; ISA_RC=1; KERNEL_RC=0; GATE_EXIT=1
+COMMAND: bash tools/mm_variants.sh check 2 2 1 0
+EXIT=1
+STDOUT=build/mm/A2U2R1P0: kernel_test rc=1 (kernel tests: 1 passed, 0 failed) | isa rc=0 (CONTROLLED ISA result: 0)
+STDERR=
+VARIANT_GATE_CONTROL=kernel-failure; ISA_RC=0; KERNEL_RC=1; GATE_EXIT=1
+VERIFIED: failed ISA control is rejected by variant check
+COMMAND: make -s MM_ACC=1 MM_UNROLL=1 build
+EXIT=0
+STDOUT=STDERR=
+COMMAND: make -s MM_ACC=2 MM_UNROLL=2 build
+EXIT=0
+STDOUT=STDERR=
+COMMAND: make -s BUILD=build/fresh MM_ACC=2 MM_UNROLL=2 build
+EXIT=0
+STDOUT=STDERR=
+COMMAND: make -s MM_ACC=3 MM_UNROLL=3 build
+EXIT=2
+STDOUT=STDERR=src/asm/kernels.s: Assembler messages:
+src/asm/kernels.s:36: Error: MM_ACC must be 1, 2 or 4
+make: *** [Makefile:53: build/obj/kernels.o] Error 1
+
+PARAMETER_DIGESTS A1=39b47575df075b69b96853c7d559dc7aac590e16d8c3a41c2978d4073052be7e; existing-dir-request-A2=4dfcd6d55a7a69ae47d453459dfc083fddce6c7299f3ea3e7b1d50f19dec11bb; fresh-A2=4dfcd6d55a7a69ae47d453459dfc083fddce6c7299f3ea3e7b1d50f19dec11bb; invalid-A3-exit=2
+VERIFIED: changed MM parameters rebuild, and invalid parameters are rejected
+COMMAND: python3 /tmp/arm-llm-m05r3-review-9nx2msk_/checkout/tools/ab_summary.py /tmp/arm-llm-m05r3-review-9nx2msk_/gate-probes/one-pair.csv
+EXIT=2
+STDOUT=INVALID A/B record (no keep decision):
+  - 1 pairs, at least 10 required
+STDERR=
+SUMMARY_CONTROL=one-pair; EXIT=2
+COMMAND: python3 /tmp/arm-llm-m05r3-review-9nx2msk_/checkout/tools/ab_summary.py /tmp/arm-llm-m05r3-review-9nx2msk_/gate-probes/ten-pair-positive.csv
+EXIT=0
+STDOUT=      m4scalar: n=10  median   16.421 tok/s  min   16.405  max   16.429  spread 0.15 %  stdout 32680de023a5
+        m5neon: n=10  median   35.541 tok/s  min   35.462  max   35.593  spread 0.37 %  stdout 32680de023a5
+m5neon vs m4scalar: median +116.44 %, 10/10 pairs favour m5neon; 0 flagged runs; temperature 44.0-49.9 C
+keep rule: KEEP m5neon
+STDERR=
+SUMMARY_CONTROL=ten-pair-positive; EXIT=0
+VERIFIED: summary rejects the single-pair record and accepts the ten-pair positive control
+M05R3 GATE PROBES COMPLETED

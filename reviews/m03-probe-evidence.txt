@@ -1,0 +1,41 @@
+REVIEWED_COMMIT=1a306b513556be181e9fd3973404c178abb8d65c
+M03_PROBES=/tmp/arm-llm-m03-review-bdsoi2yf/probes-p3t737li
+COMMAND: aarch64-linux-gnu-gcc -static -O1 -ffp-contract=off -mcpu=cortex-a53 -I /tmp/arm-llm-m03-review-bdsoi2yf/checkout/tests/harness /tmp/arm-llm-m03-review-bdsoi2yf/probes-p3t737li/probe.c /tmp/arm-llm-m03-review-bdsoi2yf/checkout/tests/harness/abi_probe.s /tmp/arm-llm-m03-review-bdsoi2yf/checkout/build/test/runc_ref.o /tmp/arm-llm-m03-review-bdsoi2yf/checkout/build/obj/arena.o /tmp/arm-llm-m03-review-bdsoi2yf/checkout/build/obj/arith.o /tmp/arm-llm-m03-review-bdsoi2yf/checkout/build/obj/attention.o /tmp/arm-llm-m03-review-bdsoi2yf/checkout/build/obj/forward.o /tmp/arm-llm-m03-review-bdsoi2yf/checkout/build/obj/generate.o /tmp/arm-llm-m03-review-bdsoi2yf/checkout/build/obj/io.o /tmp/arm-llm-m03-review-bdsoi2yf/checkout/build/obj/kernels.o /tmp/arm-llm-m03-review-bdsoi2yf/checkout/build/obj/mapfile.o /tmp/arm-llm-m03-review-bdsoi2yf/checkout/build/obj/mathf.o /tmp/arm-llm-m03-review-bdsoi2yf/checkout/build/obj/model.o /tmp/arm-llm-m03-review-bdsoi2yf/checkout/build/obj/rope.o /tmp/arm-llm-m03-review-bdsoi2yf/checkout/build/obj/sampler.o /tmp/arm-llm-m03-review-bdsoi2yf/checkout/build/obj/state.o /tmp/arm-llm-m03-review-bdsoi2yf/checkout/build/obj/str.o /tmp/arm-llm-m03-review-bdsoi2yf/checkout/build/obj/sys.o /tmp/arm-llm-m03-review-bdsoi2yf/checkout/build/obj/tokenizer.o -lm -Wl,--wrap=sys_clock_gettime -o /tmp/arm-llm-m03-review-bdsoi2yf/probes-p3t737li/probe
+EXIT=0
+COMMAND: qemu-aarch64 -cpu cortex-a53 /tmp/arm-llm-m03-review-bdsoi2yf/probes-p3t737li/probe checks /tmp/arm-llm-m03-review-bdsoi2yf/probes-p3t737li/min.bin /tmp/arm-llm-m03-review-bdsoi2yf/probes-p3t737li/max.bin
+GUARDED_TOKENIZER maxlen=1 cases=20
+GUARDED_TOKENIZER maxlen=65535 cases=20
+DECIMAL_CASES=30000 mismatches=0
+M03_EXTRA_CHECKS passed=15296 failed=0 abi_calls=45
+EXIT=0
+COMMAND: qemu-aarch64 -cpu cortex-a53 /tmp/arm-llm-m03-review-bdsoi2yf/probes-p3t737li/probe 0 /tmp/arm-llm-m03-review-bdsoi2yf/checkout/build/test/models/valid_gqa_unshared.bin /tmp/arm-llm-m03-review-bdsoi2yf/checkout/build/test/models/tok_gqa50.bin
+aw07
+achieved tok/s: 254.258124
+CLOCK_FAULT mode=0 calls=2 generate_status=0 abi_failures=0
+EXIT=0
+COMMAND: qemu-aarch64 -cpu cortex-a53 /tmp/arm-llm-m03-review-bdsoi2yf/probes-p3t737li/probe 1 /tmp/arm-llm-m03-review-bdsoi2yf/checkout/build/test/models/valid_gqa_unshared.bin /tmp/arm-llm-m03-review-bdsoi2yf/checkout/build/test/models/tok_gqa50.bin
+aw07
+achieved tok/s: 0.003678
+CLOCK_FAULT mode=1 calls=2 generate_status=0 abi_failures=0
+EXIT=0
+COMMAND: qemu-aarch64 -cpu cortex-a53 /tmp/arm-llm-m03-review-bdsoi2yf/probes-p3t737li/probe 2 /tmp/arm-llm-m03-review-bdsoi2yf/checkout/build/test/models/valid_gqa_unshared.bin /tmp/arm-llm-m03-review-bdsoi2yf/checkout/build/test/models/tok_gqa50.bin
+aw07
+CLOCK_FAULT mode=2 calls=2 generate_status=0 abi_failures=0
+EXIT=0
+COMMAND: qemu-aarch64 -cpu cortex-a53 /tmp/arm-llm-m03-review-bdsoi2yf/probes-p3t737li/probe 3 /tmp/arm-llm-m03-review-bdsoi2yf/checkout/build/test/models/valid_gqa_unshared.bin /tmp/arm-llm-m03-review-bdsoi2yf/checkout/build/test/models/tok_gqa50.bin
+aw07
+achieved tok/s: 1.000000
+CLOCK_FAULT mode=3 calls=2 generate_status=0 abi_failures=0
+EXIT=0
+COMMAND: qemu-aarch64 -cpu cortex-a53 /tmp/arm-llm-m03-review-bdsoi2yf/checkout/build/test/run_ref_a64 /tmp/arm-llm-m03-review-bdsoi2yf/checkout/build/test/models/valid_gqa_unshared.bin -z /tmp/arm-llm-m03-review-bdsoi2yf/checkout/build/test/models/tok_gqa50.bin -t 0 -n 16 -i a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a 
+a a a a a a a a a a a a a a a a
+achieved tok/s: 500.000000
+EXIT=0
+LONG_PROMPT_REFERENCE_EXIT=0; STDOUT_BYTES=32
+COMMAND: aarch64-linux-gnu-gcc -static -O1 -mcpu=cortex-a53 /tmp/arm-llm-m03-review-bdsoi2yf/probes-p3t737li/bad_oracle.c -o /tmp/arm-llm-m03-review-bdsoi2yf/probes-p3t737li/oracle-control/test/run_ref_a64
+EXIT=0
+COMMAND: bash /tmp/arm-llm-m03-review-bdsoi2yf/checkout/tests/cli/run_cli_tests.sh /tmp/arm-llm-m03-review-bdsoi2yf/probes-p3t737li/oracle-control/arm-llm /tmp/arm-llm-m03-review-bdsoi2yf/checkout/reference/stories15M.bin /tmp/arm-llm-m03-review-bdsoi2yf/checkout/build/test/models
+cli tests: 94 passed, 0 failed (94 cases)
+EXIT=0
+ORACLE_FAILURE_CONTROL: CLI suite accepted reference exit 42
+M03 ADDITIONAL PROBES COMPLETED

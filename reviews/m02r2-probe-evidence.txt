@@ -1,0 +1,46 @@
+REVIEWED_COMMIT=cbbc95bda3906d2b06cc3a3ff0cbc56bb8e1e709
+M02R2_PROBES=/tmp/arm-llm-m02r2-review-5ij2vbfz/probes-sbshm5vr
+COMMAND: aarch64-linux-gnu-gcc -static -O1 -ffp-contract=off -mcpu=cortex-a53 -I /tmp/arm-llm-m02r2-review-5ij2vbfz/checkout/tests/harness /tmp/arm-llm-m02r2-review-5ij2vbfz/probes-sbshm5vr/probe.c /tmp/arm-llm-m02r2-review-5ij2vbfz/checkout/tests/harness/abi_probe.s /tmp/arm-llm-m02r2-review-5ij2vbfz/checkout/build/test/runc_ref.o /tmp/arm-llm-m02r2-review-5ij2vbfz/checkout/build/obj/arena.o /tmp/arm-llm-m02r2-review-5ij2vbfz/checkout/build/obj/arith.o /tmp/arm-llm-m02r2-review-5ij2vbfz/checkout/build/obj/attention.o /tmp/arm-llm-m02r2-review-5ij2vbfz/checkout/build/obj/forward.o /tmp/arm-llm-m02r2-review-5ij2vbfz/checkout/build/obj/io.o /tmp/arm-llm-m02r2-review-5ij2vbfz/checkout/build/obj/kernels.o /tmp/arm-llm-m02r2-review-5ij2vbfz/checkout/build/obj/mathf.o /tmp/arm-llm-m02r2-review-5ij2vbfz/checkout/build/obj/model.o /tmp/arm-llm-m02r2-review-5ij2vbfz/checkout/build/obj/rope.o /tmp/arm-llm-m02r2-review-5ij2vbfz/checkout/build/obj/state.o /tmp/arm-llm-m02r2-review-5ij2vbfz/checkout/build/obj/str.o /tmp/arm-llm-m02r2-review-5ij2vbfz/checkout/build/obj/sys.o -lm -o /tmp/arm-llm-m02r2-review-5ij2vbfz/probes-sbshm5vr/probe
+EXIT=0
+COMMAND: qemu-aarch64 -cpu cortex-a53 /tmp/arm-llm-m02r2-review-5ij2vbfz/probes-sbshm5vr/probe
+LDBL_MANT_DIG=113 LDBL_MAX_EXP=16384
+FLOOR_BOUNDARY accepted_error=1.52588e-05 rejected_error=1.5378e-05
+SAMPLED_ROPE hs=6 ctx=1048576 values=504 acc_max=2.97534588e-08 acc_bound_ratio=0.987625374 compat_max=0.00561828166 compat_bound_ratio=0.28746439 state_bytes=79692224
+SAMPLED_ROPE hs=14 ctx=65537 values=1176 acc_max=2.9789024e-08 acc_bound_ratio=0.999054313 compat_max=0.000850321725 compat_bound_ratio=0.450286589 state_bytes=11272960
+SAMPLED_ROPE hs=254 ctx=16385 values=20574 acc_max=2.97966081e-08 acc_bound_ratio=0.999739088 compat_max=0.00121441297 compat_bound_ratio=0.453735106 state_bytes=50011392
+SAMPLED_ROPE hs=46 ctx=1025 values=3680 acc_max=2.97971398e-08 acc_bound_ratio=0.999825617 compat_max=3.98159027e-05 compat_bound_ratio=0.299562483 state_bytes=571008
+ADVERSARIAL_PROBES pass=30 fail=0 abi_calls=4
+EXIT=0
+COMMAND: aarch64-linux-gnu-gcc -static -O1 -ffp-contract=off -mcpu=cortex-a53 -I /tmp/arm-llm-m02r2-review-5ij2vbfz/checkout/tests/harness /tmp/arm-llm-m02r2-review-5ij2vbfz/probes-sbshm5vr/kernel_diagnostic.c /tmp/arm-llm-m02r2-review-5ij2vbfz/checkout/tests/harness/abi_probe.s /tmp/arm-llm-m02r2-review-5ij2vbfz/checkout/build/test/runc_ref.o /tmp/arm-llm-m02r2-review-5ij2vbfz/checkout/build/obj/arena.o /tmp/arm-llm-m02r2-review-5ij2vbfz/checkout/build/obj/arith.o /tmp/arm-llm-m02r2-review-5ij2vbfz/checkout/build/obj/attention.o /tmp/arm-llm-m02r2-review-5ij2vbfz/checkout/build/obj/forward.o /tmp/arm-llm-m02r2-review-5ij2vbfz/checkout/build/obj/io.o /tmp/arm-llm-m02r2-review-5ij2vbfz/checkout/build/obj/kernels.o /tmp/arm-llm-m02r2-review-5ij2vbfz/checkout/build/obj/mathf.o /tmp/arm-llm-m02r2-review-5ij2vbfz/checkout/build/obj/model.o /tmp/arm-llm-m02r2-review-5ij2vbfz/checkout/build/obj/rope.o /tmp/arm-llm-m02r2-review-5ij2vbfz/checkout/build/obj/state.o /tmp/arm-llm-m02r2-review-5ij2vbfz/checkout/build/obj/str.o /tmp/arm-llm-m02r2-review-5ij2vbfz/checkout/build/obj/sys.o -lm -o /tmp/arm-llm-m02r2-review-5ij2vbfz/probes-sbshm5vr/kernel_diagnostic
+EXIT=0
+COMMAND: qemu-aarch64 -cpu cortex-a53 /tmp/arm-llm-m02r2-review-5ij2vbfz/probes-sbshm5vr/kernel_diagnostic /tmp/arm-llm-m02r2-review-5ij2vbfz/checkout/reference/stories15M.bin /tmp/arm-llm-m02r2-review-5ij2vbfz/checkout/build/test/models /tmp/arm-llm-m02r2-review-5ij2vbfz/checkout/reference/llama2.c/tokenizer.bin /tmp/arm-llm-m02r2-review-5ij2vbfz/checkout/tests/fixtures/reference/greedy_stdout.txt
+math functions (quick mode)
+STRICT_OLD_FLOOR_FAIL asm_err=10 ref_err=0 max=0 ratio=inf current_limit=0
+STRICT_OLD_FLOOR_FAIL asm_err=0.00100004673004 ref_err=0 max=1 ratio=inf current_limit=1.52587890625e-05
+  expf: 65536 inputs (every 65537th float bit pattern), max 0 ulp vs (float)glibc exp((double)x), 0 disagreements
+  exp (double): 250000 inputs on [-745.2, 709.79], max 1 ulp vs glibc exp
+  sincos: 60000 inputs on |x| < 2^20 (incl. near k*pi/2), max abs error 1.11e-16 vs glibc sin/cos
+  rope stories15M (hs 48, ctx 256)      12288 entries: max |err| vs binary128 2.98e-08 (1.00 of bound); vs run.c 9.54e-06 (0.26 of bound)
+  rope rope_hs150.bin (hs 150, ctx 112)     16800 entries: max |err| vs binary128 2.98e-08 (1.00 of bound); vs run.c 7.21e-06 (0.28 of bound)
+  rope hs 128, ctx 4096 (Llama-2)      524288 entries: max |err| vs binary128 2.98e-08 (1.00 of bound); vs run.c 0.000239 (0.22 of bound)
+kernels
+forward pass
+STRICT_OLD_FLOOR_FAIL asm_err=3.72317742214e-06 ref_err=1.07846219449e-06 max=0.697211059061 ratio=3.45230221 current_limit=1.27955208712e-05
+  forward valid_gqa_unshared.bin  16 positions: logits bit-identical to op ref at 16/16, KV at 16/16; argmax mismatches vs run.c 0
+    max |err| vs double oracle   logits: asm 1.75e-05 run.c 2.19e-05 (|max| 9.27)   KV: asm 1.21e-05 run.c 1.28e-05   att: asm 9.45e-06 run.c 9.03e-06
+    per-position checks: 16 logit vectors, 64 KV rows, 128 attention rows; 0 non-finite values
+    largest local relative error (err/max|value|), asm vs run.c:  logits 3.1e-06 / 3.6e-06   KV 1.8e-06 / 1.8e-06   att 1.7e-05 / 1.6e-05   (floor 2^-16 = 1.5e-05)
+  forward valid_mqa_shared.bin   8 positions: logits bit-identical to op ref at 8/8, KV at 8/8; argmax mismatches vs run.c 0
+    max |err| vs double oracle   logits: asm 2.57e-06 run.c 3.03e-06 (|max| 5.6)   KV: asm 5.46e-07 run.c 5.46e-07   att: asm 3.25e-07 run.c 3.25e-07
+    per-position checks: 8 logit vectors, 16 KV rows, 32 attention rows; 0 non-finite values
+    largest local relative error (err/max|value|), asm vs run.c:  logits 1.1e-06 / 1e-06   KV 3e-07 / 3e-07   att 5.4e-07 / 5.1e-07   (floor 2^-16 = 1.5e-05)
+STRICT_OLD_FLOOR_FAIL asm_err=1.10509535944e-06 ref_err=1.00533616737e-07 max=0.777442785527 ratio=10.9922969 current_limit=1.2063902706e-05
+STRICT_OLD_FLOOR_FAIL asm_err=7.18145827305e-07 ref_err=1.56706040678e-07 max=0.325360056848 ratio=4.58275778 current_limit=5.27801255816e-06
+STRICT_OLD_FLOOR_FAIL asm_err=8.30097819149e-07 ref_err=1.40679829362e-07 max=0.407750998334 ratio=5.90061719 current_limit=6.50314613233e-06
+  forward stories15M        64 positions: logits bit-identical to op ref at 64/64, KV at 64/64; argmax mismatches vs run.c 0
+    max |err| vs double oracle   logits: asm 3.65e-05 run.c 3.45e-05 (|max| 25.4)   KV: asm 8.59e-06 run.c 1.11e-05   att: asm 1.23e-06 run.c 1.11e-06
+    per-position checks: 64 logit vectors, 768 KV rows, 384 attention rows; 0 non-finite values
+    largest local relative error (err/max|value|), asm vs run.c:  logits 2.8e-06 / 2.8e-06   KV 2.9e-06 / 2.1e-06   att 4.2e-06 / 3.5e-06   (floor 2^-16 = 1.5e-05)
+kernel tests: 424 passed, 0 failed, 208 ABI-checked calls into assembly
+EXIT=0
+M02R2 ADDITIONAL PROBES COMPLETED

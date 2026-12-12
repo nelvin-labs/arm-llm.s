@@ -1,0 +1,7 @@
+A: step2 = build/bench/arm-llm-step2 (4dfcd6d55a7a69ae)
+B: step3att = build/bench/arm-llm-step3 (8ce3a46dd7f312c5)
+10 pairs, 255 steps, prompt "Once upon a time", greedy
+         step2: n=10  median   32.362 tok/s  min   30.158  max   32.377  spread 6.86 %  stdout aed31b5dccc5
+      step3att: n=10  median   32.974 tok/s  min   32.930  max   33.009  spread 0.24 %  stdout aed31b5dccc5
+step3att vs step2: median +1.89 %, 10/10 pairs favour step3att; 0 flagged runs; temperature 42.9-52.1 C
+keep rule: DROP step3att

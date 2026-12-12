@@ -1,0 +1,331 @@
+REVIEWED_COMMIT=d8c8b55e6e79f47d47f501a9d9f1b4b1de0addaa
+ISOLATED_WORKSPACE=/tmp/arm-llm-m0-review-sicnxz6s
+COMMAND: git clone --quiet --no-hardlinks /mnt/c/.../arm-llm.s/reference/llama2.c /tmp/arm-llm-m0-review-sicnxz6s/checkout/reference/llama2.c
+EXIT=0
+COMMAND: git -C reference/llama2.c checkout --quiet --detach 350e04fe35433e6d2941dce5a1f53308f87058eb
+EXIT=0
+COMMAND: git -C reference/llama2.c status --porcelain
+EXIT=0
+COMMAND: make smoke
+mkdir -p build
+aarch64-linux-gnu-as -mcpu=cortex-a53 -o build/smoke.o src/asm/smoke/smoke.s
+aarch64-linux-gnu-ld -static -o build/smoke build/smoke.o
+SMOKE TEST PASSED
+  qemu cpu model : -cpu cortex-a53
+  exit code      : 0
+  stdout         : Milestone 0 smoke test: AArch64 syscalls OK
+EXIT=0
+SHA256 /tmp/arm-llm-m0-review-sicnxz6s/checkout/build/smoke: 0b63be1045a593c77db7c158133d1f73f0929cec0ebd11d639b9933db598afe0
+SHA256 /tmp/arm-llm-m0-review-sicnxz6s/checkout/build/smoke.o: 777d719f51238997f88c65194a72f0ce79b1e0bb5523f55bacc972f083a9555c
+COMMAND: aarch64-linux-gnu-readelf -h -l -d -s build/smoke
+ELF Header:
+  Magic:   7f 45 4c 46 02 01 01 00 00 00 00 00 00 00 00 00 
+  Class:                             ELF64
+  Data:                              2's complement, little endian
+  Version:                           1 (current)
+  OS/ABI:                            UNIX - System V
+  ABI Version:                       0
+  Type:                              EXEC (Executable file)
+  Machine:                           AArch64
+  Version:                           0x1
+  Entry point address:               0x4000b0
+  Start of program headers:          64 (bytes into file)
+  Start of section headers:          744 (bytes into file)
+  Flags:                             0x0
+  Size of this header:               64 (bytes)
+  Size of program headers:           56 (bytes)
+  Number of program headers:         2
+  Size of section headers:           64 (bytes)
+  Number of section headers:         6
+  Section header string table index: 5
+
+Program Headers:
+  Type           Offset             VirtAddr           PhysAddr
+                 FileSiz            MemSiz              Flags  Align
+  LOAD           0x0000000000000000 0x0000000000400000 0x0000000000400000
+                 0x00000000000000d0 0x00000000000000d0  R E    0x10000
+  LOAD           0x00000000000000d0 0x00000000004100d0 0x00000000004100d0
+                 0x000000000000002c 0x000000000000002c  RW     0x10000
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     .text 
+   01     .data 
+
+There is no dynamic section in this file.
+
+Symbol table '.symtab' contains 15 entries:
+   Num:    Value          Size Type    Bind   Vis      Ndx Name
+     0: 0000000000000000     0 NOTYPE  LOCAL  DEFAULT  UND 
+     1: 00000000004000b0     0 SECTION LOCAL  DEFAULT    1 .text
+     2: 00000000004100d0     0 SECTION LOCAL  DEFAULT    2 .data
+     3: 0000000000000000     0 FILE    LOCAL  DEFAULT  ABS smoke.o
+     4: 00000000004000b0     0 NOTYPE  LOCAL  DEFAULT    1 $x
+     5: 00000000004100d0     0 NOTYPE  LOCAL  DEFAULT    2 msg
+     6: 000000000000002c     0 NOTYPE  LOCAL  DEFAULT  ABS msg_len
+     7: 00000000004100fc     0 NOTYPE  GLOBAL DEFAULT    2 _bss_end__
+     8: 00000000004100fc     0 NOTYPE  GLOBAL DEFAULT    2 __bss_start__
+     9: 00000000004100fc     0 NOTYPE  GLOBAL DEFAULT    2 __bss_end__
+    10: 00000000004000b0     0 NOTYPE  GLOBAL DEFAULT    1 _start
+    11: 00000000004100fc     0 NOTYPE  GLOBAL DEFAULT    2 __bss_start
+    12: 0000000000410100     0 NOTYPE  GLOBAL DEFAULT    2 __end__
+    13: 00000000004100fc     0 NOTYPE  GLOBAL DEFAULT    2 _edata
+    14: 0000000000410100     0 NOTYPE  GLOBAL DEFAULT    2 _end
+EXIT=0
+COMMAND: aarch64-linux-gnu-objdump -d build/smoke
+
+build/smoke:     file format elf64-littleaarch64
+
+
+Disassembly of section .text:
+
+00000000004000b0 <_start>:
+  4000b0:	d2800020 	mov	x0, #0x1                   	// #1
+  4000b4:	100800e1 	adr	x1, 4100d0 <msg>
+  4000b8:	d2800582 	mov	x2, #0x2c                  	// #44
+  4000bc:	d2800808 	mov	x8, #0x40                  	// #64
+  4000c0:	d4000001 	svc	#0x0
+  4000c4:	d2800000 	mov	x0, #0x0                   	// #0
+  4000c8:	d2800ba8 	mov	x8, #0x5d                  	// #93
+  4000cc:	d4000001 	svc	#0x0
+EXIT=0
+COMMAND: aarch64-linux-gnu-nm -u build/smoke
+EXIT=0
+COMMAND: file build/smoke
+build/smoke: ELF 64-bit LSB executable, ARM aarch64, version 1 (SYSV), statically linked, not stripped
+EXIT=0
+COMMAND: qemu-aarch64 -cpu cortex-a53 -strace build/smoke
+3358 write(1,0x4100d0,44)Milestone 0 smoke test: AArch64 syscalls OK
+ = 44
+3358 exit(0)
+EXIT=0
+COMMAND: make clean
+rm -rf build
+EXIT=0
+COMMAND: make smoke
+mkdir -p build
+aarch64-linux-gnu-as -mcpu=cortex-a53 -o build/smoke.o src/asm/smoke/smoke.s
+aarch64-linux-gnu-ld -static -o build/smoke build/smoke.o
+SMOKE TEST PASSED
+  qemu cpu model : -cpu cortex-a53
+  exit code      : 0
+  stdout         : Milestone 0 smoke test: AArch64 syscalls OK
+EXIT=0
+SHA256 /tmp/arm-llm-m0-review-sicnxz6s/checkout/build/smoke: 0b63be1045a593c77db7c158133d1f73f0929cec0ebd11d639b9933db598afe0
+SHA256 /tmp/arm-llm-m0-review-sicnxz6s/checkout/build/smoke.o: 777d719f51238997f88c65194a72f0ce79b1e0bb5523f55bacc972f083a9555c
+PASS: two clean builds are byte-identical
+COMMAND: bash tools/fetch_stories15m.sh
+Downloading stories15M.bin from pinned revision 58e1696980dcbdf80b2dfe876819104a174f5e78 ...
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0100  1145  100  1145    0     0   3488      0 --:--:-- --:--:-- --:--:--  3501
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0  0 57.9M    0  381k    0     0   273k      0  0:03:37  0:00:01  0:03:36  449k 44 57.9M   44 25.6M    0     0  10.7M      0  0:00:05  0:00:02  0:00:03 13.8M100 57.9M  100 57.9M    0     0  17.6M      0  0:00:03  0:00:03 --:--:-- 21.1M
+stories15M.bin checksum verified: cd590644d963867a2b6e5a1107f51fad663c41d79c149fbecbbb1f95fa81f49a
+EXIT=0
+SHA256 /tmp/arm-llm-m0-review-sicnxz6s/checkout/reference/stories15M.bin: cd590644d963867a2b6e5a1107f51fad663c41d79c149fbecbbb1f95fa81f49a
+SHA256 /tmp/arm-llm-m0-review-sicnxz6s/checkout/reference/llama2.c/tokenizer.bin: 50a52ef822ee9e83de5ce9d0be0a025a773d019437f58b5ff9dcafb063ece361
+MODEL_HEADER=(288, 768, 6, 6, 6, 32000, 256); FILE_BYTES=60816028
+COMMAND: bash tools/reference_fixture.sh
+llama2.c commit: 350e04fe35433e6d2941dce5a1f53308f87058eb
+compiler: cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+build: cc -O3 -o build/run_ref reference/llama2.c/run.c -lm
+run: build/run_ref reference/stories15M.bin -z reference/llama2.c/tokenizer.bin -t 0.0 -s 42 -n 64 -i "Once upon a time"
+stories15M.bin sha256: cd590644d963867a2b6e5a1107f51fad663c41d79c149fbecbbb1f95fa81f49a
+tokenizer.bin sha256: 50a52ef822ee9e83de5ce9d0be0a025a773d019437f58b5ff9dcafb063ece361
+EXIT=0
+SHA256 /tmp/arm-llm-m0-review-sicnxz6s/checkout/tests/fixtures/reference/greedy_stdout.txt: 32680de023a55d9eda57ec35c0a134eac7907285edf9b83827a946e2afaadfb5
+COMMAND: bash tools/reference_fixture.sh
+llama2.c commit: 350e04fe35433e6d2941dce5a1f53308f87058eb
+compiler: cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+build: cc -O3 -o build/run_ref reference/llama2.c/run.c -lm
+run: build/run_ref reference/stories15M.bin -z reference/llama2.c/tokenizer.bin -t 0.0 -s 42 -n 64 -i "Once upon a time"
+stories15M.bin sha256: cd590644d963867a2b6e5a1107f51fad663c41d79c149fbecbbb1f95fa81f49a
+tokenizer.bin sha256: 50a52ef822ee9e83de5ce9d0be0a025a773d019437f58b5ff9dcafb063ece361
+EXIT=0
+SHA256 /tmp/arm-llm-m0-review-sicnxz6s/checkout/tests/fixtures/reference/greedy_stdout.txt: 32680de023a55d9eda57ec35c0a134eac7907285edf9b83827a946e2afaadfb5
+PASS: both independent reference runs match committed stdout exactly
+COMMAND: make clean
+rm -rf build
+EXIT=0
+COMMAND: bash tools/reference_fixture.sh
+/usr/bin/ld: cannot open output file /tmp/arm-llm-m0-review-sicnxz6s/checkout/build/run_ref: No such file or directory
+collect2: error: ld returned 1 exit status
+EXIT=1
+CONFIRMED: reference fixture command fails without build directory
+COMMAND: make smoke
+mkdir -p build
+aarch64-linux-gnu-as -mcpu=cortex-a53 -o build/smoke.o src/asm/smoke/smoke.s
+aarch64-linux-gnu-ld -static -o build/smoke build/smoke.o
+SMOKE TEST PASSED
+  qemu cpu model : -cpu cortex-a53
+  exit code      : 0
+  stdout         : Milestone 0 smoke test: AArch64 syscalls OK
+EXIT=0
+COMMAND: aarch64-linux-gnu-as -mcpu=cortex-a53 -o /tmp/arm-llm-m0-review-sicnxz6s/cases/wrong-message.o /tmp/arm-llm-m0-review-sicnxz6s/cases/wrong-message.s
+EXIT=0
+COMMAND: aarch64-linux-gnu-ld -static -o /tmp/arm-llm-m0-review-sicnxz6s/cases/wrong-message /tmp/arm-llm-m0-review-sicnxz6s/cases/wrong-message.o
+EXIT=0
+COMMAND: bash tools/run_smoke_test.sh /tmp/arm-llm-m0-review-sicnxz6s/cases/wrong-message
+SMOKE TEST FAILED: stdout mismatch: got [Milestone 0 smoke test: AArch64 syscalls NO]
+EXIT=1
+COMMAND: aarch64-linux-gnu-as -mcpu=cortex-a53 -o /tmp/arm-llm-m0-review-sicnxz6s/cases/exit-3.o /tmp/arm-llm-m0-review-sicnxz6s/cases/exit-3.s
+EXIT=0
+COMMAND: aarch64-linux-gnu-ld -static -o /tmp/arm-llm-m0-review-sicnxz6s/cases/exit-3 /tmp/arm-llm-m0-review-sicnxz6s/cases/exit-3.o
+EXIT=0
+COMMAND: bash tools/run_smoke_test.sh /tmp/arm-llm-m0-review-sicnxz6s/cases/exit-3
+SMOKE TEST FAILED: exit code: expected 0, got 3
+EXIT=1
+COMMAND: aarch64-linux-gnu-as -mcpu=cortex-a53 -o /tmp/arm-llm-m0-review-sicnxz6s/cases/no-newline.o /tmp/arm-llm-m0-review-sicnxz6s/cases/no-newline.s
+EXIT=0
+COMMAND: aarch64-linux-gnu-ld -static -o /tmp/arm-llm-m0-review-sicnxz6s/cases/no-newline /tmp/arm-llm-m0-review-sicnxz6s/cases/no-newline.o
+EXIT=0
+RAW_STDOUT no-newline: b'Milestone 0 smoke test: AArch64 syscalls OK'
+COMMAND: bash tools/run_smoke_test.sh /tmp/arm-llm-m0-review-sicnxz6s/cases/no-newline
+SMOKE TEST PASSED
+  qemu cpu model : -cpu cortex-a53
+  exit code      : 0
+  stdout         : Milestone 0 smoke test: AArch64 syscalls OK
+EXIT=0
+FALSE_PASS: no-newline
+COMMAND: aarch64-linux-gnu-as -mcpu=cortex-a53 -o /tmp/arm-llm-m0-review-sicnxz6s/cases/extra-newlines.o /tmp/arm-llm-m0-review-sicnxz6s/cases/extra-newlines.s
+EXIT=0
+COMMAND: aarch64-linux-gnu-ld -static -o /tmp/arm-llm-m0-review-sicnxz6s/cases/extra-newlines /tmp/arm-llm-m0-review-sicnxz6s/cases/extra-newlines.o
+EXIT=0
+RAW_STDOUT extra-newlines: b'Milestone 0 smoke test: AArch64 syscalls OK\n\n\n'
+COMMAND: bash tools/run_smoke_test.sh /tmp/arm-llm-m0-review-sicnxz6s/cases/extra-newlines
+SMOKE TEST PASSED
+  qemu cpu model : -cpu cortex-a53
+  exit code      : 0
+  stdout         : Milestone 0 smoke test: AArch64 syscalls OK
+EXIT=0
+FALSE_PASS: extra-newlines
+COMMAND: aarch64-linux-gnu-as -mcpu=cortex-a53 -o /tmp/arm-llm-m0-review-sicnxz6s/cases/embedded-nul.o /tmp/arm-llm-m0-review-sicnxz6s/cases/embedded-nul.s
+EXIT=0
+COMMAND: aarch64-linux-gnu-ld -static -o /tmp/arm-llm-m0-review-sicnxz6s/cases/embedded-nul /tmp/arm-llm-m0-review-sicnxz6s/cases/embedded-nul.o
+EXIT=0
+RAW_STDOUT embedded-nul: b'Milestone 0 smoke test: AArch64 syscalls OK\x00\n'
+COMMAND: bash tools/run_smoke_test.sh /tmp/arm-llm-m0-review-sicnxz6s/cases/embedded-nul
+tools/run_smoke_test.sh: line 27: warning: command substitution: ignored null byte in input
+SMOKE TEST PASSED
+  qemu cpu model : -cpu cortex-a53
+  exit code      : 0
+  stdout         : Milestone 0 smoke test: AArch64 syscalls OK
+EXIT=0
+FALSE_PASS: embedded-nul
+COMMAND: aarch64-linux-gnu-gcc /tmp/arm-llm-m0-review-sicnxz6s/cases/dynamic.c -o /tmp/arm-llm-m0-review-sicnxz6s/cases/dynamic
+EXIT=0
+COMMAND: bash tools/run_smoke_test.sh /tmp/arm-llm-m0-review-sicnxz6s/cases/dynamic
+SMOKE TEST FAILED: readelf -d reports NEEDED shared-library dependencies
+EXIT=1
+COMMAND: aarch64-linux-gnu-readelf -l -d /tmp/arm-llm-m0-review-sicnxz6s/cases/dynamic
+
+Elf file type is DYN (Position-Independent Executable file)
+Entry point 0x640
+There are 9 program headers, starting at offset 64
+
+Program Headers:
+  Type           Offset             VirtAddr           PhysAddr
+                 FileSiz            MemSiz              Flags  Align
+  PHDR           0x0000000000000040 0x0000000000000040 0x0000000000000040
+                 0x00000000000001f8 0x00000000000001f8  R      0x8
+  INTERP         0x0000000000000238 0x0000000000000238 0x0000000000000238
+                 0x000000000000001b 0x000000000000001b  R      0x1
+      [Requesting program interpreter: /lib/ld-linux-aarch64.so.1]
+  LOAD           0x0000000000000000 0x0000000000000000 0x0000000000000000
+                 0x00000000000008b4 0x00000000000008b4  R E    0x10000
+  LOAD           0x000000000000fd90 0x000000000001fd90 0x000000000001fd90
+                 0x0000000000000280 0x0000000000000288  RW     0x10000
+  DYNAMIC        0x000000000000fda0 0x000000000001fda0 0x000000000001fda0
+                 0x00000000000001f0 0x00000000000001f0  RW     0x8
+  NOTE           0x0000000000000254 0x0000000000000254 0x0000000000000254
+                 0x0000000000000044 0x0000000000000044  R      0x4
+  GNU_EH_FRAME   0x00000000000007c4 0x00000000000007c4 0x00000000000007c4
+                 0x000000000000003c 0x000000000000003c  R      0x4
+  GNU_STACK      0x0000000000000000 0x0000000000000000 0x0000000000000000
+                 0x0000000000000000 0x0000000000000000  RW     0x10
+  GNU_RELRO      0x000000000000fd90 0x000000000001fd90 0x000000000001fd90
+                 0x0000000000000270 0x0000000000000270  R      0x1
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     
+   01     .interp 
+   02     .interp .note.gnu.build-id .note.ABI-tag .gnu.hash .dynsym .dynstr .gnu.version .gnu.version_r .rela.dyn .rela.plt .init .plt .text .fini .rodata .eh_frame_hdr .eh_frame 
+   03     .init_array .fini_array .dynamic .got .data .bss 
+   04     .dynamic 
+   05     .note.gnu.build-id .note.ABI-tag 
+   06     .eh_frame_hdr 
+   07     
+   08     .init_array .fini_array .dynamic .got 
+
+Dynamic section at offset 0xfda0 contains 27 entries:
+  Tag        Type                         Name/Value
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+ 0x000000000000000c (INIT)               0x5b8
+ 0x000000000000000d (FINI)               0x778
+ 0x0000000000000019 (INIT_ARRAY)         0x1fd90
+ 0x000000000000001b (INIT_ARRAYSZ)       8 (bytes)
+ 0x000000000000001a (FINI_ARRAY)         0x1fd98
+ 0x000000000000001c (FINI_ARRAYSZ)       8 (bytes)
+ 0x000000006ffffef5 (GNU_HASH)           0x298
+ 0x0000000000000005 (STRTAB)             0x3a8
+ 0x0000000000000006 (SYMTAB)             0x2b8
+ 0x000000000000000a (STRSZ)              146 (bytes)
+ 0x000000000000000b (SYMENT)             24 (bytes)
+ 0x0000000000000015 (DEBUG)              0x0
+ 0x0000000000000003 (PLTGOT)             0x1ff90
+ 0x0000000000000002 (PLTRELSZ)           120 (bytes)
+ 0x0000000000000014 (PLTREL)             RELA
+ 0x0000000000000017 (JMPREL)             0x540
+ 0x0000000000000007 (RELA)               0x480
+ 0x0000000000000008 (RELASZ)             192 (bytes)
+ 0x0000000000000009 (RELAENT)            24 (bytes)
+ 0x000000000000001e (FLAGS)              BIND_NOW
+ 0x000000006ffffffb (FLAGS_1)            Flags: NOW PIE
+ 0x000000006ffffffe (VERNEED)            0x450
+ 0x000000006fffffff (VERNEEDNUM)         1
+ 0x000000006ffffff0 (VERSYM)             0x43a
+ 0x000000006ffffff9 (RELACOUNT)          4
+ 0x0000000000000000 (NULL)               0x0
+EXIT=0
+COMMAND: aarch64-linux-gnu-as -mcpu=cortex-a53 -o /tmp/arm-llm-m0-review-sicnxz6s/cases/forbidden-as.o /tmp/arm-llm-m0-review-sicnxz6s/cases/forbidden-as.s
+/tmp/arm-llm-m0-review-sicnxz6s/cases/forbidden-as.s: Assembler messages:
+/tmp/arm-llm-m0-review-sicnxz6s/cases/forbidden-as.s:8: Error: selected processor does not support `sdot v0.4s,v1.16b,v2.16b'
+EXIT=1
+COMMAND: aarch64-linux-gnu-as -mcpu=cortex-a53 -o /tmp/arm-llm-m0-review-sicnxz6s/cases/executed-dot.o /tmp/arm-llm-m0-review-sicnxz6s/cases/executed-dot.s
+EXIT=0
+COMMAND: aarch64-linux-gnu-ld -static -o /tmp/arm-llm-m0-review-sicnxz6s/cases/executed-dot /tmp/arm-llm-m0-review-sicnxz6s/cases/executed-dot.o
+EXIT=0
+COMMAND: bash tools/run_smoke_test.sh /tmp/arm-llm-m0-review-sicnxz6s/cases/executed-dot
+qemu: uncaught target signal 4 (Illegal instruction) - core dumped
+SMOKE TEST FAILED: exit code: expected 0, got 132
+EXIT=1
+COMMAND: aarch64-linux-gnu-as -mcpu=cortex-a53 -o /tmp/arm-llm-m0-review-sicnxz6s/cases/unreachable-dot.o /tmp/arm-llm-m0-review-sicnxz6s/cases/unreachable-dot.s
+EXIT=0
+COMMAND: aarch64-linux-gnu-ld -static -o /tmp/arm-llm-m0-review-sicnxz6s/cases/unreachable-dot /tmp/arm-llm-m0-review-sicnxz6s/cases/unreachable-dot.o
+EXIT=0
+COMMAND: bash tools/run_smoke_test.sh /tmp/arm-llm-m0-review-sicnxz6s/cases/unreachable-dot
+SMOKE TEST PASSED
+  qemu cpu model : -cpu cortex-a53
+  exit code      : 0
+  stdout         : Milestone 0 smoke test: AArch64 syscalls OK
+EXIT=0
+FALSE_PASS: unreachable forbidden instruction (documented M1 gate gap)
+COMMAND: bash tools/run_smoke_test.sh /tmp/arm-llm-m0-review-sicnxz6s/cases/executed-dot
+SMOKE TEST PASSED
+  qemu cpu model : <default, cortex-a53 not offered by this QEMU build>
+  exit code      : 0
+  stdout         : Milestone 0 smoke test: AArch64 syscalls OK
+EXIT=0
+FALSE_PASS: executed SDOT accepted when cortex-a53 help entry unavailable
+SHA256 /tmp/arm-llm-m0-review-sicnxz6s/checkout/reference/stories15M.bin: b0f388ccdccbaa71731678f1f2a96ee98cbc68be3187371fd3f363d37fe8090b
+COMMAND: bash tools/reference_fixture.sh
+llama2.c commit: 350e04fe35433e6d2941dce5a1f53308f87058eb
+compiler: cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+build: cc -O3 -o build/run_ref reference/llama2.c/run.c -lm
+run: build/run_ref reference/stories15M.bin -z reference/llama2.c/tokenizer.bin -t 0.0 -s 42 -n 64 -i "Once upon a time"
+stories15M.bin sha256: b0f388ccdccbaa71731678f1f2a96ee98cbc68be3187371fd3f363d37fe8090b
+tokenizer.bin sha256: 50a52ef822ee9e83de5ce9d0be0a025a773d019437f58b5ff9dcafb063ece361
+EXIT=0
+CONFIRMED: changed model accepted by fixture script; stdout-only comparison misses it
+REVIEW SCRIPT COMPLETED; artifacts retained in /tmp/arm-llm-m0-review-sicnxz6s

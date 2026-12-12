@@ -1,0 +1,81 @@
+PASS source SHA unchanged
+PASS only canonical report modified
+PASS no staged changes
+PASS all repository changes under reviews
+PASS round-1 archive exact
+PASS primary complete
+PASS unit 766
+PASS fault-injection 48
+PASS kernel 1096
+PASS kernel 1100
+PASS tokenizer/sampler 78
+PASS generation/clock 104
+PASS ownership/signal 289
+PASS cli 105
+PASS new full-suite controls completed
+PASS 99 unique detections
+PASS mutation audit complete
+PASS only expected FIFO timeout
+PASS matmul mutant 25 assertion detection
+PASS matmul mutant 92 assertion detection
+PASS matmul mutant 93 assertion detection
+PASS matmul mutant 94 assertion detection
+PASS matmul mutant 95 assertion detection
+PASS matmul mutant 96 assertion detection
+PASS matmul mutant 97 assertion detection
+PASS matmul mutant 98 assertion detection
+PASS matmul mutant 99 assertion detection
+PASS gate evidence complete
+PASS failure evidence complete
+PASS benchmark evidence complete
+PASS workload evidence complete
+PASS output evidence complete
+PASS prompt evidence complete
+PASS noop evidence complete
+PASS all three engine counts direct
+PASS archived binary reproduced
+PASS 21 hardware datasets audited
+PASS three new defects reproduced
+PASS prompt quoting defect reproduced
+PASS canonical mutator controls complete
+PASS temporary checkout exact and clean
+PASS production and numerical harness/oracles unchanged
+PASS production binary unchanged
+PASS report final exact SHA/date/verdict
+PASS finding M05-01 accounted for
+PASS finding M05-02 accounted for
+PASS finding M05-03 accounted for
+PASS finding M05-04 accounted for
+PASS finding M05-05 accounted for
+PASS finding M05-06 accounted for
+PASS finding M05-07 accounted for
+PASS finding M05-08 accounted for
+PASS finding M05-09 accounted for
+PASS finding M05-10 accounted for
+PASS finding M05-11 accounted for
+PASS reviewer Python syntax
+PASS report link milestone-05-review-request.md
+PASS report link milestone-05-responses.md
+PASS report link milestone-05-round-1.md
+PASS report link m05r2_validate.py
+PASS report link m05r2-candidate-evidence.txt
+PASS report link m05r2_gate_probe.py
+PASS report link m05r2-gate-evidence.txt
+PASS report link m05r2_noop_probe.py
+PASS report link m05r2-noop-evidence.txt
+PASS report link m05r2_workload_audit.py
+PASS report link m05r2-workload-evidence.txt
+PASS report link m05r2_benchmark_audit.py
+PASS report link m05r2-benchmark-evidence.txt
+PASS report link m05r2_failure_probe.py
+PASS report link m05r2-failure-evidence.txt
+PASS report link m05r2_failure_probe.py
+PASS report link m05r2_output_proof.py
+PASS report link m05r2-output-evidence.txt
+PASS report link m05r2_prompt_probe.py
+PASS report link m05r2-prompt-evidence.txt
+PASS report link m05r2-new-mutant-assertions.txt
+PASS report link m05r2-mutation-evidence.txt
+PASS report link m05r2-mutator-controls.txt
+PASS report link m05r2-artifact-check.txt
+M05R2 FINAL ARTIFACT CHECKS COMPLETED

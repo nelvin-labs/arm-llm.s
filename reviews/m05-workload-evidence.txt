@@ -1,0 +1,23 @@
+COMMAND: aarch64-linux-gnu-gcc -c -O1 -ffreestanding -fno-stack-protector -fno-asynchronous-unwind-tables -fno-unwind-tables -mcpu=cortex-a53 -I /tmp/arm-llm-m05-review-chkqgm1n/checkout/tests/harness /mnt/c/.../arm-llm.s/reviews/m05_forward_count.c -o /tmp/arm-llm-m05-review-chkqgm1n/workload-count/count.o
+EXIT=0; stdout-bytes=0
+
+COMMAND: aarch64-linux-gnu-ld -static -z separate-code -z noexecstack --wrap=llm_forward --wrap=sys_exit_group /tmp/arm-llm-m05-review-chkqgm1n/checkout/build/obj/arena.o /tmp/arm-llm-m05-review-chkqgm1n/checkout/build/obj/arith.o /tmp/arm-llm-m05-review-chkqgm1n/checkout/build/obj/attention.o /tmp/arm-llm-m05-review-chkqgm1n/checkout/build/obj/forward.o /tmp/arm-llm-m05-review-chkqgm1n/checkout/build/obj/generate.o /tmp/arm-llm-m05-review-chkqgm1n/checkout/build/obj/io.o /tmp/arm-llm-m05-review-chkqgm1n/checkout/build/obj/kernels.o /tmp/arm-llm-m05-review-chkqgm1n/checkout/build/obj/main.o /tmp/arm-llm-m05-review-chkqgm1n/checkout/build/obj/mapfile.o /tmp/arm-llm-m05-review-chkqgm1n/checkout/build/obj/mathf.o /tmp/arm-llm-m05-review-chkqgm1n/checkout/build/obj/model.o /tmp/arm-llm-m05-review-chkqgm1n/checkout/build/obj/rope.o /tmp/arm-llm-m05-review-chkqgm1n/checkout/build/obj/sampler.o /tmp/arm-llm-m05-review-chkqgm1n/checkout/build/obj/signal.o /tmp/arm-llm-m05-review-chkqgm1n/checkout/build/obj/state.o /tmp/arm-llm-m05-review-chkqgm1n/checkout/build/obj/str.o /tmp/arm-llm-m05-review-chkqgm1n/checkout/build/obj/sys.o /tmp/arm-llm-m05-review-chkqgm1n/checkout/build/obj/tokenizer.o /tmp/arm-llm-m05-review-chkqgm1n/workload-count/count.o -o /tmp/arm-llm-m05-review-chkqgm1n/workload-count/instrumented-production
+EXIT=0; stdout-bytes=0
+
+COMMAND: qemu-aarch64 -cpu cortex-a53 /tmp/arm-llm-m05-review-chkqgm1n/workload-count/instrumented-production /tmp/arm-llm-m05-review-chkqgm1n/checkout/reference/stories15M.bin -z /tmp/arm-llm-m05-review-chkqgm1n/checkout/reference/llama2.c/tokenizer.bin -t 0 -n 255 -i Once upon a time
+EXIT=0; stdout-bytes=813
+achieved tok/s: 3.587335
+REVIEW_FORWARD_CALLS=222
+
+CONFIRMED production: requested=255 actual-forward-calls=222; expected output aed31b5dccc53ec57b969b614bb701d6c270b30bb2d9eb75061af2360b4e2658; instrumented timing is not benchmark evidence
+COMMAND: aarch64-linux-gnu-ld -static -z separate-code -z noexecstack --wrap=llm_forward --wrap=sys_exit_group /tmp/arm-llm-m05-review-chkqgm1n/checkout/build/obj/arena.o /tmp/arm-llm-m05-review-chkqgm1n/checkout/build/obj/arith.o /tmp/arm-llm-m05-review-chkqgm1n/checkout/build/obj/forward.o /tmp/arm-llm-m05-review-chkqgm1n/checkout/build/obj/generate.o /tmp/arm-llm-m05-review-chkqgm1n/checkout/build/obj/io.o /tmp/arm-llm-m05-review-chkqgm1n/checkout/build/obj/main.o /tmp/arm-llm-m05-review-chkqgm1n/checkout/build/obj/mapfile.o /tmp/arm-llm-m05-review-chkqgm1n/checkout/build/obj/mathf.o /tmp/arm-llm-m05-review-chkqgm1n/checkout/build/obj/model.o /tmp/arm-llm-m05-review-chkqgm1n/checkout/build/obj/rope.o /tmp/arm-llm-m05-review-chkqgm1n/checkout/build/obj/sampler.o /tmp/arm-llm-m05-review-chkqgm1n/checkout/build/obj/signal.o /tmp/arm-llm-m05-review-chkqgm1n/checkout/build/obj/state.o /tmp/arm-llm-m05-review-chkqgm1n/checkout/build/obj/str.o /tmp/arm-llm-m05-review-chkqgm1n/checkout/build/obj/sys.o /tmp/arm-llm-m05-review-chkqgm1n/checkout/build/obj/tokenizer.o /tmp/arm-llm-m05-review-chkqgm1n/checkout/build/scalar/attention.o /tmp/arm-llm-m05-review-chkqgm1n/checkout/build/scalar/kernels.o /tmp/arm-llm-m05-review-chkqgm1n/workload-count/count.o -o /tmp/arm-llm-m05-review-chkqgm1n/workload-count/instrumented-scalar
+EXIT=0; stdout-bytes=0
+
+COMMAND: qemu-aarch64 -cpu cortex-a53 /tmp/arm-llm-m05-review-chkqgm1n/workload-count/instrumented-scalar /tmp/arm-llm-m05-review-chkqgm1n/checkout/reference/stories15M.bin -z /tmp/arm-llm-m05-review-chkqgm1n/checkout/reference/llama2.c/tokenizer.bin -t 0 -n 255 -i Once upon a time
+EXIT=0; stdout-bytes=813
+achieved tok/s: 2.645339
+REVIEW_FORWARD_CALLS=222
+
+CONFIRMED scalar: requested=255 actual-forward-calls=222; expected output aed31b5dccc53ec57b969b614bb701d6c270b30bb2d9eb75061af2360b4e2658; instrumented timing is not benchmark evidence
+M05 SHORT WORKLOAD CONFIRMED: both builds stop after 222 calls
+M05 WORKLOAD COUNT COMPLETED

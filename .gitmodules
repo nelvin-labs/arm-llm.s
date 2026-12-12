@@ -1,0 +1,3 @@
+[submodule "reference/llama2.c"]
+	path = reference/llama2.c
+	url = https://github.com/karpathy/llama2.c

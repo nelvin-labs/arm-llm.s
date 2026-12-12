@@ -1,0 +1,53 @@
+"""Independently recompute committed A/B data; no board access or timing claims."""
+import csv
+import hashlib
+import math
+from pathlib import Path
+import statistics
+import subprocess
+import sys
+
+ROOT=Path(__file__).resolve().parents[1]
+TREE=Path(sys.argv[1]).resolve()
+assert subprocess.check_output(["git","rev-parse","HEAD"],cwd=TREE).decode().strip()=="ad7f69ecc5af07baf45ac35b2c937fd5f99eced9"
+EXTRA=TREE.parent/"benchmark-audit"
+EXTRA.mkdir(exist_ok=True)
+with (ROOT/"reviews/m05r2-benchmark-evidence.txt").open("w",buffering=1) as log:
+    print("Recomputation of repository-supplied hardware records; reviewer has not run physical-Pi timing",file=log)
+    count=0
+    for path in sorted((TREE/"bench/m5").glob("*.csv")):
+        rows=list(csv.DictReader(path.open(newline="")))
+        if "pair" not in rows[0]: continue
+        labels=list(dict.fromkeys(r["label"] for r in rows))
+        assert len(labels)==2 and len(rows)==20
+        pairs={}
+        for row in rows:
+            assert row["flag"]=="ok" and row["throttled_before"]==row["throttled_after"]=="0x0"
+            assert all(abs(int(row[k])-1400000000)<1000000 for k in ("clock_before","clock_after"))
+            assert abs(int(row["clock_before"])-int(row["clock_after"]))<1000000
+            assert all(math.isfinite(float(row[k])) for k in ("temp_before","temp_after","tok_s","wall_s"))
+            assert float(row["tok_s"])>0 and float(row["wall_s"])>0
+            assert len(row["stdout_sha256"])==64
+            pair=pairs.setdefault(int(row["pair"]),{})
+            assert row["label"] not in pair
+            pair[row["label"]]=float(row["tok_s"])
+        assert set(pairs)==set(range(1,11)) and all(set(p)==set(labels) for p in pairs.values())
+        la,lb=labels
+        med={label:statistics.median(float(r["tok_s"]) for r in rows if r["label"]==label) for label in labels}
+        gain=100*(med[lb]/med[la]-1)
+        wins=sum(p[lb]>p[la] for p in pairs.values())
+        keep=gain>=3 and wins>=8
+        temps=[float(r[k]) for r in rows for k in ("temp_before","temp_after")]
+        recorded=path.with_suffix(".txt").read_text()
+        assert f"median {gain:+.2f} %" in recorded and f"{wins}/10 pairs" in recorded
+        assert f"keep rule: {'KEEP' if keep else 'DROP'} {lb}" in recorded
+        print(f"{path.name}: {la}={med[la]:.6f}; {lb}={med[lb]:.6f}; gain={gain:+.6f}%; wins={wins}/10; {'KEEP' if keep else 'DROP'}; temps={min(temps)}..{max(temps)}",file=log)
+        count+=1
+    print(f"PASS recomputed {count} complete 10-pair A/B logs; no duplicates/missing pairs/flagged or invalid records",file=log)
+
+    assert count == 21
+    rss=(TREE/"bench/m5/round2-native-rss.txt").read_text()
+    assert "max_rss_kib=63800 max_rss_mib=62.30" in rss
+    print(rss,file=log)
+    print(f"PASS highest recorded native RSS: {63800/1024:.8f} MiB",file=log)
+    print("M05R2 BENCHMARK AUDIT COMPLETED",file=log)

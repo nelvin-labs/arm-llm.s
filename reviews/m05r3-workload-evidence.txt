@@ -1,0 +1,57 @@
+COMMAND: bash tools/build_variant.sh bench/m5/variants/attention_neon.s attention /tmp/arm-llm-m05r3-review-9nx2msk_/workload-audit/archived-attention
+EXIT=0; stdout-bytes=135
+
+ARCHIVED_ATTENTION_SHA256=8ce3a46dd7f312c5613201a6abf071c7230c78147221e28cf6a44b9ca96eb72b
+COMMAND: bash tools/count_positions.sh 255 Once upon a time Lily and Tom went to the big forest
+EXIT=0; stdout-bytes=173
+
+reference_calls=222 steps=255 sha=aed31b5dccc53ec5 prompt="Once upon a time"
+reference_calls=255 steps=255 sha=38ea80d2b4487dfb prompt="Lily and Tom went to the big forest"
+
+COMMAND: qemu-aarch64 -cpu cortex-a53 /tmp/arm-llm-m05r3-review-9nx2msk_/checkout/build/ref/run_count_a64 /tmp/arm-llm-m05r3-review-9nx2msk_/checkout/reference/stories15M.bin -z /tmp/arm-llm-m05r3-review-9nx2msk_/checkout/reference/llama2.c/tokenizer.bin -t 0 -n 255 -i Lily and Tom went to the big forest
+EXIT=0; stdout-bytes=819
+forward calls: 255
+achieved tok/s: 2.686068
+
+SUCCESSFUL_REFERENCE_SHA256=38ea80d2b4487dfb2a1b58c1bbf5eea045d3a978c796d73a501fbfcc1546c44b
+COMMAND: aarch64-linux-gnu-gcc -c -O1 -ffreestanding -fno-stack-protector -fno-asynchronous-unwind-tables -fno-unwind-tables -mcpu=cortex-a53 -I /tmp/arm-llm-m05r3-review-9nx2msk_/checkout/tests/harness /mnt/c/.../arm-llm.s/reviews/m05_forward_count.c -o /tmp/arm-llm-m05r3-review-9nx2msk_/workload-audit/count.o
+EXIT=0; stdout-bytes=0
+
+COMMAND: aarch64-linux-gnu-as -mcpu=cortex-a53 -I /tmp/arm-llm-m05r3-review-9nx2msk_/checkout/src/asm/include --defsym MM_ACC=2 --defsym MM_UNROLL=2 --defsym MM_ROWS=1 --defsym MM_PF=0 /tmp/arm-llm-m05r3-review-9nx2msk_/checkout/tests/oracle/kernels_scalar.s -o /tmp/arm-llm-m05r3-review-9nx2msk_/workload-audit/scalar-kernels.o
+EXIT=0; stdout-bytes=0
+
+COMMAND: aarch64-linux-gnu-as -mcpu=cortex-a53 -I /tmp/arm-llm-m05r3-review-9nx2msk_/checkout/src/asm/include --defsym MM_ACC=2 --defsym MM_UNROLL=2 --defsym MM_ROWS=1 --defsym MM_PF=0 /tmp/arm-llm-m05r3-review-9nx2msk_/checkout/tests/oracle/attention_scalar.s -o /tmp/arm-llm-m05r3-review-9nx2msk_/workload-audit/scalar-attention.o
+EXIT=0; stdout-bytes=0
+
+COMMAND: aarch64-linux-gnu-as -mcpu=cortex-a53 -I /tmp/arm-llm-m05r3-review-9nx2msk_/checkout/src/asm/include --defsym MM_ACC=2 --defsym MM_UNROLL=2 --defsym MM_ROWS=1 --defsym MM_PF=0 /tmp/arm-llm-m05r3-review-9nx2msk_/checkout/bench/m5/variants/attention_neon.s -o /tmp/arm-llm-m05r3-review-9nx2msk_/workload-audit/archived-attention.o
+EXIT=0; stdout-bytes=0
+
+COMMAND: aarch64-linux-gnu-ld -static -z separate-code -z noexecstack --wrap=llm_forward --wrap=sys_exit_group /tmp/arm-llm-m05r3-review-9nx2msk_/checkout/build/obj/sys.o /tmp/arm-llm-m05r3-review-9nx2msk_/checkout/build/obj/io.o /tmp/arm-llm-m05r3-review-9nx2msk_/checkout/build/obj/str.o /tmp/arm-llm-m05r3-review-9nx2msk_/checkout/build/obj/arith.o /tmp/arm-llm-m05r3-review-9nx2msk_/checkout/build/obj/arena.o /tmp/arm-llm-m05r3-review-9nx2msk_/checkout/build/obj/mapfile.o /tmp/arm-llm-m05r3-review-9nx2msk_/checkout/build/obj/model.o /tmp/arm-llm-m05r3-review-9nx2msk_/checkout/build/obj/state.o /tmp/arm-llm-m05r3-review-9nx2msk_/checkout/build/obj/mathf.o /tmp/arm-llm-m05r3-review-9nx2msk_/checkout/build/obj/kernels.o /tmp/arm-llm-m05r3-review-9nx2msk_/checkout/build/obj/attention.o /tmp/arm-llm-m05r3-review-9nx2msk_/checkout/build/obj/rope.o /tmp/arm-llm-m05r3-review-9nx2msk_/checkout/build/obj/forward.o /tmp/arm-llm-m05r3-review-9nx2msk_/checkout/build/obj/tokenizer.o /tmp/arm-llm-m05r3-review-9nx2msk_/checkout/build/obj/sampler.o /tmp/arm-llm-m05r3-review-9nx2msk_/checkout/build/obj/generate.o /tmp/arm-llm-m05r3-review-9nx2msk_/checkout/build/obj/signal.o /tmp/arm-llm-m05r3-review-9nx2msk_/checkout/build/obj/main.o /tmp/arm-llm-m05r3-review-9nx2msk_/workload-audit/count.o -o /tmp/arm-llm-m05r3-review-9nx2msk_/workload-audit/counted-production
+EXIT=0; stdout-bytes=0
+
+COMMAND: qemu-aarch64 -cpu cortex-a53 /tmp/arm-llm-m05r3-review-9nx2msk_/workload-audit/counted-production /tmp/arm-llm-m05r3-review-9nx2msk_/checkout/reference/stories15M.bin -z /tmp/arm-llm-m05r3-review-9nx2msk_/checkout/reference/llama2.c/tokenizer.bin -t 0 -n 255 -i Lily and Tom went to the big forest
+EXIT=0; stdout-bytes=819
+achieved tok/s: 3.354213
+REVIEW_FORWARD_CALLS=255
+
+DIRECT_ENGINE_COUNT production: calls=255, stdout-sha256=38ea80d2b4487dfb2a1b58c1bbf5eea045d3a978c796d73a501fbfcc1546c44b
+COMMAND: aarch64-linux-gnu-ld -static -z separate-code -z noexecstack --wrap=llm_forward --wrap=sys_exit_group /tmp/arm-llm-m05r3-review-9nx2msk_/checkout/build/obj/sys.o /tmp/arm-llm-m05r3-review-9nx2msk_/checkout/build/obj/io.o /tmp/arm-llm-m05r3-review-9nx2msk_/checkout/build/obj/str.o /tmp/arm-llm-m05r3-review-9nx2msk_/checkout/build/obj/arith.o /tmp/arm-llm-m05r3-review-9nx2msk_/checkout/build/obj/arena.o /tmp/arm-llm-m05r3-review-9nx2msk_/checkout/build/obj/mapfile.o /tmp/arm-llm-m05r3-review-9nx2msk_/checkout/build/obj/model.o /tmp/arm-llm-m05r3-review-9nx2msk_/checkout/build/obj/state.o /tmp/arm-llm-m05r3-review-9nx2msk_/checkout/build/obj/mathf.o /tmp/arm-llm-m05r3-review-9nx2msk_/workload-audit/scalar-kernels.o /tmp/arm-llm-m05r3-review-9nx2msk_/workload-audit/scalar-attention.o /tmp/arm-llm-m05r3-review-9nx2msk_/checkout/build/obj/rope.o /tmp/arm-llm-m05r3-review-9nx2msk_/checkout/build/obj/forward.o /tmp/arm-llm-m05r3-review-9nx2msk_/checkout/build/obj/tokenizer.o /tmp/arm-llm-m05r3-review-9nx2msk_/checkout/build/obj/sampler.o /tmp/arm-llm-m05r3-review-9nx2msk_/checkout/build/obj/generate.o /tmp/arm-llm-m05r3-review-9nx2msk_/checkout/build/obj/signal.o /tmp/arm-llm-m05r3-review-9nx2msk_/checkout/build/obj/main.o /tmp/arm-llm-m05r3-review-9nx2msk_/workload-audit/count.o -o /tmp/arm-llm-m05r3-review-9nx2msk_/workload-audit/counted-scalar
+EXIT=0; stdout-bytes=0
+
+COMMAND: qemu-aarch64 -cpu cortex-a53 /tmp/arm-llm-m05r3-review-9nx2msk_/workload-audit/counted-scalar /tmp/arm-llm-m05r3-review-9nx2msk_/checkout/reference/stories15M.bin -z /tmp/arm-llm-m05r3-review-9nx2msk_/checkout/reference/llama2.c/tokenizer.bin -t 0 -n 255 -i Lily and Tom went to the big forest
+EXIT=0; stdout-bytes=819
+achieved tok/s: 2.881276
+REVIEW_FORWARD_CALLS=255
+
+DIRECT_ENGINE_COUNT scalar: calls=255, stdout-sha256=38ea80d2b4487dfb2a1b58c1bbf5eea045d3a978c796d73a501fbfcc1546c44b
+COMMAND: aarch64-linux-gnu-ld -static -z separate-code -z noexecstack --wrap=llm_forward --wrap=sys_exit_group /tmp/arm-llm-m05r3-review-9nx2msk_/checkout/build/obj/sys.o /tmp/arm-llm-m05r3-review-9nx2msk_/checkout/build/obj/io.o /tmp/arm-llm-m05r3-review-9nx2msk_/checkout/build/obj/str.o /tmp/arm-llm-m05r3-review-9nx2msk_/checkout/build/obj/arith.o /tmp/arm-llm-m05r3-review-9nx2msk_/checkout/build/obj/arena.o /tmp/arm-llm-m05r3-review-9nx2msk_/checkout/build/obj/mapfile.o /tmp/arm-llm-m05r3-review-9nx2msk_/checkout/build/obj/model.o /tmp/arm-llm-m05r3-review-9nx2msk_/checkout/build/obj/state.o /tmp/arm-llm-m05r3-review-9nx2msk_/checkout/build/obj/mathf.o /tmp/arm-llm-m05r3-review-9nx2msk_/checkout/build/obj/kernels.o /tmp/arm-llm-m05r3-review-9nx2msk_/workload-audit/archived-attention.o /tmp/arm-llm-m05r3-review-9nx2msk_/checkout/build/obj/rope.o /tmp/arm-llm-m05r3-review-9nx2msk_/checkout/build/obj/forward.o /tmp/arm-llm-m05r3-review-9nx2msk_/checkout/build/obj/tokenizer.o /tmp/arm-llm-m05r3-review-9nx2msk_/checkout/build/obj/sampler.o /tmp/arm-llm-m05r3-review-9nx2msk_/checkout/build/obj/generate.o /tmp/arm-llm-m05r3-review-9nx2msk_/checkout/build/obj/signal.o /tmp/arm-llm-m05r3-review-9nx2msk_/checkout/build/obj/main.o /tmp/arm-llm-m05r3-review-9nx2msk_/workload-audit/count.o -o /tmp/arm-llm-m05r3-review-9nx2msk_/workload-audit/counted-archived-attention
+EXIT=0; stdout-bytes=0
+
+COMMAND: qemu-aarch64 -cpu cortex-a53 /tmp/arm-llm-m05r3-review-9nx2msk_/workload-audit/counted-archived-attention /tmp/arm-llm-m05r3-review-9nx2msk_/checkout/reference/stories15M.bin -z /tmp/arm-llm-m05r3-review-9nx2msk_/checkout/reference/llama2.c/tokenizer.bin -t 0 -n 255 -i Lily and Tom went to the big forest
+EXIT=0; stdout-bytes=819
+achieved tok/s: 3.343763
+REVIEW_FORWARD_CALLS=255
+
+DIRECT_ENGINE_COUNT archived-attention: calls=255, stdout-sha256=38ea80d2b4487dfb2a1b58c1bbf5eea045d3a978c796d73a501fbfcc1546c44b
+PASS every recorded new Pi output matches the independently successful reference; all three engine builds directly execute 255 calls
+M05R3 WORKLOAD AUDIT COMPLETED

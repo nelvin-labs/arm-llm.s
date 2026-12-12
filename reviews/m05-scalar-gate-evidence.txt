@@ -1,0 +1,70 @@
+COMMAND: make -s scalar QEMU=/tmp/arm-llm-m05-review-chkqgm1n/scalar-gate-probe/qemu-control; KTEST_QUICK=1; FAIL_SCALAR=0
+MAKE_EXIT=0
+scalar oracles identical to the approved Milestone 4 kernels (a7a12af)
+build: scalar reference
+math functions (quick mode)
+  expf: 65536 inputs (every 65537th float bit pattern), max 0 ulp vs (float)glibc exp((double)x), 0 disagreements
+  exp (double): 250000 inputs on [-745.2, 709.79], max 1 ulp vs glibc exp
+  sincos: 60000 inputs on |x| < 2^20 (incl. near k*pi/2), max abs error 1.11e-16 vs glibc sin/cos
+  rope stories15M (hs 48, ctx 256)      12288 entries: max |err| vs binary128 2.98e-08 (1.00 of bound); vs run.c 9.54e-06 (0.26 of bound)
+  rope rope_hs150.bin (hs 150, ctx 112)     16800 entries: max |err| vs binary128 2.98e-08 (1.00 of bound); vs run.c 7.21e-06 (0.28 of bound)
+  rope hs 128, ctx 4096 (Llama-2)      524288 entries: max |err| vs binary128 2.98e-08 (1.00 of bound); vs run.c 0.000239 (0.22 of bound)
+kernels
+  guarded matmul: 1306 cases (x, w, xout against PROT_NONE pages, end- and start-flush), 0 bad
+  guarded attention: 80 cases (q, K/V cache, att, xb against PROT_NONE pages), 0 bad
+forward pass
+  forward valid_gqa_unshared.bin  16 positions: logits bit-identical to the exact model at 16/16, KV at 16/16; argmax mismatches vs run.c 0
+    max |err| vs double oracle   logits: asm 1.75e-05 run.c 2.19e-05 (|max| 9.27)   KV: asm 1.21e-05 run.c 1.28e-05   att: asm 9.45e-06 run.c 9.03e-06
+    per-position checks: 16 logit vectors, 64 KV rows, 128 attention rows; 0 non-finite values
+    largest local relative error (err/max|value|), asm vs run.c:  logits 3.1e-06 / 3.6e-06   KV 1.8e-06 / 1.8e-06   att 1.7e-05 / 1.6e-05   (floor 2^-16 = 1.5e-05)
+    vs scalar engine: max |err| vs double  logits 1.75e-05 / 1.75e-05   KV 1.21e-05 / 1.21e-05   att 9.45e-06 / 9.45e-06  (this build / scalar);  argmax differences 0 (unexplained 0)
+  forward valid_mqa_shared.bin   8 positions: logits bit-identical to the exact model at 8/8, KV at 8/8; argmax mismatches vs run.c 0
+    max |err| vs double oracle   logits: asm 2.57e-06 run.c 3.03e-06 (|max| 5.6)   KV: asm 5.46e-07 run.c 5.46e-07   att: asm 3.25e-07 run.c 3.25e-07
+    per-position checks: 8 logit vectors, 16 KV rows, 32 attention rows; 0 non-finite values
+    largest local relative error (err/max|value|), asm vs run.c:  logits 1.1e-06 / 1e-06   KV 3e-07 / 3e-07   att 5.4e-07 / 5.1e-07   (floor 2^-16 = 1.5e-05)
+    vs scalar engine: max |err| vs double  logits 2.57e-06 / 2.57e-06   KV 5.46e-07 / 5.46e-07   att 3.25e-07 / 3.25e-07  (this build / scalar);  argmax differences 0 (unexplained 0)
+  forward stories15M        16 positions: logits bit-identical to the exact model at 16/16, KV at 16/16; argmax mismatches vs run.c 0
+    max |err| vs double oracle   logits: asm 3.65e-05 run.c 3.45e-05 (|max| 25.4)   KV: asm 8.2e-06 run.c 1.11e-05   att: asm 1.11e-06 run.c 6.66e-07
+    per-position checks: 16 logit vectors, 192 KV rows, 96 attention rows; 0 non-finite values
+    largest local relative error (err/max|value|), asm vs run.c:  logits 2.8e-06 / 2.8e-06   KV 2.9e-06 / 2e-06   att 2e-06 / 2.3e-06   (floor 2^-16 = 1.5e-05)
+    vs scalar engine: max |err| vs double  logits 3.65e-05 / 3.65e-05   KV 8.2e-06 / 8.2e-06   att 1.11e-06 / 1.11e-06  (this build / scalar);  argmax differences 0 (unexplained 0)
+kernel tests: 471 passed, 0 failed, 204 ABI-checked calls into assembly
+scalar CLI reproduces the pinned reference fixture byte for byte
+
+COMMAND: make -s scalar QEMU=/tmp/arm-llm-m05-review-chkqgm1n/scalar-gate-probe/qemu-control; KTEST_QUICK=1; FAIL_SCALAR=1
+MAKE_EXIT=0
+scalar oracles identical to the approved Milestone 4 kernels (a7a12af)
+build: scalar reference
+math functions (quick mode)
+  expf: 65536 inputs (every 65537th float bit pattern), max 0 ulp vs (float)glibc exp((double)x), 0 disagreements
+  exp (double): 250000 inputs on [-745.2, 709.79], max 1 ulp vs glibc exp
+  sincos: 60000 inputs on |x| < 2^20 (incl. near k*pi/2), max abs error 1.11e-16 vs glibc sin/cos
+  rope stories15M (hs 48, ctx 256)      12288 entries: max |err| vs binary128 2.98e-08 (1.00 of bound); vs run.c 9.54e-06 (0.26 of bound)
+  rope rope_hs150.bin (hs 150, ctx 112)     16800 entries: max |err| vs binary128 2.98e-08 (1.00 of bound); vs run.c 7.21e-06 (0.28 of bound)
+  rope hs 128, ctx 4096 (Llama-2)      524288 entries: max |err| vs binary128 2.98e-08 (1.00 of bound); vs run.c 0.000239 (0.22 of bound)
+kernels
+  guarded matmul: 1306 cases (x, w, xout against PROT_NONE pages, end- and start-flush), 0 bad
+  guarded attention: 80 cases (q, K/V cache, att, xb against PROT_NONE pages), 0 bad
+forward pass
+  forward valid_gqa_unshared.bin  16 positions: logits bit-identical to the exact model at 16/16, KV at 16/16; argmax mismatches vs run.c 0
+    max |err| vs double oracle   logits: asm 1.75e-05 run.c 2.19e-05 (|max| 9.27)   KV: asm 1.21e-05 run.c 1.28e-05   att: asm 9.45e-06 run.c 9.03e-06
+    per-position checks: 16 logit vectors, 64 KV rows, 128 attention rows; 0 non-finite values
+    largest local relative error (err/max|value|), asm vs run.c:  logits 3.1e-06 / 3.6e-06   KV 1.8e-06 / 1.8e-06   att 1.7e-05 / 1.6e-05   (floor 2^-16 = 1.5e-05)
+    vs scalar engine: max |err| vs double  logits 1.75e-05 / 1.75e-05   KV 1.21e-05 / 1.21e-05   att 9.45e-06 / 9.45e-06  (this build / scalar);  argmax differences 0 (unexplained 0)
+  forward valid_mqa_shared.bin   8 positions: logits bit-identical to the exact model at 8/8, KV at 8/8; argmax mismatches vs run.c 0
+    max |err| vs double oracle   logits: asm 2.57e-06 run.c 3.03e-06 (|max| 5.6)   KV: asm 5.46e-07 run.c 5.46e-07   att: asm 3.25e-07 run.c 3.25e-07
+    per-position checks: 8 logit vectors, 16 KV rows, 32 attention rows; 0 non-finite values
+    largest local relative error (err/max|value|), asm vs run.c:  logits 1.1e-06 / 1e-06   KV 3e-07 / 3e-07   att 5.4e-07 / 5.1e-07   (floor 2^-16 = 1.5e-05)
+    vs scalar engine: max |err| vs double  logits 2.57e-06 / 2.57e-06   KV 5.46e-07 / 5.46e-07   att 3.25e-07 / 3.25e-07  (this build / scalar);  argmax differences 0 (unexplained 0)
+  forward stories15M        16 positions: logits bit-identical to the exact model at 16/16, KV at 16/16; argmax mismatches vs run.c 0
+    max |err| vs double oracle   logits: asm 3.65e-05 run.c 3.45e-05 (|max| 25.4)   KV: asm 8.2e-06 run.c 1.11e-05   att: asm 1.11e-06 run.c 6.66e-07
+    per-position checks: 16 logit vectors, 192 KV rows, 96 attention rows; 0 non-finite values
+    largest local relative error (err/max|value|), asm vs run.c:  logits 2.8e-06 / 2.8e-06   KV 2.9e-06 / 2e-06   att 2e-06 / 2.3e-06   (floor 2^-16 = 1.5e-05)
+    vs scalar engine: max |err| vs double  logits 3.65e-05 / 3.65e-05   KV 8.2e-06 / 8.2e-06   att 1.11e-06 / 1.11e-06  (this build / scalar);  argmax differences 0 (unexplained 0)
+kernel tests: 471 passed, 0 failed, 204 ABI-checked calls into assembly
+scalar CLI reproduces the pinned reference fixture byte for byte
+
+fixture emitted, controlled emulator exit 37
+
+VERIFIED: make scalar accepts correct fixture bytes followed by emulator exit 37
+M05 SCALAR GATE PROBE COMPLETED

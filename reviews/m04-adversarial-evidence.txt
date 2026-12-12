@@ -1,0 +1,30 @@
+COMMAND: aarch64-linux-gnu-gcc -static -O1 -g -Wall -Wextra -Werror -mcpu=cortex-a53 -I /tmp/arm-llm-m04-review-arwlj9us/checkout/tests/harness /mnt/c/.../arm-llm.s/reviews/m04_signal_probe.c /tmp/arm-llm-m04-review-arwlj9us/checkout/tests/harness/abi_probe.s /tmp/arm-llm-m04-review-arwlj9us/checkout/build/obj/arena.o /tmp/arm-llm-m04-review-arwlj9us/checkout/build/obj/arith.o /tmp/arm-llm-m04-review-arwlj9us/checkout/build/obj/attention.o /tmp/arm-llm-m04-review-arwlj9us/checkout/build/obj/forward.o /tmp/arm-llm-m04-review-arwlj9us/checkout/build/obj/generate.o /tmp/arm-llm-m04-review-arwlj9us/checkout/build/obj/io.o /tmp/arm-llm-m04-review-arwlj9us/checkout/build/obj/kernels.o /tmp/arm-llm-m04-review-arwlj9us/checkout/build/obj/mapfile.o /tmp/arm-llm-m04-review-arwlj9us/checkout/build/obj/mathf.o /tmp/arm-llm-m04-review-arwlj9us/checkout/build/obj/model.o /tmp/arm-llm-m04-review-arwlj9us/checkout/build/obj/rope.o /tmp/arm-llm-m04-review-arwlj9us/checkout/build/obj/sampler.o /tmp/arm-llm-m04-review-arwlj9us/checkout/build/obj/signal.o /tmp/arm-llm-m04-review-arwlj9us/checkout/build/obj/state.o /tmp/arm-llm-m04-review-arwlj9us/checkout/build/obj/str.o /tmp/arm-llm-m04-review-arwlj9us/checkout/build/obj/sys.o /tmp/arm-llm-m04-review-arwlj9us/checkout/build/obj/tokenizer.o -o /tmp/arm-llm-m04-review-arwlj9us/extra/signal_probe
+EXIT=0
+COMMAND: qemu-aarch64 -cpu cortex-a53 /tmp/arm-llm-m04-review-arwlj9us/extra/signal_probe
+no-policy: init=not-called SIGBUS-blocked-after-init=0 ABI=preserved
+no-policy: exit=-1 signal=7 watchdog-timeout=0 exact-diagnostic=0 stderr=qemu: uncaught target signal 7 (Bus error) - core dumped
+
+normal-policy: init=OK SIGBUS-blocked-after-init=0 ABI=preserved
+normal-policy: exit=1 signal=0 watchdog-timeout=0 exact-diagnostic=1 stderr=arm-llm: error: bus error (SIGBUS): a mapped model or tokenizer file was truncated or became unreadable while in use
+
+blocked-before-init: init=OK SIGBUS-blocked-after-init=1 ABI=preserved
+blocked-before-init: exit=-1 signal=9 watchdog-timeout=1 exact-diagnostic=0 stderr=<empty>
+unblock-after-init: init=OK SIGBUS-blocked-after-init=1 ABI=preserved
+unblock-after-init: exit=1 signal=0 watchdog-timeout=0 exact-diagnostic=1 stderr=arm-llm: error: bus error (SIGBUS): a mapped model or tokenizer file was truncated or became unreadable while in use
+
+BLOCKED_SIGBUS_POLICY_VIOLATION=1
+EXIT=1
+COMMAND: aarch64-linux-gnu-gcc -static -O1 -g -Wall -Wextra -Werror -mcpu=cortex-a53 -I /tmp/arm-llm-m04-review-arwlj9us/checkout/tests/harness /mnt/c/.../arm-llm.s/reviews/m04_syscall_probe.c /tmp/arm-llm-m04-review-arwlj9us/checkout/tests/harness/abi_probe.s /tmp/arm-llm-m04-review-arwlj9us/checkout/build/obj/arena.o /tmp/arm-llm-m04-review-arwlj9us/checkout/build/obj/arith.o /tmp/arm-llm-m04-review-arwlj9us/checkout/build/obj/attention.o /tmp/arm-llm-m04-review-arwlj9us/checkout/build/obj/forward.o /tmp/arm-llm-m04-review-arwlj9us/checkout/build/obj/generate.o /tmp/arm-llm-m04-review-arwlj9us/checkout/build/obj/io.o /tmp/arm-llm-m04-review-arwlj9us/checkout/build/obj/kernels.o /tmp/arm-llm-m04-review-arwlj9us/checkout/build/obj/mapfile.o /tmp/arm-llm-m04-review-arwlj9us/checkout/build/obj/mathf.o /tmp/arm-llm-m04-review-arwlj9us/checkout/build/obj/model.o /tmp/arm-llm-m04-review-arwlj9us/checkout/build/obj/rope.o /tmp/arm-llm-m04-review-arwlj9us/checkout/build/obj/sampler.o /tmp/arm-llm-m04-review-arwlj9us/checkout/build/obj/signal.o /tmp/arm-llm-m04-review-arwlj9us/checkout/build/obj/state.o /tmp/arm-llm-m04-review-arwlj9us/checkout/build/obj/str.o /tmp/arm-llm-m04-review-arwlj9us/checkout/build/obj/sys.o /tmp/arm-llm-m04-review-arwlj9us/checkout/build/obj/tokenizer.o -Wl,--wrap=sys_rt_sigaction -o /tmp/arm-llm-m04-review-arwlj9us/extra/syscall_probe
+EXIT=0
+COMMAND: qemu-aarch64 -cpu cortex-a53 /tmp/arm-llm-m04-review-arwlj9us/extra/syscall_probe
+rt_sigaction fail-at=0: status=0 errno=0 calls=2 argument/layout/alignment-errors=0 ABI-mask=0 SIGINT-still-ignored=1 PASS
+rt_sigaction fail-at=1: status=26 errno=13 calls=1 argument/layout/alignment-errors=0 ABI-mask=0 SIGINT-still-ignored=1 PASS
+rt_sigaction fail-at=2: status=26 errno=13 calls=2 argument/layout/alignment-errors=0 ABI-mask=0 SIGINT-still-ignored=1 PASS
+SYSCALL_BOUNDARY_FAILURES=0
+EXIT=0
+COMMAND: aarch64-linux-gnu-gcc -static -O1 -g -Wall -Wextra -Werror -mcpu=cortex-a53 -I /tmp/arm-llm-m04-review-arwlj9us/checkout/tests/harness /mnt/c/.../arm-llm.s/reviews/m04_poll_probe.c /tmp/arm-llm-m04-review-arwlj9us/checkout/tests/harness/abi_probe.s /tmp/arm-llm-m04-review-arwlj9us/checkout/build/obj/arena.o /tmp/arm-llm-m04-review-arwlj9us/checkout/build/obj/arith.o /tmp/arm-llm-m04-review-arwlj9us/checkout/build/obj/attention.o /tmp/arm-llm-m04-review-arwlj9us/checkout/build/obj/forward.o /tmp/arm-llm-m04-review-arwlj9us/checkout/build/obj/generate.o /tmp/arm-llm-m04-review-arwlj9us/checkout/build/obj/io.o /tmp/arm-llm-m04-review-arwlj9us/checkout/build/obj/kernels.o /tmp/arm-llm-m04-review-arwlj9us/checkout/build/obj/mapfile.o /tmp/arm-llm-m04-review-arwlj9us/checkout/build/obj/mathf.o /tmp/arm-llm-m04-review-arwlj9us/checkout/build/obj/model.o /tmp/arm-llm-m04-review-arwlj9us/checkout/build/obj/rope.o /tmp/arm-llm-m04-review-arwlj9us/checkout/build/obj/sampler.o /tmp/arm-llm-m04-review-arwlj9us/checkout/build/obj/signal.o /tmp/arm-llm-m04-review-arwlj9us/checkout/build/obj/state.o /tmp/arm-llm-m04-review-arwlj9us/checkout/build/obj/str.o /tmp/arm-llm-m04-review-arwlj9us/checkout/build/obj/sys.o /tmp/arm-llm-m04-review-arwlj9us/checkout/build/obj/tokenizer.o -Wl,--wrap=sys_write,--wrap=sys_ppoll -o /tmp/arm-llm-m04-review-arwlj9us/extra/poll_probe
+EXIT=0
+COMMAND: qemu-aarch64 -cpu cortex-a53 /tmp/arm-llm-m04-review-arwlj9us/extra/poll_probe
+full nonblocking pipe, delayed reader disconnect: result=-32 writes=2 EAGAIN=1 ppoll=1 revents=0x8 layout/alignment-errors=0 ABI=preserved PASS
+EXIT=0
+M04 ADVERSARIAL CHECKS COMPLETED

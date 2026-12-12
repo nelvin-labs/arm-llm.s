@@ -1,0 +1,3 @@
+# Sources are built/run inside WSL; CRLF breaks bash scripts and make recipes.
+* text=auto eol=lf
+*.bin binary

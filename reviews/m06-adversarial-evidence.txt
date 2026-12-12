@@ -1,0 +1,37 @@
+$ python3 reviews/m06-independent-audit.py
+TRACE independent checks: 120 traces; overhead range pct -0.247737640439852 0.06562100972312952
+PHASE independent comparisons: 24 published phase-table and 24 per-position rows match
+ACTUAL: 432 rows; raw stderr/time/perf-set/flag discrepancies = 0 []
+RATES warm w1 {'c-acc': 16.505109, 'c-fast': 32.8210495, 'asm-scalar': 16.416780000000003, 'asm-neon': 35.5092765} neon/O2 2.151411208493079 neon/Ofast 1.0819055770900927
+RATES warm w2 {'c-acc': 15.565156, 'c-fast': 30.956734, 'asm-scalar': 15.563613, 'asm-neon': 31.7586845} neon/O2 2.040370459505835 neon/Ofast 1.0259055267264305
+RATES warm w3 {'c-acc': 15.584256, 'c-fast': 31.0229005, 'asm-scalar': 15.592413, 'asm-neon': 31.834623999999998} neon/O2 2.0427426243511397 neon/Ofast 1.0261653000498776
+RATES cold w1 {'c-acc': 16.505109, 'c-fast': 32.829599, 'asm-scalar': 16.41006, 'asm-neon': 35.516403499999996} neon/O2 2.151843014184274 neon/Ofast 1.0818409173989605
+RATES cold w2 {'c-acc': 15.570881499999999, 'c-fast': 30.968057, 'asm-scalar': 15.56551, 'asm-neon': 31.760848} neon/O2 2.0397591491528595 neon/Ofast 1.0256002822521284
+RATES cold w3 {'c-acc': 15.5876035, 'c-fast': 31.0229005, 'asm-scalar': 15.590688499999999, 'asm-neon': 31.830835} neon/O2 2.0420608594515506 neon/Ofast 1.0260431644681323
+PROBE control ACCEPTED [] nonfinite_output= False
+PROBE throttled_but_marked_ok ACCEPTED [] nonfinite_output= False
+PROBE clock_changed_but_marked_ok ACCEPTED [] nonfinite_output= False
+PROBE infinite_rate ACCEPTED [] nonfinite_output= True
+PROBE nan_wall_time ACCEPTED [] nonfinite_output= True
+PROBE negative_RSS ACCEPTED [] nonfinite_output= False
+PROBE nan_temperature ACCEPTED [] nonfinite_output= True
+PROBE missing_perf_event_all_runs ACCEPTED [] nonfinite_output= False
+PROBE duplicate_perf_cycles ACCEPTED [] nonfinite_output= False
+TRACE sample-index-999: IndexError list index out of range
+EXIT=0
+$ bash reviews/m06-board-probes.sh
+PROBE restore-failure: exit=0 governor=performance complete_csv=yes
+done: cell restore (run, warm), 1 rounds x 1 builds, governor restored to ondemand
+simulated restore failure
+PROBE date-failure: exit=0 complete_csv=yes
+datefail,run,warm,1,a,1400000000,1400000000,40.0,40.0,0x0,0x0,0,12.500000,0.0000,63000,0,900,2.40,0.05,99,1,3,20faf1037defed09134b3c4379633e7638ec7d99f31bdabc6ae5e215eaa27f44,ok
+PROBE date-failure-summary: exit=0
+a              8   12.500 [ 12.500- 12.500]  0.00%          0.000     61.52        0      900   2.400     99
+PROBE failed-remote-process-check: start_exit=0
+simulated SSH transport failure (255)
+started s1 on pi; progress: pi_m6_run.sh status s1
+EXIT=0
+$ python3 reviews/m06-qemu-probes.py
+PROBE qemu-check healthy: exit=0 malformed-output-rows=0 claimed-pass=True
+PROBE qemu-check sha-failure: exit=0 malformed-output-rows=12 claimed-pass=True
+EXIT=0

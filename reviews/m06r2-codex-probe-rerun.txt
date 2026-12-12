@@ -1,0 +1,72 @@
+== m06-independent-audit.py
+TRACE independent checks: 120 traces; overhead range pct -0.247737640439852 0.06562100972312952
+PHASE independent comparisons: 24 published phase-table and 24 per-position rows match
+ACTUAL: 432 rows; raw stderr/time/perf-set/flag discrepancies = 0 []
+RATES warm w1 {'c-acc': 16.505109, 'c-fast': 32.8210495, 'asm-scalar': 16.416780000000003, 'asm-neon': 35.5092765} neon/O2 2.151411208493079 neon/Ofast 1.0819055770900927
+RATES warm w2 {'c-acc': 15.565156, 'c-fast': 30.956734, 'asm-scalar': 15.563613, 'asm-neon': 31.7586845} neon/O2 2.040370459505835 neon/Ofast 1.0259055267264305
+RATES warm w3 {'c-acc': 15.584256, 'c-fast': 31.0229005, 'asm-scalar': 15.592413, 'asm-neon': 31.834623999999998} neon/O2 2.0427426243511397 neon/Ofast 1.0261653000498776
+RATES cold w1 {'c-acc': 16.505109, 'c-fast': 32.829599, 'asm-scalar': 16.41006, 'asm-neon': 35.516403499999996} neon/O2 2.151843014184274 neon/Ofast 1.0818409173989605
+RATES cold w2 {'c-acc': 15.570881499999999, 'c-fast': 30.968057, 'asm-scalar': 15.56551, 'asm-neon': 31.760848} neon/O2 2.0397591491528595 neon/Ofast 1.0256002822521284
+RATES cold w3 {'c-acc': 15.5876035, 'c-fast': 31.0229005, 'asm-scalar': 15.590688499999999, 'asm-neon': 31.830835} neon/O2 2.0420608594515506 neon/Ofast 1.0260431644681323
+PROBE control REFUSED ['p: c-acc round 1: duplicate perf event armv8_cortex_a53/l1d_cache_refill/u', 'p: asm-neon round 1: duplicate perf event armv8_cortex_a53/l1d_cache_refill/u'] nonfinite_output= False
+PROBE throttled_but_marked_ok REFUSED ['a: c-acc round 1: flag "ok" does not match its probes (expected "throttled=0x1/0x1")', 'p: c-acc round 1: duplicate perf event armv8_cortex_a53/l1d_cache_refill/u'] nonfinite_output= False
+PROBE clock_changed_but_marked_ok REFUSED ['a: c-acc round 1: flag "ok" does not match its probes (expected "clock-changed;clock-not-nominal")', 'p: c-acc round 1: duplicate perf event armv8_cortex_a53/l1d_cache_refill/u'] nonfinite_output= False
+PROBE infinite_rate REFUSED ['a: c-acc round 1 has no valid rate or time record', 'a: asm-neon round 1 has no valid rate or time record'] nonfinite_output= False
+PROBE nan_wall_time REFUSED ["a: non-numeric or impossible field in ['a', 'run', 'warm', '1', 'c-acc', '1400000000', '1400000000', '45.0', '47.0', '0x0', '0x0', '0', '15.01', 'nan', '63000', '0', '900', '2.4', '0.05', '99', '1', '3', 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'ok']", "a: non-numeric or impossible field in ['a', 'run', 'warm', '1', 'asm-neon', '1400000000', '1400000000', '45.0', '47.0', '0x0', '0x0', '0', '30.01', 'nan', '63000', '0', '900', '2.4', '0.05', '99', '1', '3', 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'ok']"] nonfinite_output= False
+PROBE negative_RSS REFUSED ['a: c-acc round 1 has no valid rate or time record', 'a: asm-neon round 1 has no valid rate or time record'] nonfinite_output= False
+PROBE nan_temperature REFUSED ["a: non-numeric or impossible field in ['a', 'run', 'warm', '1', 'c-acc', '1400000000', '1400000000', 'nan', '47.0', '0x0', '0x0', '0', '15.01', '2.5', '63000', '0', '900', '2.4', '0.05', '99', '1', '3', 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'ok']", "a: non-numeric or impossible field in ['a', 'run', 'warm', '1', 'asm-neon', '1400000000', '1400000000', 'nan', '47.0', '0x0', '0x0', '0', '30.01', '2.5', '63000', '0', '900', '2.4', '0.05', '99', '1', '3', 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'ok']"] nonfinite_output= False
+PROBE missing_perf_event_all_runs REFUSED ['p: c-acc round 1: duplicate perf event armv8_cortex_a53/l1d_cache_refill/u', 'p: asm-neon round 1: duplicate perf event armv8_cortex_a53/l1d_cache_refill/u'] nonfinite_output= False
+PROBE duplicate_perf_cycles REFUSED ['p: c-acc round 1: duplicate perf event armv8_cortex_a53/l1d_cache_refill/u', 'p: asm-neon round 1: duplicate perf event armv8_cortex_a53/l1d_cache_refill/u'] nonfinite_output= False
+TRACE sample-index-999: TraceError first sampling call after 999 forwards, outside 1..6
+rc=True
+== m06-board-probes.sh
+PROBE restore-failure: exit=1 governor=performance complete_csv=no
+simulated restore failure
+pi_m6_bench.sh: restoring the governor to ondemand failed
+PROBE date-failure: exit=1 complete_csv=no
+tail: cannot open '/tmp/tmp.lg7xxHe8bi/tools-date-fail/home/m6/out/datefail.csv' for reading: No such file or directory
+PROBE date-failure-summary: exit=1
+PROBE failed-remote-process-check: start_exit=1
+simulated SSH transport failure (255)
+pi_m6_run.sh: cannot tell whether a session is running (status 255); nothing launched
+rc=True
+== m06-qemu-probes.py
+PROBE qemu-check healthy: exit=0 malformed-output-rows=0 claimed-pass=True
+PROBE qemu-check sha-failure: exit=1 malformed-output-rows=0 claimed-pass=False
+Traceback (most recent call last):
+  File "/mnt/c/.../arm-llm.s/reviews/m06-qemu-probes.py", line 24, in <module>
+    assert r.returncode==0 and bad==(12 if broken else 0),r.stdout
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: m6_trace self-test passed (a valid trace parsed; 17 defective traces rejected)
+simulated-sha-failure
+FAIL: w1: hashing the c-acc stdout failed
+simulated-sha-failure
+FAIL: w1: hashing the c-fast stdout failed
+simulated-sha-failure
+FAIL: w1: hashing the asm-scalar stdout failed
+simulated-sha-failure
+FAIL: w1: hashing the asm-neon stdout failed
+  w1: asm-neon stdout equals asm-scalar and c-acc
+  w1: c-fast stdout equals c-acc
+simulated-sha-failure
+FAIL: w2: hashing the c-acc stdout failed
+simulated-sha-failure
+FAIL: w2: hashing the c-fast stdout failed
+simulated-sha-failure
+FAIL: w2: hashing the asm-scalar stdout failed
+simulated-sha-failure
+FAIL: w2: hashing the asm-neon stdout failed
+  w2: asm-neon stdout equals asm-scalar and c-acc
+  w2: c-fast stdout equals c-acc
+simulated-sha-failure
+FAIL: w3: hashing the c-acc stdout failed
+simulated-sha-failure
+FAIL: w3: hashing the c-fast stdout failed
+simulated-sha-failure
+FAIL: w3: hashing the asm-scalar stdout failed
+simulated-sha-failure
+FAIL: w3: hashing the asm-neon stdout failed
+  w3: asm-neon stdout equals asm-scalar and c-acc
+  w3: c-fast stdout equals c-acc
+
+rc=True

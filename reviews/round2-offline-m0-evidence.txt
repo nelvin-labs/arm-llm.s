@@ -1,0 +1,20 @@
+REVIEWED_COMMIT=e2260a55312394d210aed23583430ac76a130200
+CONTROL=/tmp/arm-llm-round2-mlb84zgs/m0-controls-23q_w1xm
+OFFLINE: reuse checksum-verified candidate model; positive network download skipped
+PASS: control model hash verified; no partial file
+COMMAND: git clone --quiet --no-hardlinks /tmp/arm-llm-round2-mlb84zgs/checkout/reference/llama2.c /tmp/arm-llm-round2-mlb84zgs/m0-controls-23q_w1xm/reference/llama2.c
+EXIT=0
+COMMAND: bash tools/reference_fixture.sh
+reference fixture verified: inputs pinned, greedy stdout identical (32680de023a55d9eda57ec35c0a134eac7907285edf9b83827a946e2afaadfb5)
+EXIT=0
+PASS: reference verification works without pre-existing build directory and preserves golden stdout
+COMMAND: bash tools/reference_fixture.sh
+REFERENCE FIXTURE FAILED: tokenizer.bin SHA-256 mismatch
+EXIT=1
+COMMAND: git checkout --quiet --detach 2eb7430e1a5ea8c6ac2b0a70d55b869b1b14fc20
+EXIT=0
+COMMAND: bash tools/reference_fixture.sh
+REFERENCE FIXTURE FAILED: reference/llama2.c is at 2eb7430e1a5ea8c6ac2b0a70d55b869b1b14fc20, expected pinned 350e04fe35433e6d2941dce5a1f53308f87058eb
+EXIT=1
+PASS: changed tokenizer and unpinned reference HEAD both rejected
+M0 ROUND-2 POSITIVE/NEGATIVE CONTROLS COMPLETED

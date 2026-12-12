@@ -1,0 +1,7 @@
+A: m4scalar = /tmp/m5stage/arm-llm-m4 (d68a983d702f61bc)
+B: m5neon = /tmp/m5stage/arm-llm-m5 (4dfcd6d55a7a69ae)
+10 pairs, 255 steps, prompt "Once upon a time", greedy
+      m4scalar: n=10  median   15.719 tok/s  min   15.663  max   15.734  spread 0.45 %  stdout aed31b5dccc5
+        m5neon: n=10  median   32.342 tok/s  min   32.312  max   32.370  spread 0.18 %  stdout aed31b5dccc5
+m5neon vs m4scalar: median +105.75 %, 10/10 pairs favour m5neon; 0 flagged runs; temperature 47.2-53.2 C
+keep rule: KEEP m5neon

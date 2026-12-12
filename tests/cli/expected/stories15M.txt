@@ -1,0 +1,5 @@
+arm-llm: model ok
+  dim=288 hidden_dim=768 n_layers=6 n_heads=6 n_kv_heads=6 vocab_size=32000 seq_len=256
+  head_size=48 kv_dim=288 shared_classifier=1
+  file_bytes=60816028
+  context=256 kv_cache_bytes=3538944 state_bytes=3732992

@@ -1,0 +1,16 @@
+PASS M00: exact candidate/verdict, round-3 canonical copy, earlier reports, local links
+PASS M01: exact candidate/verdict, round-3 canonical copy, earlier reports, local links
+PASS completed evidence: round3-candidate-evidence.txt
+PASS completed evidence: round3-adversarial-evidence.txt
+PASS completed evidence: round3-contract-evidence.txt
+PASS completed evidence: round3-fix-experiment-evidence.txt
+PASS Python syntax: round3_adversarial.py
+PASS Python syntax: round3_check_reports.py
+PASS Python syntax: round3_contract_controls.py
+PASS Python syntax: round3_fix_experiment.py
+PASS Python syntax: round3_validate.py
+GNU assembler (GNU Binutils for Ubuntu) 2.42
+GNU ld (GNU Binutils for Ubuntu) 2.42
+aarch64-linux-gnu-gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+qemu-aarch64 version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)
+ROUND 3 REPORT VALIDATION COMPLETED

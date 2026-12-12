@@ -1,0 +1,56 @@
+10:10:02 session start: full1.sched
+10:10:02 start w1-warm
+done: cell w1-warm (run, warm), 10 rounds x 4 builds, governor restored to ondemand
+10:13:18 done w1-warm
+10:13:18 start w2-warm
+done: cell w2-warm (run, warm), 10 rounds x 4 builds, governor restored to ondemand
+10:30:33 done w2-warm
+10:30:33 start w3-warm
+done: cell w3-warm (run, warm), 10 rounds x 4 builds, governor restored to ondemand
+10:47:17 done w3-warm
+10:47:17 start w1-cold
+done: cell w1-cold (run, cold), 10 rounds x 4 builds, governor restored to ondemand
+10:54:53 done w1-cold
+10:54:53 start w2-cold
+done: cell w2-cold (run, cold), 10 rounds x 4 builds, governor restored to ondemand
+11:11:49 done w2-cold
+11:11:49 start w3-cold
+done: cell w3-cold (run, cold), 10 rounds x 4 builds, governor restored to ondemand
+11:49:27 done w3-cold
+11:49:27 start t-w1-warm
+done: cell t-w1-warm (run, warm), 5 rounds x 4 builds, governor restored to ondemand
+12:02:54 done t-w1-warm
+12:02:54 start t-w2-warm
+done: cell t-w2-warm (run, warm), 5 rounds x 4 builds, governor restored to ondemand
+12:33:48 done t-w2-warm
+12:33:48 start t-w3-warm
+done: cell t-w3-warm (run, warm), 5 rounds x 4 builds, governor restored to ondemand
+13:06:54 done t-w3-warm
+13:06:54 start t-w1-cold
+done: cell t-w1-cold (run, cold), 5 rounds x 4 builds, governor restored to ondemand
+13:18:47 done t-w1-cold
+13:18:47 start t-w2-cold
+done: cell t-w2-cold (run, cold), 5 rounds x 4 builds, governor restored to ondemand
+13:47:00 done t-w2-cold
+13:47:00 start t-w3-cold
+done: cell t-w3-cold (run, cold), 5 rounds x 4 builds, governor restored to ondemand
+14:13:55 done t-w3-cold
+14:13:55 start p1-w1
+done: cell p1-w1 (perf:G1, warm), 3 rounds x 4 builds, governor restored to ondemand
+14:20:14 done p1-w1
+14:20:14 start p2-w1
+done: cell p2-w1 (perf:G2, warm), 3 rounds x 4 builds, governor restored to ondemand
+14:25:41 done p2-w1
+14:25:41 start p1-w2
+done: cell p1-w2 (perf:G1, warm), 3 rounds x 4 builds, governor restored to ondemand
+14:40:09 done p1-w2
+14:40:09 start p2-w2
+done: cell p2-w2 (perf:G2, warm), 3 rounds x 4 builds, governor restored to ondemand
+14:55:58 done p2-w2
+14:55:58 start p1-w3
+done: cell p1-w3 (perf:G1, warm), 3 rounds x 4 builds, governor restored to ondemand
+15:11:48 done p1-w3
+15:11:48 start p2-w3
+done: cell p2-w3 (perf:G2, warm), 3 rounds x 4 builds, governor restored to ondemand
+15:26:32 done p2-w3
+15:26:32 session complete

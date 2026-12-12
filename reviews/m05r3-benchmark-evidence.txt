@@ -1,0 +1,30 @@
+Recomputation of repository-supplied hardware records; reviewer has not run physical-Pi timing
+ab1-scalar-vs-A1.csv: scalar=16.413582; A1U1R1P0=29.662378; gain=+80.718493%; wins=10/10; KEEP; temps=41.9..48.9
+ab2-A1U1R1P0-vs-A2U2R1P0.csv: A1U1R1P0=29.635750; A2U2R1P0=35.538040; gain=+19.916115%; wins=10/10; KEEP; temps=45.1..49.4
+ab2-A2U2R1P0-vs-A4U4R1P0.csv: A2U2R1P0=35.535547; A4U4R1P0=36.474167; gain=+2.641354%; wins=10/10; DROP; temps=46.2..49.4
+ab3-A2U2R1P0-vs-A2U2R2P0.csv: A2U2R1P0=35.480323; A2U2R2P0=22.505437; gain=-36.569243%; wins=0/10; DROP; temps=47.2..49.9
+ab3-A2U2R1P0-vs-A2U4R1P0.csv: A2U2R1P0=35.538727; A2U4R1P0=36.229067; gain=+1.942501%; wins=10/10; DROP; temps=45.1..49.4
+ab3-A2U2R1P0-vs-A2U4R2P0.csv: A2U2R1P0=35.473854; A2U4R2P0=20.965646; gain=-40.898314%; wins=0/10; DROP; temps=46.7..49.4
+ab3-A2U2R1P0-vs-A2U4R4P0.csv: A2U2R1P0=35.501222; A2U4R4P0=16.872968; gain=-52.472150%; wins=0/10; DROP; temps=47.2..49.4
+ab3-A2U2R1P0-vs-A2U8R1P0.csv: A2U2R1P0=35.548969; A2U8R1P0=36.169348; gain=+1.745138%; wins=10/10; DROP; temps=47.2..49.9
+ab3-A2U2R1P0-vs-A4U4R2P0.csv: A2U2R1P0=35.530831; A4U4R2P0=21.095288; gain=-40.628216%; wins=0/10; DROP; temps=47.2..49.9
+ab3-A2U2R1P0-vs-A4U4R4P0.csv: A2U2R1P0=35.534157; A4U4R4P0=17.012521; gain=-52.123472%; wins=0/10; DROP; temps=47.2..49.4
+ab4-A2U2R1P0-vs-A2U2R1P1024.csv: A2U2R1P0=35.525809; A2U2R1P1024=7.908277; gain=-77.739348%; wins=0/10; DROP; temps=47.2..52.1
+ab4-A2U2R1P0-vs-A2U2R1P512.csv: A2U2R1P0=35.513125; A2U2R1P512=17.039573; gain=-52.018942%; wins=0/10; DROP; temps=46.2..51.5
+ab4-A2U2R1P0-vs-A2U4R1P1024.csv: A2U2R1P0=35.470444; A2U4R1P1024=27.279693; gain=-23.091764%; wins=0/10; DROP; temps=47.2..49.9
+ab4-A2U2R1P0-vs-A2U4R1P512.csv: A2U2R1P0=35.489879; A2U4R1P512=26.576625; gain=-25.114916%; wins=0/10; DROP; temps=47.2..50.5
+ab5-A2U2R1P0-vs-A4U8R1P0.csv: A2U2R1P0=35.549841; A4U8R1P0=36.527458; gain=+2.749990%; wins=10/10; DROP; temps=46.2..49.4
+ab6-att-n255.csv: step2=32.361919; step3att=32.974472; gain=+1.892820%; wins=10/10; DROP; temps=42.9..52.1
+ab6-att-n64.csv: step2=35.528262; step3att=35.715588; gain=+0.527259%; wins=10/10; DROP; temps=47.2..49.4
+final-n255.csv: m4scalar=15.719238; m5neon=32.341798; gain=+105.746598%; wins=10/10; KEEP; temps=47.2..53.2
+final-n64.csv: m4scalar=16.420647; m5neon=35.541218; gain=+116.442258%; wins=10/10; KEEP; temps=44.0..49.9
+rerun-att-full255.csv: m5neon=31.777921; m5att=32.529782; gain=+2.365987%; wins=10/10; DROP; temps=43.5..52.6
+rerun-final-full255.csv: m4scalar=15.575212; m5neon=31.785581; gain=+104.077996%; wins=10/10; KEEP; temps=47.2..53.7
+PASS recomputed 21 complete 10-pair A/B logs; no duplicates/missing pairs/flagged or invalid records
+binary 4dfcd6d55a7a69ae
+n=64 prompt="Once upon a time" exit=0 max_rss_kib=61276 max_rss_mib=59.84 stdout=32680de023a55d9e
+n=255 prompt="Once upon a time" exit=0 max_rss_kib=63468 max_rss_mib=61.98 stdout=aed31b5dccc53ec5
+n=255 prompt="Lily and Tom went to the big forest" exit=0 max_rss_kib=63800 max_rss_mib=62.30 stdout=38ea80d2b4487dfb
+
+PASS highest recorded native RSS: 62.30468750 MiB
+M05R3 BENCHMARK AUDIT COMPLETED

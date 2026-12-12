@@ -1,0 +1,187 @@
+COMMAND: ['bash', '/tmp/arm-llm-m05r3-review-9nx2msk_/checkout/tools/check_mm_params.sh', '--self-test']
+EXIT=0
+check_mm_params self-test passed (each valid transition failing, all failing, and an accepted illegal build are caught; 8 cases)
+
+COMMAND: ['bash', '/tmp/arm-llm-m05r3-review-9nx2msk_/checkout/tools/count_positions.sh', '--self-test']
+EXIT=0
+count_positions self-test passed (right output with exit 37, missing and malformed counts rejected)
+
+COMMAND: ['bash', '/tmp/arm-llm-m05r3-review-9nx2msk_/checkout/tools/count_engine_calls.sh', '--self-test']
+EXIT=0
+count_engine_calls self-test passed (non-zero exit, missing and malformed counts rejected)
+
+COMMAND: ['bash', '/tmp/arm-llm-m05r3-review-9nx2msk_/checkout/tools/check_pi_ab_run.sh']
+EXIT=0
+pi_ab_run controls passed: 9 prompts reach the board unchanged and none executes; INVALID record, failed counts, failed remote run and bad labels all fail the launcher
+
+COMMAND: ['bash', '/tmp/arm-llm-m05r3-review-9nx2msk_/checkout/tools/check_pi_ab_run.sh', '--mutants']
+EXIT=0
+  killed: INVALID summary ignored (M05-09)
+  killed: reference count failure ignored (M05-09)
+  killed: prompt interpolated into the remote command (M05-11)
+  killed: labels not validated (M05-11)
+  killed: remote run failure ignored (M05-09)
+pi_ab_run control mutants: all 5 planted defects are caught
+
+COMMAND: ['bash', '/tmp/arm-llm-m05r3-review-9nx2msk_/checkout/tools/check_mm_params.sh']
+EXIT=0
+  ok   A1U1 in a new directory: arm-llm d6b5915c46057bcb, kernel_test A=1
+  ok   A1U1 -> default: arm-llm 13113e084fdad328, kernel_test A=2
+  ok   default -> A3U3 (illegal): the build fails
+  ok   A3U3 -> default: arm-llm 13113e084fdad328, kernel_test A=2
+  ok   default -> A4U8: arm-llm cf640bea1173d7d1, kernel_test A=4
+  ok   A4U8 -> default: arm-llm 13113e084fdad328, kernel_test A=2
+matmul parameter transitions: all 5 reused-directory builds equal their fresh builds; the illegal one fails
+
+INDEPENDENT_BUILD_POSITIVE_CONTROL=passed
+COMMAND: ['bash', '/tmp/arm-llm-m05r3-review-9nx2msk_/checkout/tools/check_mm_params.sh']
+EXIT=1
+  ok   A1U1 -> default: arm-llm 13113e084fdad328, kernel_test A=2
+  ok   default -> A3U3 (illegal): the build fails
+  ok   A3U3 -> default: arm-llm 13113e084fdad328, kernel_test A=2
+  ok   default -> A4U8: arm-llm cf640bea1173d7d1, kernel_test A=4
+  ok   A4U8 -> default: arm-llm 13113e084fdad328, kernel_test A=2
+  FAIL A1U1 in a new directory: the build failed
+  FAIL only 4 of 5 valid transitions were compared
+
+INDEPENDENT_BUILD_FAILURE_CONTROL=1; expected rejection verified
+COMMAND: ['bash', '/tmp/arm-llm-m05r3-review-9nx2msk_/checkout/tools/check_mm_params.sh']
+EXIT=1
+  ok   A1U1 in a new directory: arm-llm d6b5915c46057bcb, kernel_test A=1
+  ok   default -> A3U3 (illegal): the build fails
+  ok   A3U3 -> default: arm-llm 13113e084fdad328, kernel_test A=2
+  ok   default -> A4U8: arm-llm cf640bea1173d7d1, kernel_test A=4
+  ok   A4U8 -> default: arm-llm 13113e084fdad328, kernel_test A=2
+  FAIL A1U1 -> default: the build failed
+  FAIL only 4 of 5 valid transitions were compared
+
+INDEPENDENT_BUILD_FAILURE_CONTROL=2; expected rejection verified
+COMMAND: ['bash', '/tmp/arm-llm-m05r3-review-9nx2msk_/checkout/tools/check_mm_params.sh']
+EXIT=1
+  ok   A1U1 in a new directory: arm-llm d6b5915c46057bcb, kernel_test A=1
+  ok   A1U1 -> default: arm-llm 13113e084fdad328, kernel_test A=2
+  ok   default -> A3U3 (illegal): the build fails
+  ok   default -> A4U8: arm-llm cf640bea1173d7d1, kernel_test A=4
+  ok   A4U8 -> default: arm-llm 13113e084fdad328, kernel_test A=2
+  FAIL A3U3 -> default: the build failed
+  FAIL only 4 of 5 valid transitions were compared
+
+INDEPENDENT_BUILD_FAILURE_CONTROL=4; expected rejection verified
+COMMAND: ['bash', '/tmp/arm-llm-m05r3-review-9nx2msk_/checkout/tools/check_mm_params.sh']
+EXIT=1
+  ok   A1U1 in a new directory: arm-llm d6b5915c46057bcb, kernel_test A=1
+  ok   A1U1 -> default: arm-llm 13113e084fdad328, kernel_test A=2
+  ok   default -> A3U3 (illegal): the build fails
+  ok   A3U3 -> default: arm-llm 13113e084fdad328, kernel_test A=2
+  ok   A4U8 -> default: arm-llm 13113e084fdad328, kernel_test A=2
+  FAIL default -> A4U8: the build failed
+  FAIL only 4 of 5 valid transitions were compared
+
+INDEPENDENT_BUILD_FAILURE_CONTROL=5; expected rejection verified
+COMMAND: ['bash', '/tmp/arm-llm-m05r3-review-9nx2msk_/checkout/tools/check_mm_params.sh']
+EXIT=1
+  ok   A1U1 in a new directory: arm-llm d6b5915c46057bcb, kernel_test A=1
+  ok   A1U1 -> default: arm-llm 13113e084fdad328, kernel_test A=2
+  ok   default -> A3U3 (illegal): the build fails
+  ok   A3U3 -> default: arm-llm 13113e084fdad328, kernel_test A=2
+  ok   default -> A4U8: arm-llm cf640bea1173d7d1, kernel_test A=4
+  FAIL A4U8 -> default: the build failed
+  FAIL only 4 of 5 valid transitions were compared
+
+INDEPENDENT_BUILD_FAILURE_CONTROL=6; expected rejection verified
+COMMAND: ['bash', '/tmp/arm-llm-m05r3-review-9nx2msk_/checkout/tools/check_mm_params.sh']
+EXIT=1
+  ok   default -> A3U3 (illegal): the build fails
+  FAIL A1U1 in a new directory: the build failed
+  FAIL A1U1 -> default: the build failed
+  FAIL A3U3 -> default: the build failed
+  FAIL default -> A4U8: the build failed
+  FAIL A4U8 -> default: the build failed
+  FAIL only 0 of 5 valid transitions were compared
+
+INDEPENDENT_BUILD_FAILURE_CONTROL=all; expected rejection verified
+COMMAND: ['bash', 'tools/pi_ab_run.sh', 'probe', 'A', '/tmp/arm-llm-m05r3-review-9nx2msk_/helper-probes/bin/A', 'B', '/tmp/arm-llm-m05r3-review-9nx2msk_/helper-probes/bin/B', '10', '255', 'Lily and Tom went to the big forest']
+EXIT=0
+done: 10 pairs, A vs B, up to 255 steps, prompt "Lily and Tom went to the big forest" -> ab/probe.csv (governor restored to ondemand)
+A: A = /tmp/arm-llm-m05r3-review-9nx2msk_/helper-probes/bin/A (e0a39622dc912337)
+B: B = /tmp/arm-llm-m05r3-review-9nx2msk_/helper-probes/bin/B (e0a39622dc912337)
+10 pairs, up to 255 steps, prompt Lily\ and\ Tom\ went\ to\ the\ big\ forest, greedy
+positions executed: 255 (engine, direct count on the production build under QEMU; reference run.c: 255)
+every Pi run's stdout equals that engine run's stdout (43fcea89069429e2): yes
+             A: n=10  median   10.000 tok/s  min   10.000  max   10.000  spread 0.00 %  stdout 43fcea890694
+             B: n=10  median   11.000 tok/s  min   11.000  max   11.000  spread 0.00 %  stdout 43fcea890694
+B vs A: median +10.00 %, 10/10 pairs favour B; 0 flagged runs; temperature 45.0-45.0 C
+keep rule: KEEP B
+
+ACTUAL_BOARD_SCRIPT_PROMPT_CONTROL=1; all 20 engine argv prompts exact; no shell execution
+COMMAND: ['bash', 'tools/pi_ab_run.sh', 'probe', 'A', '/tmp/arm-llm-m05r3-review-9nx2msk_/helper-probes/bin/A', 'B', '/tmp/arm-llm-m05r3-review-9nx2msk_/helper-probes/bin/B', '10', '255', "Lily's little dog"]
+EXIT=0
+done: 10 pairs, A vs B, up to 255 steps, prompt "Lily's little dog" -> ab/probe.csv (governor restored to ondemand)
+A: A = /tmp/arm-llm-m05r3-review-9nx2msk_/helper-probes/bin/A (e0a39622dc912337)
+B: B = /tmp/arm-llm-m05r3-review-9nx2msk_/helper-probes/bin/B (e0a39622dc912337)
+10 pairs, up to 255 steps, prompt Lily\'s\ little\ dog, greedy
+positions executed: 255 (engine, direct count on the production build under QEMU; reference run.c: 255)
+every Pi run's stdout equals that engine run's stdout (43fcea89069429e2): yes
+             A: n=10  median   10.000 tok/s  min   10.000  max   10.000  spread 0.00 %  stdout 43fcea890694
+             B: n=10  median   11.000 tok/s  min   11.000  max   11.000  spread 0.00 %  stdout 43fcea890694
+B vs A: median +10.00 %, 10/10 pairs favour B; 0 flagged runs; temperature 45.0-45.0 C
+keep rule: KEEP B
+
+ACTUAL_BOARD_SCRIPT_PROMPT_CONTROL=2; all 20 engine argv prompts exact; no shell execution
+COMMAND: ['bash', 'tools/pi_ab_run.sh', 'probe', 'A', '/tmp/arm-llm-m05r3-review-9nx2msk_/helper-probes/bin/A', 'B', '/tmp/arm-llm-m05r3-review-9nx2msk_/helper-probes/bin/B', '10', '255', 'two  spaces\tand tab']
+EXIT=0
+done: 10 pairs, A vs B, up to 255 steps, prompt "two  spaces	and tab" -> ab/probe.csv (governor restored to ondemand)
+A: A = /tmp/arm-llm-m05r3-review-9nx2msk_/helper-probes/bin/A (e0a39622dc912337)
+B: B = /tmp/arm-llm-m05r3-review-9nx2msk_/helper-probes/bin/B (e0a39622dc912337)
+10 pairs, up to 255 steps, prompt $'two  spaces\tand tab', greedy
+positions executed: 255 (engine, direct count on the production build under QEMU; reference run.c: 255)
+every Pi run's stdout equals that engine run's stdout (43fcea89069429e2): yes
+             A: n=10  median   10.000 tok/s  min   10.000  max   10.000  spread 0.00 %  stdout 43fcea890694
+             B: n=10  median   11.000 tok/s  min   11.000  max   11.000  spread 0.00 %  stdout 43fcea890694
+B vs A: median +10.00 %, 10/10 pairs favour B; 0 flagged runs; temperature 45.0-45.0 C
+keep rule: KEEP B
+
+ACTUAL_BOARD_SCRIPT_PROMPT_CONTROL=3; all 20 engine argv prompts exact; no shell execution
+COMMAND: ['bash', 'tools/pi_ab_run.sh', 'probe', 'A', '/tmp/arm-llm-m05r3-review-9nx2msk_/helper-probes/bin/A', 'B', '/tmp/arm-llm-m05r3-review-9nx2msk_/helper-probes/bin/B', '10', '255', 'first\nsecond\n\n']
+EXIT=0
+done: 10 pairs, A vs B, up to 255 steps, prompt "first
+second
+
+" -> ab/probe.csv (governor restored to ondemand)
+A: A = /tmp/arm-llm-m05r3-review-9nx2msk_/helper-probes/bin/A (e0a39622dc912337)
+B: B = /tmp/arm-llm-m05r3-review-9nx2msk_/helper-probes/bin/B (e0a39622dc912337)
+10 pairs, up to 255 steps, prompt $'first\nsecond\n\n', greedy
+positions executed: 255 (engine, direct count on the production build under QEMU; reference run.c: 255)
+every Pi run's stdout equals that engine run's stdout (43fcea89069429e2): yes
+             A: n=10  median   10.000 tok/s  min   10.000  max   10.000  spread 0.00 %  stdout 43fcea890694
+             B: n=10  median   11.000 tok/s  min   11.000  max   11.000  spread 0.00 %  stdout 43fcea890694
+B vs A: median +10.00 %, 10/10 pairs favour B; 0 flagged runs; temperature 45.0-45.0 C
+keep rule: KEEP B
+
+ACTUAL_BOARD_SCRIPT_PROMPT_CONTROL=4; all 20 engine argv prompts exact; no shell execution
+COMMAND: ['bash', 'tools/pi_ab_run.sh', 'probe', 'A', '/tmp/arm-llm-m05r3-review-9nx2msk_/helper-probes/bin/A', 'B', '/tmp/arm-llm-m05r3-review-9nx2msk_/helper-probes/bin/B', '10', '255', '$(touch "$HOME/INJECTED1")']
+EXIT=0
+done: 10 pairs, A vs B, up to 255 steps, prompt "$(touch "$HOME/INJECTED1")" -> ab/probe.csv (governor restored to ondemand)
+A: A = /tmp/arm-llm-m05r3-review-9nx2msk_/helper-probes/bin/A (e0a39622dc912337)
+B: B = /tmp/arm-llm-m05r3-review-9nx2msk_/helper-probes/bin/B (e0a39622dc912337)
+10 pairs, up to 255 steps, prompt \$\(touch\ \"\$HOME/INJECTED1\"\), greedy
+positions executed: 255 (engine, direct count on the production build under QEMU; reference run.c: 255)
+every Pi run's stdout equals that engine run's stdout (43fcea89069429e2): yes
+             A: n=10  median   10.000 tok/s  min   10.000  max   10.000  spread 0.00 %  stdout 43fcea890694
+             B: n=10  median   11.000 tok/s  min   11.000  max   11.000  spread 0.00 %  stdout 43fcea890694
+B vs A: median +10.00 %, 10/10 pairs favour B; 0 flagged runs; temperature 45.0-45.0 C
+keep rule: KEEP B
+
+ACTUAL_BOARD_SCRIPT_PROMPT_CONTROL=5; all 20 engine argv prompts exact; no shell execution
+COMMAND: ['bash', 'tools/pi_ab_run.sh', 'probe', 'A', '/tmp/arm-llm-m05r3-review-9nx2msk_/helper-probes/bin/A', 'B', '/tmp/arm-llm-m05r3-review-9nx2msk_/helper-probes/bin/B', '10', '255', '`touch "$HOME/INJECTED2"`']
+EXIT=1
+done: 10 pairs, A vs B, up to 255 steps, prompt "`touch "$HOME/INJECTED2"`" -> ab/probe.csv (governor restored to ondemand)
+A: A = /tmp/arm-llm-m05r3-review-9nx2msk_/helper-probes/bin/A (e0a39622dc912337)
+B: B = /tmp/arm-llm-m05r3-review-9nx2msk_/helper-probes/bin/B (e0a39622dc912337)
+10 pairs, up to 255 steps, prompt \`touch\ \"\$HOME/INJECTED2\"\`, greedy
+positions executed: 255 (engine, direct count on the production build under QEMU; reference run.c: 255)
+every Pi run's stdout equals that engine run's stdout (43fcea89069429e2): yes
+INVALID A/B record (no keep decision):
+  - pair 10 B: wall_s='-0.737' is not a finite positive number
+pi_ab_run: the A/B record is not valid (ab_summary status 2)
+

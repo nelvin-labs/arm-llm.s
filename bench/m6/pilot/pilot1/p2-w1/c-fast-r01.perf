@@ -1,0 +1,8 @@
+# started on Wed Dec  2 08:43:56 2026
+
+2754576654,,cycles:u,2019806206,100.00,,
+249221401,,armv8_cortex_a53/bus_access/u,2019806206,100.00,,
+1251726443,,armv8_cortex_a53/mem_access/u,2019806206,100.00,,
+974433,,armv8_cortex_a53/l1d_tlb_refill/u,2019806206,100.00,,
+4308887,,armv8_cortex_a53/br_mis_pred/u,2019806206,100.00,,
+48704,,armv8_cortex_a53/l1i_cache_refill/u,2019806206,100.00,,

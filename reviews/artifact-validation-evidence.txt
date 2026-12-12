@@ -1,0 +1,26 @@
+PASS Markdown fences/local links: arm-llm.s/AGENTS.md
+PASS Markdown fences/local links: arm-llm.s/reviews/milestone-00.md
+PASS Markdown fences/local links: arm-llm.s/reviews/milestone-01.md
+PASS Markdown fences/local links: ARM64-LLM-Study/00-Development-Environment.md
+PASS Markdown fences/local links: ARM64-LLM-Study/Glossary.md
+PASS Markdown fences/local links: ARM64-LLM-Study/README.md
+PASS Python syntax: check-clean-checkout.py
+PASS Python syntax: check-late-draft.py
+PASS Python syntax: milestone-0-qa.py
+PASS Python syntax: review-supplement.py
+PASS Python syntax: validate-review-artifacts.py
+COMMAND: execute exact exercise-2 setup and worked-answer Bash blocks
+SMOKE TEST PASSED
+  qemu cpu model : -cpu cortex-a53
+  exit code      : 0
+  stdout         : Milestone 0 smoke test: AArch64 syscalls OK
+Expected: byte sequences differ
+EXERCISE_BINARY=/tmp/arm64-study-output-gXLQ2L/no-newline
+cmp: EOF on /tmp/arm64-study-output-gXLQ2L/actual.txt after byte 43, in line 1
+COMMAND: exercise-3 Python checker against original
+bounded diagnostic checks passed
+EXIT=0
+COMMAND: exercise-3 Python checker against missing newline
+execution or output failed
+EXIT=1
+ARTIFACT VALIDATION COMPLETED

@@ -1,0 +1,93 @@
+COMMAND: ['qemu-aarch64', '-cpu', 'cortex-a53', '/tmp/arm-llm-m05r3-review-9nx2msk_/checkout/build/test/arm-llm-count', '/tmp/arm-llm-m05r3-review-9nx2msk_/checkout/reference/stories15M.bin', '-z', '/tmp/arm-llm-m05r3-review-9nx2msk_/checkout/reference/llama2.c/tokenizer.bin', '-t', '0', '-n', '64', '-i', 'Once upon a time']
+EXIT=0; stdout bytes=234
+achieved tok/s: 3.574982
+engine forward calls: 64
+
+COMMAND: ['qemu-aarch64', '-cpu', 'cortex-a53', '/tmp/arm-llm-m05r3-review-9nx2msk_/checkout/build/arm-llm', '/tmp/arm-llm-m05r3-review-9nx2msk_/checkout/reference/stories15M.bin', '-z', '/tmp/arm-llm-m05r3-review-9nx2msk_/checkout/reference/llama2.c/tokenizer.bin', '-t', '0', '-n', '64', '-i', 'Once upon a time']
+EXIT=0; stdout bytes=234
+achieved tok/s: 2.683214
+
+CANDIDATE_ENGINE_COUNTER steps=64; actual_calls=64; stdout_sha256=32680de023a55d9eda57ec35c0a134eac7907285edf9b83827a946e2afaadfb5; stdout equals uninstrumented production
+COMMAND: ['qemu-aarch64', '-cpu', 'cortex-a53', '/tmp/arm-llm-m05r3-review-9nx2msk_/checkout/build/test/arm-llm-count', '/tmp/arm-llm-m05r3-review-9nx2msk_/checkout/reference/stories15M.bin', '-z', '/tmp/arm-llm-m05r3-review-9nx2msk_/checkout/reference/llama2.c/tokenizer.bin', '-t', '0', '-n', '255', '-i', 'Once upon a time']
+EXIT=0; stdout bytes=813
+achieved tok/s: 2.725005
+engine forward calls: 222
+
+COMMAND: ['qemu-aarch64', '-cpu', 'cortex-a53', '/tmp/arm-llm-m05r3-review-9nx2msk_/checkout/build/arm-llm', '/tmp/arm-llm-m05r3-review-9nx2msk_/checkout/reference/stories15M.bin', '-z', '/tmp/arm-llm-m05r3-review-9nx2msk_/checkout/reference/llama2.c/tokenizer.bin', '-t', '0', '-n', '255', '-i', 'Once upon a time']
+EXIT=0; stdout bytes=813
+achieved tok/s: 5.378419
+
+CANDIDATE_ENGINE_COUNTER steps=255; actual_calls=222; stdout_sha256=aed31b5dccc53ec57b969b614bb701d6c270b30bb2d9eb75061af2360b4e2658; stdout equals uninstrumented production
+COMMAND: ['qemu-aarch64', '-cpu', 'cortex-a53', '/tmp/arm-llm-m05r3-review-9nx2msk_/checkout/build/test/arm-llm-count', '/tmp/arm-llm-m05r3-review-9nx2msk_/checkout/reference/stories15M.bin', '-z', '/tmp/arm-llm-m05r3-review-9nx2msk_/checkout/reference/llama2.c/tokenizer.bin', '-t', '0', '-n', '255', '-i', 'Lily and Tom went to the big forest']
+EXIT=0; stdout bytes=819
+achieved tok/s: 6.543848
+engine forward calls: 255
+
+COMMAND: ['qemu-aarch64', '-cpu', 'cortex-a53', '/tmp/arm-llm-m05r3-review-9nx2msk_/checkout/build/arm-llm', '/tmp/arm-llm-m05r3-review-9nx2msk_/checkout/reference/stories15M.bin', '-z', '/tmp/arm-llm-m05r3-review-9nx2msk_/checkout/reference/llama2.c/tokenizer.bin', '-t', '0', '-n', '255', '-i', 'Lily and Tom went to the big forest']
+EXIT=0; stdout bytes=819
+achieved tok/s: 7.115953
+
+CANDIDATE_ENGINE_COUNTER steps=255; actual_calls=255; stdout_sha256=38ea80d2b4487dfb2a1b58c1bbf5eea045d3a978c796d73a501fbfcc1546c44b; stdout equals uninstrumented production
+COMMAND: ['qemu-aarch64', '-cpu', 'cortex-a53', '/tmp/arm-llm-m05r3-review-9nx2msk_/checkout/build/test/arm-llm-count', '/tmp/arm-llm-m05r3-review-9nx2msk_/checkout/reference/stories15M.bin', '--info']
+EXIT=0; stdout bytes=0
+arm-llm: model ok
+  dim=288 hidden_dim=768 n_layers=6 n_heads=6 n_kv_heads=6 vocab_size=32000 seq_len=256
+  head_size=48 kv_dim=288 shared_classifier=1
+  file_bytes=60816028
+  context=256 kv_cache_bytes=3538944 state_bytes=3732992
+engine forward calls: 0
+
+COUNTER_EXIT_CONTROL status=0; calls=0; original exit preserved
+COMMAND: ['qemu-aarch64', '-cpu', 'cortex-a53', '/tmp/arm-llm-m05r3-review-9nx2msk_/checkout/build/test/arm-llm-count', '/tmp/arm-llm-m05r3-review-9nx2msk_/counter-probes/missing-model']
+EXIT=1; stdout bytes=0
+arm-llm: error: model: cannot open file (errno=2): /tmp/arm-llm-m05r3-review-9nx2msk_/counter-probes/missing-model
+engine forward calls: 0
+
+COUNTER_EXIT_CONTROL status=1; calls=0; original exit preserved
+COMMAND: ['qemu-aarch64', '-cpu', 'cortex-a53', '/tmp/arm-llm-m05r3-review-9nx2msk_/checkout/build/test/arm-llm-count']
+EXIT=2; stdout bytes=0
+usage: arm-llm <model.bin> [-n steps] [-i prompt] [-t temperature] [-p topp]
+                           [-k topk] [-s seed] [-z tokenizer] [-c context] [--info]
+engine forward calls: 0
+
+COUNTER_EXIT_CONTROL status=2; calls=0; original exit preserved
+COMMAND: ['aarch64-linux-gnu-gcc', '-static', '-O1', '-g', '-Wall', '-Wextra', '-Werror', '-ffp-contract=off', '-mcpu=cortex-a53', '-I', 'tests/harness', '-DMM_ACC=2', '-Wl,--wrap=llm_forward,--wrap=sys_exit_group', '-o', '/tmp/arm-llm-m05r3-review-9nx2msk_/counter-probes/kernel-test-wrapped', 'tests/harness/kernel_test.c', 'tests/harness/abi_probe.s', 'build/test/runc_ref.o', '/tmp/arm-llm-m05r3-review-9nx2msk_/checkout/build/obj/sys.o', '/tmp/arm-llm-m05r3-review-9nx2msk_/checkout/build/obj/io.o', '/tmp/arm-llm-m05r3-review-9nx2msk_/checkout/build/obj/str.o', '/tmp/arm-llm-m05r3-review-9nx2msk_/checkout/build/obj/arith.o', '/tmp/arm-llm-m05r3-review-9nx2msk_/checkout/build/obj/arena.o', '/tmp/arm-llm-m05r3-review-9nx2msk_/checkout/build/obj/mapfile.o', '/tmp/arm-llm-m05r3-review-9nx2msk_/checkout/build/obj/model.o', '/tmp/arm-llm-m05r3-review-9nx2msk_/checkout/build/obj/state.o', '/tmp/arm-llm-m05r3-review-9nx2msk_/checkout/build/obj/mathf.o', '/tmp/arm-llm-m05r3-review-9nx2msk_/checkout/build/obj/kernels.o', '/tmp/arm-llm-m05r3-review-9nx2msk_/checkout/build/obj/attention.o', '/tmp/arm-llm-m05r3-review-9nx2msk_/checkout/build/obj/rope.o', '/tmp/arm-llm-m05r3-review-9nx2msk_/checkout/build/obj/forward.o', '/tmp/arm-llm-m05r3-review-9nx2msk_/checkout/build/obj/tokenizer.o', '/tmp/arm-llm-m05r3-review-9nx2msk_/checkout/build/obj/sampler.o', '/tmp/arm-llm-m05r3-review-9nx2msk_/checkout/build/obj/generate.o', '/tmp/arm-llm-m05r3-review-9nx2msk_/checkout/build/obj/signal.o', 'build/test/count_forward.o', '-lm']
+EXIT=0; stdout bytes=0
+
+COMMAND: ['qemu-aarch64', '-cpu', 'cortex-a53', '/tmp/arm-llm-m05r3-review-9nx2msk_/counter-probes/kernel-test-wrapped', '/tmp/arm-llm-m05r3-review-9nx2msk_/checkout/reference/stories15M.bin', '/tmp/arm-llm-m05r3-review-9nx2msk_/checkout/build/test/models', '/tmp/arm-llm-m05r3-review-9nx2msk_/checkout/reference/llama2.c/tokenizer.bin', '/tmp/arm-llm-m05r3-review-9nx2msk_/checkout/tests/fixtures/reference/greedy_stdout.txt']
+EXIT=0; stdout bytes=3218
+
+build: production (AdvSIMD matmul, A=2)
+math functions (quick mode)
+  expf: 65536 inputs (every 65537th float bit pattern), max 0 ulp vs (float)glibc exp((double)x), 0 disagreements
+  exp (double): 250000 inputs on [-745.2, 709.79], max 1 ulp vs glibc exp
+  sincos: 60000 inputs on |x| < 2^20 (incl. near k*pi/2), max abs error 1.11e-16 vs glibc sin/cos
+  rope stories15M (hs 48, ctx 256)      12288 entries: max |err| vs binary128 2.98e-08 (1.00 of bound); vs run.c 9.54e-06 (0.26 of bound)
+  rope rope_hs150.bin (hs 150, ctx 112)     16800 entries: max |err| vs binary128 2.98e-08 (1.00 of bound); vs run.c 7.21e-06 (0.28 of bound)
+  rope hs 128, ctx 4096 (Llama-2)      524288 entries: max |err| vs binary128 2.98e-08 (1.00 of bound); vs run.c 0.000239 (0.22 of bound)
+kernels
+  guarded matmul: 1306 cases (x, w, xout against PROT_NONE pages, end- and start-flush), 0 bad
+  guarded attention: 80 cases (q, K/V cache, att, xb against PROT_NONE pages), 0 bad
+forward pass
+  forward valid_gqa_unshared.bin  16 positions: logits bit-identical to the exact model at 16/16, KV at 16/16; argmax mismatches vs run.c 0
+    max |err| vs double oracle   logits: asm 1.03e-05 run.c 2.19e-05 (|max| 9.27)   KV: asm 5.55e-06 run.c 1.28e-05   att: asm 4.07e-06 run.c 9.03e-06
+    per-position checks: 16 logit vectors, 64 KV rows, 128 attention rows; 0 non-finite values
+    largest local relative error (err/max|value|), asm vs run.c:  logits 1.9e-06 / 3.6e-06   KV 1.2e-06 / 1.8e-06   att 8.1e-06 / 1.6e-05   (floor 2^-16 = 1.5e-05)
+    vs scalar engine: max |err| vs double  logits 1.03e-05 / 1.75e-05   KV 5.55e-06 / 1.21e-05   att 4.07e-06 / 9.45e-06  (this build / scalar);  argmax differences 0 (unexplained 0)
+  forward valid_mqa_shared.bin   8 positions: logits bit-identical to the exact model at 8/8, KV at 8/8; argmax mismatches vs run.c 0
+    max |err| vs double oracle   logits: asm 2.4e-06 run.c 3.03e-06 (|max| 5.6)   KV: asm 4.79e-07 run.c 5.46e-07   att: asm 2.05e-07 run.c 3.25e-07
+    per-position checks: 8 logit vectors, 16 KV rows, 32 attention rows; 0 non-finite values
+    largest local relative error (err/max|value|), asm vs run.c:  logits 1.1e-06 / 1e-06   KV 1.9e-07 / 3e-07   att 4.3e-07 / 5.1e-07   (floor 2^-16 = 1.5e-05)
+    vs scalar engine: max |err| vs double  logits 2.4e-06 / 2.57e-06   KV 4.79e-07 / 5.46e-07   att 2.05e-07 / 3.25e-07  (this build / scalar);  argmax differences 0 (unexplained 0)
+  forward stories15M        16 positions: logits bit-identical to the exact model at 16/16, KV at 16/16; argmax mismatches vs run.c 0
+    max |err| vs double oracle   logits: asm 1.36e-05 run.c 3.45e-05 (|max| 25.4)   KV: asm 4.75e-06 run.c 1.11e-05   att: asm 1.03e-06 run.c 6.66e-07
+    per-position checks: 16 logit vectors, 192 KV rows, 96 attention rows; 0 non-finite values
+    largest local relative error (err/max|value|), asm vs run.c:  logits 1e-06 / 2.8e-06   KV 9.9e-07 / 2e-06   att 2.1e-06 / 2.3e-06   (floor 2^-16 = 1.5e-05)
+    vs scalar engine: max |err| vs double  logits 1.36e-05 / 3.65e-05   KV 4.75e-06 / 8.2e-06   att 1.03e-06 / 1.11e-06  (this build / scalar);  argmax differences 0 (unexplained 0)
+kernel tests: 468 passed, 0 failed, 204 ABI-checked calls into assembly
+
+PASS independent wrapped-forward numerical and AAPCS64 canary run
+COMMAND: ['bash', 'tools/count_engine_calls.sh', '255', 'Once upon a time', 'Lily and Tom went to the big forest']
+EXIT=0; stdout bytes=167
+
+M05R3 DIRECT COUNTER PROBES COMPLETED

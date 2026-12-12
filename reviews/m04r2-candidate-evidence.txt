@@ -1,0 +1,330 @@
+REVIEWED_COMMIT=3a5e8c8cc2dfdebafbd9677e6154d20ace946e53
+M04R2_WORKSPACE=/tmp/arm-llm-m04r2-review-64tkahnw
+GNU assembler (GNU Binutils for Ubuntu) 2.42
+aarch64-linux-gnu-gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+qemu-aarch64 version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)
+COMMAND: git clone --quiet --no-hardlinks --no-checkout /mnt/c/.../arm-llm.s /tmp/arm-llm-m04r2-review-64tkahnw/checkout
+EXIT=0
+COMMAND: git -c core.autocrlf=true checkout --quiet --detach 3a5e8c8cc2dfdebafbd9677e6154d20ace946e53
+EXIT=0
+COMMAND: git clone --quiet --no-hardlinks /mnt/c/.../arm-llm.s/reference/llama2.c /tmp/arm-llm-m04r2-review-64tkahnw/checkout/reference/llama2.c
+EXIT=0
+COMMAND: git checkout --quiet --detach 350e04fe35433e6d2941dce5a1f53308f87058eb
+EXIT=0
+COMMAND: make clean
+rm -rf build
+EXIT=0
+COMMAND: make test
+aarch64-linux-gnu-as -mcpu=cortex-a53 -o build/smoke.o src/asm/smoke/smoke.s
+aarch64-linux-gnu-ld -static -o build/smoke build/smoke.o
+SMOKE TEST PASSED
+  qemu cpu model : -cpu cortex-a53
+  exit code      : 0
+  stdout         : Milestone 0 smoke test: AArch64 syscalls OK
+gate regression tests: 20 passed, 0 failed
+reference fixture verified: inputs pinned, greedy stdout identical (32680de023a55d9eda57ec35c0a134eac7907285edf9b83827a946e2afaadfb5)
+aarch64-linux-gnu-as -mcpu=cortex-a53 -I src/asm/include -o build/obj/sys.o src/asm/sys.s
+aarch64-linux-gnu-as -mcpu=cortex-a53 -I src/asm/include -o build/obj/io.o src/asm/io.s
+aarch64-linux-gnu-as -mcpu=cortex-a53 -I src/asm/include -o build/obj/str.o src/asm/str.s
+aarch64-linux-gnu-as -mcpu=cortex-a53 -I src/asm/include -o build/obj/arith.o src/asm/arith.s
+aarch64-linux-gnu-as -mcpu=cortex-a53 -I src/asm/include -o build/obj/arena.o src/asm/arena.s
+aarch64-linux-gnu-as -mcpu=cortex-a53 -I src/asm/include -o build/obj/mapfile.o src/asm/mapfile.s
+aarch64-linux-gnu-as -mcpu=cortex-a53 -I src/asm/include -o build/obj/model.o src/asm/model.s
+aarch64-linux-gnu-as -mcpu=cortex-a53 -I src/asm/include -o build/obj/state.o src/asm/state.s
+aarch64-linux-gnu-as -mcpu=cortex-a53 -I src/asm/include -o build/obj/mathf.o src/asm/mathf.s
+aarch64-linux-gnu-as -mcpu=cortex-a53 -I src/asm/include -o build/obj/kernels.o src/asm/kernels.s
+aarch64-linux-gnu-as -mcpu=cortex-a53 -I src/asm/include -o build/obj/attention.o src/asm/attention.s
+aarch64-linux-gnu-as -mcpu=cortex-a53 -I src/asm/include -o build/obj/rope.o src/asm/rope.s
+aarch64-linux-gnu-as -mcpu=cortex-a53 -I src/asm/include -o build/obj/forward.o src/asm/forward.s
+aarch64-linux-gnu-as -mcpu=cortex-a53 -I src/asm/include -o build/obj/tokenizer.o src/asm/tokenizer.s
+aarch64-linux-gnu-as -mcpu=cortex-a53 -I src/asm/include -o build/obj/sampler.o src/asm/sampler.s
+aarch64-linux-gnu-as -mcpu=cortex-a53 -I src/asm/include -o build/obj/generate.o src/asm/generate.s
+aarch64-linux-gnu-as -mcpu=cortex-a53 -I src/asm/include -o build/obj/signal.o src/asm/signal.s
+aarch64-linux-gnu-as -mcpu=cortex-a53 -I src/asm/include -o build/obj/main.o src/asm/main.s
+aarch64-linux-gnu-ld -static -z separate-code -z noexecstack -o build/arm-llm build/obj/sys.o build/obj/io.o build/obj/str.o build/obj/arith.o build/obj/arena.o build/obj/mapfile.o build/obj/model.o build/obj/state.o build/obj/mathf.o build/obj/kernels.o build/obj/attention.o build/obj/rope.o build/obj/forward.o build/obj/tokenizer.o build/obj/sampler.o build/obj/generate.o build/obj/signal.o build/obj/main.o
+ISA self-test passed (27 forbidden forms; 9 single-defect executables flagged for the right reason; allowed set clean)
+ISA check passed: build/arm-llm: every executable byte decodes to an allowed Cortex-A53 (BCM2837) instruction and belongs to an executable section
+aarch64-linux-gnu-gcc -static -O1 -g -Wall -Wextra -Werror -mcpu=cortex-a53 \
+    -I tests/harness -isystem build/ref \
+    -o build/test/harness tests/harness/test_main.c tests/harness/abi_probe.s build/obj/sys.o build/obj/io.o build/obj/str.o build/obj/arith.o build/obj/arena.o build/obj/mapfile.o build/obj/model.o build/obj/state.o build/obj/mathf.o build/obj/kernels.o build/obj/attention.o build/obj/rope.o build/obj/forward.o build/obj/tokenizer.o build/obj/sampler.o build/obj/generate.o build/obj/signal.o -lm
+aarch64-linux-gnu-gcc -static -O1 -g -Wall -Wextra -Werror -mcpu=cortex-a53 -I tests/harness \
+    -o build/test/fault_test tests/harness/fault_test.c tests/harness/misalign.s build/obj/io.o build/obj/str.o build/obj/arith.o build/obj/arena.o build/obj/mapfile.o build/obj/model.o build/obj/state.o build/obj/mathf.o build/obj/kernels.o build/obj/attention.o build/obj/rope.o build/obj/forward.o build/obj/tokenizer.o build/obj/sampler.o build/obj/generate.o build/obj/signal.o
+python3 tools/gen_test_models.py reference/stories15M.bin build/test/models
+wrote 25 test models to build/test/models
+wrote 17 test tokenizers to build/test/models
+timeout 600 qemu-aarch64 -cpu cortex-a53 build/test/harness reference/stories15M.bin build/test/models
+unit tests: 766 passed, 0 failed, 200553 ABI-checked calls into assembly
+timeout 300 qemu-aarch64 -cpu cortex-a53 build/test/fault_test reference/stories15M.bin build/test/models
+fault-injection tests: 48 passed, 0 failed
+aarch64-linux-gnu-gcc -c -O2 -w -mcpu=cortex-a53 -I tests/harness -isystem build/ref -o build/test/runc_ref.o tests/harness/runc_ref.c
+aarch64-linux-gnu-gcc -static -O1 -g -Wall -Wextra -Werror -ffp-contract=off -mcpu=cortex-a53 -I tests/harness \
+    -o build/test/kernel_test tests/harness/kernel_test.c tests/harness/abi_probe.s build/test/runc_ref.o build/obj/sys.o build/obj/io.o build/obj/str.o build/obj/arith.o build/obj/arena.o build/obj/mapfile.o build/obj/model.o build/obj/state.o build/obj/mathf.o build/obj/kernels.o build/obj/attention.o build/obj/rope.o build/obj/forward.o build/obj/tokenizer.o build/obj/sampler.o build/obj/generate.o build/obj/signal.o -lm
+timeout 1200 qemu-aarch64 -cpu cortex-a53 build/test/kernel_test reference/stories15M.bin build/test/models reference/llama2.c/tokenizer.bin \
+    tests/fixtures/reference/greedy_stdout.txt
+math functions
+  expf: 16711936 inputs (every 257th float bit pattern), max 0 ulp vs (float)glibc exp((double)x), 0 disagreements
+  exp (double): 1200000 inputs on [-745.2, 709.79], max 1 ulp vs glibc exp
+  sincos: 1500000 inputs on |x| < 2^20 (incl. near k*pi/2), max abs error 1.11e-16 vs glibc sin/cos
+  rope stories15M (hs 48, ctx 256)      12288 entries: max |err| vs binary128 2.98e-08 (1.00 of bound); vs run.c 9.54e-06 (0.26 of bound)
+  rope rope_hs150.bin (hs 150, ctx 112)     16800 entries: max |err| vs binary128 2.98e-08 (1.00 of bound); vs run.c 7.21e-06 (0.28 of bound)
+  rope hs 150, ctx 28621 (review)     4293150 entries: max |err| vs binary128 2.98e-08 (1.00 of bound); vs run.c 0.00204 (0.54 of bound)
+  rope hs 128, ctx 4096 (Llama-2)      524288 entries: max |err| vs binary128 2.98e-08 (1.00 of bound); vs run.c 0.000239 (0.22 of bound)
+  rope hs 2, ctx 2^20 (max angle)     2097152 entries: max |err| vs binary128 2.98e-08 (1.00 of bound); vs run.c 5.96e-08 (0.00 of bound)
+kernels
+forward pass
+  forward valid_gqa_unshared.bin  16 positions: logits bit-identical to op ref at 16/16, KV at 16/16; argmax mismatches vs run.c 0
+    max |err| vs double oracle   logits: asm 1.75e-05 run.c 2.19e-05 (|max| 9.27)   KV: asm 1.21e-05 run.c 1.28e-05   att: asm 9.45e-06 run.c 9.03e-06
+    per-position checks: 16 logit vectors, 64 KV rows, 128 attention rows; 0 non-finite values
+    largest local relative error (err/max|value|), asm vs run.c:  logits 3.1e-06 / 3.6e-06   KV 1.8e-06 / 1.8e-06   att 1.7e-05 / 1.6e-05   (floor 2^-16 = 1.5e-05)
+  forward valid_mqa_shared.bin   8 positions: logits bit-identical to op ref at 8/8, KV at 8/8; argmax mismatches vs run.c 0
+    max |err| vs double oracle   logits: asm 2.57e-06 run.c 3.03e-06 (|max| 5.6)   KV: asm 5.46e-07 run.c 5.46e-07   att: asm 3.25e-07 run.c 3.25e-07
+    per-position checks: 8 logit vectors, 16 KV rows, 32 attention rows; 0 non-finite values
+    largest local relative error (err/max|value|), asm vs run.c:  logits 1.1e-06 / 1e-06   KV 3e-07 / 3e-07   att 5.4e-07 / 5.1e-07   (floor 2^-16 = 1.5e-05)
+  forward stories15M        64 positions: logits bit-identical to op ref at 64/64, KV at 64/64; argmax mismatches vs run.c 0
+    max |err| vs double oracle   logits: asm 3.65e-05 run.c 3.45e-05 (|max| 25.4)   KV: asm 8.59e-06 run.c 1.11e-05   att: asm 1.23e-06 run.c 1.11e-06
+    per-position checks: 64 logit vectors, 768 KV rows, 384 attention rows; 0 non-finite values
+    largest local relative error (err/max|value|), asm vs run.c:  logits 2.8e-06 / 2.8e-06   KV 2.9e-06 / 2.1e-06   att 4.2e-06 / 3.5e-06   (floor 2^-16 = 1.5e-05)
+  greedy: 64 steps with llm_forward reproduce the committed fixture byte for byte: yes
+kernel tests: 431 passed, 0 failed, 208 ABI-checked calls into assembly
+aarch64-linux-gnu-gcc -static -O1 -g -Wall -Wextra -Werror -ffp-contract=off -mcpu=cortex-a53 -I tests/harness \
+    -o build/test/tok_test tests/harness/tok_test.c tests/harness/abi_probe.s build/test/runc_ref.o build/obj/sys.o build/obj/io.o build/obj/str.o build/obj/arith.o build/obj/arena.o build/obj/mapfile.o build/obj/model.o build/obj/state.o build/obj/mathf.o build/obj/kernels.o build/obj/attention.o build/obj/rope.o build/obj/forward.o build/obj/tokenizer.o build/obj/sampler.o build/obj/generate.o build/obj/signal.o -lm
+aarch64-linux-gnu-gcc -static -O1 -g -Wall -Wextra -Werror -mcpu=cortex-a53 -I tests/harness -Wl,--wrap=sys_clock_gettime \
+    -o build/test/gen_test tests/harness/gen_test.c tests/harness/abi_probe.s build/obj/sys.o build/obj/io.o build/obj/str.o build/obj/arith.o build/obj/arena.o build/obj/mapfile.o build/obj/model.o build/obj/state.o build/obj/mathf.o build/obj/kernels.o build/obj/attention.o build/obj/rope.o build/obj/forward.o build/obj/tokenizer.o build/obj/sampler.o build/obj/generate.o build/obj/signal.o
+timeout 900 qemu-aarch64 -cpu cortex-a53 build/test/tok_test reference/llama2.c/tokenizer.bin build/test/models
+tokenizer
+  vocabulary: 32000 tokens identical to run.c; 20000 random lookups (3429 hits) identical
+  encode: 3116 strings (corpus x BOS/EOS, random ASCII, raw bytes, UTF-8) identical to run.c
+  decode stories        32000 tokens x 3 predecessors identical to run.c (pieces and printable filter)
+  decode gqa50.bin      50 tokens x 3 predecessors identical to run.c (pieces and printable filter)
+  encode gqa50: 48 strings with 2/3/4-byte UTF-8 tokens identical to run.c; 6 out-of-range byte fallbacks rejected
+  decode mqa20.bin      20 tokens x 3 predecessors identical to run.c (pieces and printable filter)
+  tokenizer corpus: 17 files, every status as expected
+sampler
+  rng: 5 seeds x 200000 u32 + 2000 f32 draws bit-identical to run.c
+  sampling: 937 distributions: sample_mult identical; sample_topp identical except 0 cases with tied probabilities (order unspecified in run.c's qsort); 155 empty-candidate cases (run.c undefined) return the argmax; top-k identical to its reference
+  llm_sample: 8 configurations (greedy, temperature, top-p, top-k) x 6 draws identical
+tokenizer/sampler tests: 78 passed, 0 failed, 1381 ABI-checked calls into assembly
+timeout 300 qemu-aarch64 -cpu cortex-a53 build/test/gen_test build/test/models
+generation clock handling
+  generation: real, fixed, 4 clock-failure modes, steps 1, 50 repeats: 85 checks so far
+  seed: 3 fixed times, 2 failures, real clock
+generation/clock tests: 104 passed, 0 failed
+aarch64-linux-gnu-gcc -static -O1 -g -Wall -Wextra -Werror -mcpu=cortex-a53 -I tests/harness -Wl,--wrap=sys_mmap,--wrap=sys_munmap,--wrap=sys_openat,--wrap=sys_close,--wrap=sys_clock_gettime -Wl,--wrap=sys_rt_sigaction,--wrap=sys_rt_sigprocmask \
+    -o build/test/own_test tests/harness/own_test.c tests/harness/abi_probe.s build/obj/sys.o build/obj/io.o build/obj/str.o build/obj/arith.o build/obj/arena.o build/obj/mapfile.o build/obj/model.o build/obj/state.o build/obj/mathf.o build/obj/kernels.o build/obj/attention.o build/obj/rope.o build/obj/forward.o build/obj/tokenizer.o build/obj/sampler.o build/obj/generate.o build/obj/signal.o
+timeout 600 qemu-aarch64 -cpu cortex-a53 build/test/own_test reference/stories15M.bin reference/llama2.c/tokenizer.bin build/test/models
+ownership, failure sweep, signals
+  pipeline: healthy, prompt too long, bad token, write failure, clock failure: all released
+  failure sweep: 6 mmaps and 2 opens each failed in turn; every stage reached, all released
+  manifests: 25 model files and 17 tokenizer files open/close cleanly
+  signals: SIGPIPE ignored, SIGBUS reported with exit 1 (both with negative controls); an
+    inherited SIGBUS block is cleared, the rest of the mask and SIGINT=ignore are kept; each
+    of the 3 policy syscalls failed in turn
+ownership/signal tests: 289 passed, 0 failed
+aarch64-linux-gnu-gcc -static -O2 -w -mcpu=cortex-a53 -o build/test/run_ref_a64 build/ref/run.c -lm
+cli tests: 105 passed, 0 failed (105 cases)
+aarch64-linux-gnu-gcc -static -O1 -Wall -Wextra -Werror -mcpu=cortex-a53 -I tests/harness \
+    -o build/test/rss_probe tests/harness/rss_probe.c build/obj/sys.o build/obj/io.o build/obj/str.o build/obj/arith.o build/obj/arena.o build/obj/mapfile.o build/obj/model.o build/obj/state.o build/obj/mathf.o build/obj/kernels.o build/obj/attention.o build/obj/rope.o build/obj/forward.o build/obj/tokenizer.o build/obj/sampler.o build/obj/generate.o build/obj/signal.o
+QEMU baseline (smoke binary)                                   8316 KiB (   8.1 MiB)
+arm-llm --info: load+validate+alloc (weights untouched)        8504 KiB (   8.3 MiB)
+rss_probe: every weight + state page touched                  72148 KiB (  70.5 MiB)
+arm-llm generating 32 tokens (ctx 256, real workload)         69436 KiB (  67.8 MiB)
+generation working set above baseline (approx.)               61120 KiB (  59.7 MiB)
+RSS gate passed: touched peak (incl. QEMU overhead) < 128 MiB. Native Pi 3 A+ measurement pending.
+EXIT=0
+COMMAND: make debug
+aarch64-linux-gnu-as -mcpu=cortex-a53 -I src/asm/include -g -o build/dbg/sys.o src/asm/sys.s
+aarch64-linux-gnu-as -mcpu=cortex-a53 -I src/asm/include -g -o build/dbg/io.o src/asm/io.s
+aarch64-linux-gnu-as -mcpu=cortex-a53 -I src/asm/include -g -o build/dbg/str.o src/asm/str.s
+aarch64-linux-gnu-as -mcpu=cortex-a53 -I src/asm/include -g -o build/dbg/arith.o src/asm/arith.s
+aarch64-linux-gnu-as -mcpu=cortex-a53 -I src/asm/include -g -o build/dbg/arena.o src/asm/arena.s
+aarch64-linux-gnu-as -mcpu=cortex-a53 -I src/asm/include -g -o build/dbg/mapfile.o src/asm/mapfile.s
+aarch64-linux-gnu-as -mcpu=cortex-a53 -I src/asm/include -g -o build/dbg/model.o src/asm/model.s
+aarch64-linux-gnu-as -mcpu=cortex-a53 -I src/asm/include -g -o build/dbg/state.o src/asm/state.s
+aarch64-linux-gnu-as -mcpu=cortex-a53 -I src/asm/include -g -o build/dbg/mathf.o src/asm/mathf.s
+aarch64-linux-gnu-as -mcpu=cortex-a53 -I src/asm/include -g -o build/dbg/kernels.o src/asm/kernels.s
+aarch64-linux-gnu-as -mcpu=cortex-a53 -I src/asm/include -g -o build/dbg/attention.o src/asm/attention.s
+aarch64-linux-gnu-as -mcpu=cortex-a53 -I src/asm/include -g -o build/dbg/rope.o src/asm/rope.s
+aarch64-linux-gnu-as -mcpu=cortex-a53 -I src/asm/include -g -o build/dbg/forward.o src/asm/forward.s
+aarch64-linux-gnu-as -mcpu=cortex-a53 -I src/asm/include -g -o build/dbg/tokenizer.o src/asm/tokenizer.s
+aarch64-linux-gnu-as -mcpu=cortex-a53 -I src/asm/include -g -o build/dbg/sampler.o src/asm/sampler.s
+aarch64-linux-gnu-as -mcpu=cortex-a53 -I src/asm/include -g -o build/dbg/generate.o src/asm/generate.s
+aarch64-linux-gnu-as -mcpu=cortex-a53 -I src/asm/include -g -o build/dbg/signal.o src/asm/signal.s
+aarch64-linux-gnu-as -mcpu=cortex-a53 -I src/asm/include -g -o build/dbg/main.o src/asm/main.s
+aarch64-linux-gnu-ld -static -z separate-code -z noexecstack -o build/debug/arm-llm build/dbg/sys.o build/dbg/io.o build/dbg/str.o build/dbg/arith.o build/dbg/arena.o build/dbg/mapfile.o build/dbg/model.o build/dbg/state.o build/dbg/mathf.o build/dbg/kernels.o build/dbg/attention.o build/dbg/rope.o build/dbg/forward.o build/dbg/tokenizer.o build/dbg/sampler.o build/dbg/generate.o build/dbg/signal.o build/dbg/main.o
+EXIT=0
+COMMAND: aarch64-linux-gnu-readelf -h -lW -d build/arm-llm
+ELF Header:
+  Magic:   7f 45 4c 46 02 01 01 00 00 00 00 00 00 00 00 00 
+  Class:                             ELF64
+  Data:                              2's complement, little endian
+  Version:                           1 (current)
+  OS/ABI:                            UNIX - System V
+  ABI Version:                       0
+  Type:                              EXEC (Executable file)
+  Machine:                           AArch64
+  Version:                           0x1
+  Entry point address:               0x41283c
+  Start of program headers:          64 (bytes into file)
+  Start of section headers:          209312 (bytes into file)
+  Flags:                             0x0
+  Size of this header:               64 (bytes)
+  Size of program headers:           56 (bytes)
+  Number of program headers:         5
+  Size of section headers:           64 (bytes)
+  Number of section headers:         7
+  Section header string table index: 6
+
+Program Headers:
+  Type           Offset   VirtAddr           PhysAddr           FileSiz  MemSiz   Flg Align
+  LOAD           0x000000 0x0000000000400000 0x0000000000400000 0x000158 0x000158 R   0x10000
+  LOAD           0x010000 0x0000000000410000 0x0000000000410000 0x002e20 0x002e20 R E 0x10000
+  LOAD           0x020000 0x0000000000420000 0x0000000000420000 0x000c27 0x000c27 R   0x10000
+  LOAD           0x000c40 0x0000000000430c40 0x0000000000430c40 0x000000 0x000300 RW  0x10000
+  GNU_STACK      0x000000 0x0000000000000000 0x0000000000000000 0x000000 0x000000 RW  0x10
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     
+   01     .text 
+   02     .rodata 
+   03     .bss 
+   04     
+
+There is no dynamic section in this file.
+EXIT=0
+COMMAND: aarch64-linux-gnu-nm -u build/arm-llm
+EXIT=0
+PRODUCTION_SHA256=d68a983d702f61bc342a12ddf0f6e3292750728b089aa0b2c24ed0b952040c27; BYTES=209760
+COMMAND: make BUILD=build/repro build
+aarch64-linux-gnu-as -mcpu=cortex-a53 -I src/asm/include -o build/repro/obj/sys.o src/asm/sys.s
+aarch64-linux-gnu-as -mcpu=cortex-a53 -I src/asm/include -o build/repro/obj/io.o src/asm/io.s
+aarch64-linux-gnu-as -mcpu=cortex-a53 -I src/asm/include -o build/repro/obj/str.o src/asm/str.s
+aarch64-linux-gnu-as -mcpu=cortex-a53 -I src/asm/include -o build/repro/obj/arith.o src/asm/arith.s
+aarch64-linux-gnu-as -mcpu=cortex-a53 -I src/asm/include -o build/repro/obj/arena.o src/asm/arena.s
+aarch64-linux-gnu-as -mcpu=cortex-a53 -I src/asm/include -o build/repro/obj/mapfile.o src/asm/mapfile.s
+aarch64-linux-gnu-as -mcpu=cortex-a53 -I src/asm/include -o build/repro/obj/model.o src/asm/model.s
+aarch64-linux-gnu-as -mcpu=cortex-a53 -I src/asm/include -o build/repro/obj/state.o src/asm/state.s
+aarch64-linux-gnu-as -mcpu=cortex-a53 -I src/asm/include -o build/repro/obj/mathf.o src/asm/mathf.s
+aarch64-linux-gnu-as -mcpu=cortex-a53 -I src/asm/include -o build/repro/obj/kernels.o src/asm/kernels.s
+aarch64-linux-gnu-as -mcpu=cortex-a53 -I src/asm/include -o build/repro/obj/attention.o src/asm/attention.s
+aarch64-linux-gnu-as -mcpu=cortex-a53 -I src/asm/include -o build/repro/obj/rope.o src/asm/rope.s
+aarch64-linux-gnu-as -mcpu=cortex-a53 -I src/asm/include -o build/repro/obj/forward.o src/asm/forward.s
+aarch64-linux-gnu-as -mcpu=cortex-a53 -I src/asm/include -o build/repro/obj/tokenizer.o src/asm/tokenizer.s
+aarch64-linux-gnu-as -mcpu=cortex-a53 -I src/asm/include -o build/repro/obj/sampler.o src/asm/sampler.s
+aarch64-linux-gnu-as -mcpu=cortex-a53 -I src/asm/include -o build/repro/obj/generate.o src/asm/generate.s
+aarch64-linux-gnu-as -mcpu=cortex-a53 -I src/asm/include -o build/repro/obj/signal.o src/asm/signal.s
+aarch64-linux-gnu-as -mcpu=cortex-a53 -I src/asm/include -o build/repro/obj/main.o src/asm/main.s
+aarch64-linux-gnu-ld -static -z separate-code -z noexecstack -o build/repro/arm-llm build/repro/obj/sys.o build/repro/obj/io.o build/repro/obj/str.o build/repro/obj/arith.o build/repro/obj/arena.o build/repro/obj/mapfile.o build/repro/obj/model.o build/repro/obj/state.o build/repro/obj/mathf.o build/repro/obj/kernels.o build/repro/obj/attention.o build/repro/obj/rope.o build/repro/obj/forward.o build/repro/obj/tokenizer.o build/repro/obj/sampler.o build/repro/obj/generate.o build/repro/obj/signal.o build/repro/obj/main.o
+EXIT=0
+PASS byte-identical production rebuild
+COMMAND: python3 /mnt/c/.../arm-llm.s/reviews/m04r2_mutation_audit.py
+REVIEWED_COMMIT=3a5e8c8cc2dfdebafbd9677e6154d20ace946e53
+M04R2_STAGED_MUTANTS=/tmp/arm-llm-m04r2-review-64tkahnw/staged-mutants-r29m33jc
+91 exact candidate mutation tuples; build/setup failures excluded; four workers; stop at first detecting test
+PASS strict reference bos-stop: exit 0, stdout sha256=295eaa5d6785cc30fde48f1622c88342c66071b39b6eaafab2902c52acc96248
+PASS strict reference clamp: exit 0, stdout sha256=683fd6cae030af622e3e1d640cc5352a83b9b74ed9d1fb123cedd76cee405051
+PASS strict reference default-top-p: exit 0, stdout sha256=6eaebd410acc3ca3d98393dfc6e05868bfc01f71960efe3001dd298c73f6469d
+PASS positive candidate CLI control: summary
+PASS positive candidate CLI control: forced
+PASS positive candidate CLI control: bos
+PASS positive candidate CLI control: printable
+PASS positive candidate CLI control: prompt
+PASS positive candidate CLI control: clamp
+PASS positive candidate CLI control: defaults
+PASS positive candidate CLI control: brokenpipe
+[04] forget one legacy RoPE table: KILLED by unit (status 1)
+[02] accept dim % n_heads != 0: KILLED by unit (status 1)
+[03] accept odd head_size: KILLED by unit (status 1)
+[01] accept trailing data: KILLED by unit (status 1)
+[05] swap w2/w3 offsets: KILLED by unit (status 1)
+[06] unchecked cumulative offset add: KILLED by unit (status 1)
+[07] no fstat EINTR retry: KILLED by fault (status 1)
+[08] read header before size check: KILLED by unit (status -11)
+[10] leak the fd: KILLED by unit (status 1)
+[09] accept |INT32_MIN| vocab: KILLED by unit (status 1)
+[11] leak the mapping on parse failure: KILLED by unit (status 1)
+[12] clobber x27/x28 (AAPCS64): KILLED by unit (status 1)
+[14] 16-byte buffer alignment: KILLED by unit (status 1)
+[15] accept ctx > seq_len: KILLED by unit (status 1)
+[16] spin on zero-progress write: KILLED by fault (status 1)
+[17] resume partial write at wrong offset: KILLED by fault (status 1)
+[18] unchecked overflow in parse_u64: KILLED by unit (status 1)
+[19] arena alloc past its end: KILLED by unit (status 1)
+[21] accept non-power-of-two alignment: KILLED by unit (status 1)
+[20] align the offset, not the address: KILLED by unit (status -11)
+[22] stale model fields after failed open: KILLED by unit (status 1)
+[24] summary label on stdout: KILLED by positive-checked CLI summary (status 0)
+[23] stale state fields after failed alloc: KILLED by unit (status 1)
+[25] matmul unfused multiply-add: KILLED by kernels (status 1)
+[13] drop O_NONBLOCK (FIFO hang): KILLED by expected FIFO hang in unit
+[26] rmsnorm epsilon 1e-5 -> 1e-5 * 2^2: KILLED by kernels (status 1)
+[27] softmax without max subtraction: KILLED by kernels (status 1)
+[28] SiLU uses exp(+x): KILLED by kernels (status 1)
+[29] RoPE cos/sin swapped: KILLED by kernels (status 1)
+[30] RoPE rotates k beyond kv_dim: KILLED by kernels (status 1)
+[31] GQA: key head = query head: KILLED by kernels (status 1)
+[32] attention excludes the current position: KILLED by kernels (status 1)
+[33] attention scores not scaled: KILLED by kernels (status 1)
+[34] attention residual skipped: KILLED by kernels (status 1)
+[35] RoPE row ignores pos: KILLED by kernels (status 1)
+[36] forward accepts pos >= ctx: KILLED by kernels (status 1)
+[37] exp drops ln2_lo: KILLED by kernels (status 1)
+[38] sincos drops pi/2 part 3: KILLED by kernels (status 1)
+[39] sincos quadrant 1 wrong: KILLED by kernels (status 1)
+[42] RoPE tables never built: KILLED by unit (status 1)
+[40] RoPE exponent wrong: KILLED by kernels (status 1)
+[41] RoPE angle rounded to float: KILLED by kernels (status 1)
+[43] classifier always uses shared weights: KILLED by kernels (status 1)
+[44] string compare: length order reversed: KILLED by tokens (status 1)
+[45] byte fallback uses byte + 4: KILLED by tokens (status 1)
+[46] merge picks the last of equal scores: KILLED by tokens (status 1)
+[47] no dummy-prefix token: KILLED by tokens (status 1)
+[48] UTF-8 groups capped at 3 bytes: KILLED by tokens (status 1)
+[49] encode skips the vocabulary range check: KILLED by tokens (status -11)
+[50] EOS accepted in a 2-token vocabulary: KILLED by tokens (status 1)
+[51] no leading-space strip after BOS: KILLED by tokens (status 1)
+[52] <0xHH> second hex digit ignored: KILLED by tokens (status 1)
+[53] isspace bytes filtered out: KILLED by tokens (status 1)
+[54] NUL bytes in tokens accepted: KILLED by tokens (status 1)
+[55] duplicate token strings accepted: KILLED by tokens (status 1)
+[56] tokenizer trailing data accepted: KILLED by tokens (status 1)
+[57] xorshift shift 25 -> 24: KILLED by tokens (status 1)
+[58] sample_mult uses coin <= cdf: KILLED by tokens (status 1)
+[60] top-p truncates at >= topp: KILLED by tokens (status 1)
+[61] probability ties ordered by higher index: KILLED by tokens (status 1)
+[63] forced prompt token off by one: KILLED by positive-checked CLI forced (status 0)
+[65] unprintable pieces printed: KILLED by positive-checked CLI printable (status 0)
+[62] temperature not applied: KILLED by tokens (status 1)
+[66] prompt longer than ctx accepted: KILLED by positive-checked CLI prompt (status 0)
+[59] top-p cutoff not divided by n-1: KILLED by tokens (status 1)
+[68] steps not clamped to ctx: KILLED by positive-checked CLI clamp (status 1)
+[67] parse_f32 ignores the decimal point: KILLED by tokens (status 1)
+[64] BOS does not end generation: KILLED by positive-checked CLI bos (status 0)
+[70] failed start clock read used: KILLED by gen (status 1)
+[69] default top-p not 0.9: KILLED by positive-checked CLI defaults (status 0)
+[71] failed end clock read used: KILLED by gen (status 1)
+[72] failed start read retried every step: KILLED by gen (status 1)
+[73] failed seed clock read used: KILLED by gen (status 1)
+[74] SIGPIPE left at its default: KILLED by own (status 1)
+[77] signal policy never installed: KILLED by positive-checked CLI brokenpipe (status -13)
+[76] SIGBUS handler exits 0: KILLED by own (status 1)
+[75] SIGBUS handler not installed: KILLED by own (status 1)
+[78] EAGAIN treated as a write error: KILLED by fault (status 1)
+[79] ppoll EINTR not retried: KILLED by fault (status 1)
+[80] ppoll error ignored: KILLED by fault (status 1)
+[81] generation leaks its prompt arena (M03-04): KILLED by own (status 1)
+[82] tok_free leaks the tokenizer mapping: KILLED by own (status 1)
+[83] failed tok_load leaks the mapping: KILLED by own (status 1)
+[84] model_close leaks the mapping: KILLED by own (status 1)
+[85] sampler_free leaks its arena: KILLED by own (status 1)
+[86] arena unmapped with the used length: KILLED by own (status 1)
+[87] inherited SIGBUS block not cleared: KILLED by own (status 1)
+[90] rt_sigprocmask failure ignored: KILLED by own (status 1)
+[89] wrong sigset bit unblocked: KILLED by own (status 1)
+[91] first rt_sigaction failure ignored: KILLED by own (status 1)
+[88] SIG_SETMASK replaces the whole inherited mask: KILLED by own (status 1)
+INDEPENDENT_MUTATION_AUDIT=91/91
+M04R2 STAGED MUTATION AUDIT COMPLETED
+EXIT=0
+PASS isolated candidate Git status clean
+M04R2 CANDIDATE CHECKS COMPLETED

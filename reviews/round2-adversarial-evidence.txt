@@ -1,0 +1,63 @@
+REVIEWED_COMMIT=e2260a55312394d210aed23583430ac76a130200
+EXTRA=/tmp/arm-llm-round2-mlb84zgs/adversarial-jtzuillq
+COMMAND: aarch64-linux-gnu-gcc -static -O1 -Wall -Wextra -Werror -mcpu=cortex-a53 -I /tmp/arm-llm-round2-mlb84zgs/checkout/tests/harness /tmp/arm-llm-round2-mlb84zgs/adversarial-jtzuillq/boundary.c /tmp/arm-llm-round2-mlb84zgs/checkout/build/obj/sys.o /tmp/arm-llm-round2-mlb84zgs/checkout/build/obj/io.o /tmp/arm-llm-round2-mlb84zgs/checkout/build/obj/str.o /tmp/arm-llm-round2-mlb84zgs/checkout/build/obj/arith.o /tmp/arm-llm-round2-mlb84zgs/checkout/build/obj/model.o /tmp/arm-llm-round2-mlb84zgs/checkout/build/obj/arena.o /tmp/arm-llm-round2-mlb84zgs/checkout/build/obj/state.o -o /tmp/arm-llm-round2-mlb84zgs/adversarial-jtzuillq/boundary
+EXIT=0
+COMMAND: qemu-aarch64 -cpu cortex-a53 /tmp/arm-llm-round2-mlb84zgs/adversarial-jtzuillq/boundary arena
+base=0x400000812000 requested_alignment=2^63 pointer=0x400000812000 used=1 remainder=70368752640000
+EXIT=0
+COMMAND: qemu-aarch64 -cpu cortex-a53 /tmp/arm-llm-round2-mlb84zgs/adversarial-jtzuillq/boundary
+Captured 303085 stdout bytes in /tmp/arm-llm-round2-mlb84zgs/adversarial-jtzuillq/header-results.txt
+EXIT=0
+PASS: 5000 independently generated Python-bigint status/size/tensor-offset cases
+COMMAND: aarch64-linux-gnu-as -mcpu=cortex-a53 -o /tmp/arm-llm-round2-mlb84zgs/adversarial-jtzuillq/hidden.o /tmp/arm-llm-round2-mlb84zgs/adversarial-jtzuillq/hidden.s
+EXIT=0
+COMMAND: aarch64-linux-gnu-ld -static -T /tmp/arm-llm-round2-mlb84zgs/adversarial-jtzuillq/hidden.ld -o /tmp/arm-llm-round2-mlb84zgs/adversarial-jtzuillq/hidden /tmp/arm-llm-round2-mlb84zgs/adversarial-jtzuillq/hidden.o
+EXIT=0
+COMMAND: readelf -lW -SW /tmp/arm-llm-round2-mlb84zgs/adversarial-jtzuillq/hidden
+There are 6 section headers, starting at offset 0x100e8:
+
+Section Headers:
+  [Nr] Name              Type            Address          Off    Size   ES Flg Lk Inf Al
+  [ 0]                   NULL            0000000000000000 000000 000000 00      0   0  0
+  [ 1] .text             PROGBITS        0000000000400000 010000 00000c 00  AX  0   0  4
+  [ 2] .text_payload     PROGBITS        000000000040000c 01000c 000004 00   A  0   0  1
+  [ 3] .symtab           SYMTAB          0000000000000000 010010 000090 18      4   5  8
+  [ 4] .strtab           STRTAB          0000000000000000 0100a0 000014 00      0   0  1
+  [ 5] .shstrtab         STRTAB          0000000000000000 0100b4 00002f 00      0   0  1
+Key to Flags:
+  W (write), A (alloc), X (execute), M (merge), S (strings), I (info),
+  L (link order), O (extra OS processing required), G (group), T (TLS),
+  C (compressed), x (unknown), o (OS specific), E (exclude),
+  D (mbind), p (processor specific)
+
+Elf file type is EXEC (Executable file)
+Entry point 0x400000
+There is 1 program header, starting at offset 64
+
+Program Headers:
+  Type           Offset   VirtAddr           PhysAddr           FileSiz  MemSiz   Flg Align
+  LOAD           0x010000 0x0000000000400000 0x0000000000400000 0x000010 0x000010 R E 0x10000
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     .text .text_payload 
+EXIT=0
+COMMAND: aarch64-linux-gnu-objdump -D -j .text_payload /tmp/arm-llm-round2-mlb84zgs/adversarial-jtzuillq/hidden
+
+/tmp/arm-llm-round2-mlb84zgs/adversarial-jtzuillq/hidden:     file format elf64-littleaarch64
+
+
+Disassembly of section .text_payload:
+
+000000000040000c <.text_payload>:
+  40000c:	4e829420 	sdot	v0.4s, v1.16b, v2.16b
+EXIT=0
+COMMAND: bash tools/check_isa.sh /tmp/arm-llm-round2-mlb84zgs/adversarial-jtzuillq/hidden
+ISA check passed: /tmp/arm-llm-round2-mlb84zgs/adversarial-jtzuillq/hidden uses only Cortex-A53 (BCM2837) instructions; .text is the only executable section
+EXIT=0
+HIDDEN_EXECUTABLE_DATA_SCAN_EXIT=0
+COMMAND: bash tools/reference_fixture.sh
+reference fixture verified: inputs pinned, greedy stdout identical (32680de023a55d9eda57ec35c0a134eac7907285edf9b83827a946e2afaadfb5)
+EXIT=0
+PASS: reference fixture compiles pinned blob despite changed working-tree run.c
+ADDITIONAL ROUND-2 PROBES COMPLETED

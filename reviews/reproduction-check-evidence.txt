@@ -1,0 +1,42 @@
+COMMAND: make -C reference/llama2.c testcc
+make: Entering directory '/tmp/arm-llm-m0-review-sicnxz6s/checkout/reference/llama2.c'
+gcc -DVERBOSITY=0 -O3 -o testc test.c -lm
+./testc
+ALL OK
+make: Leaving directory '/tmp/arm-llm-m0-review-sicnxz6s/checkout/reference/llama2.c'
+EXIT=0
+COMMAND: bash tools/run_smoke_test.sh
+SMOKE TEST PASSED
+  qemu cpu model : -cpu cortex-a53
+  exit code      : 0
+  stdout         : Milestone 0 smoke test: AArch64 syscalls OK
+injected readelf failure
+EXIT=0
+FALSE_PASS: dynamic/program-header inspection errors are ignored
+COMMAND: bash tools/fetch_stories15m.sh
+Downloading stories15M.bin from pinned revision 58e1696980dcbdf80b2dfe876819104a174f5e78 ...
+EXIT=22
+CONFIRMED: failed download leaves unverified bytes at model path
+DRAFT_SHA256 PLAN.md: 5cb75d5bf038baad9b5953930532d60772f97c10f9e92eeb92057f9f61c9d15f
+DRAFT_SHA256 Makefile: 750ef02c707e998fcc0ee16374e59dd4b4b26bee6b2c83fd10876181b9f2d368
+DRAFT_SHA256 CLAUDE.md: d5975a4f13a2b406b0fb98b299cc7bfef7b4980efc66dcb1f8a16dfcf616dfa7
+DRAFT_SHA256 src/asm/model.s: 6bf08f5634986b6aad0b4493a1cb33be7eeb5e153c79bd00df9b83937f37c487
+DRAFT_SHA256 src/asm/sys.s: dc63f389d5bf3df911ac5fbd775d10c2a7a58153736ebbaef6af2bc0c26758c6
+DRAFT_SHA256 src/asm/include/defs.inc: 935a5e1d8548cb9c9eef921058a39435043abf0020a3313ab8e27fa1161ac994
+COMMAND: aarch64-linux-gnu-as -mcpu=cortex-a53 -I /tmp/arm-llm-m0-review-sicnxz6s/m1-draft-b3al6d2j/include -o /tmp/arm-llm-m0-review-sicnxz6s/m1-draft-b3al6d2j/sys.o /tmp/arm-llm-m0-review-sicnxz6s/m1-draft-b3al6d2j/sys.s
+EXIT=0
+COMMAND: aarch64-linux-gnu-as -mcpu=cortex-a53 -I /tmp/arm-llm-m0-review-sicnxz6s/m1-draft-b3al6d2j/include -o /tmp/arm-llm-m0-review-sicnxz6s/m1-draft-b3al6d2j/model.o /tmp/arm-llm-m0-review-sicnxz6s/m1-draft-b3al6d2j/model.s
+EXIT=0
+COMMAND: aarch64-linux-gnu-gcc -static -mcpu=cortex-a53 -o /tmp/arm-llm-m0-review-sicnxz6s/m1-draft-b3al6d2j/open-probe /tmp/arm-llm-m0-review-sicnxz6s/m1-draft-b3al6d2j/open-probe.c /tmp/arm-llm-m0-review-sicnxz6s/m1-draft-b3al6d2j/sys.o /tmp/arm-llm-m0-review-sicnxz6s/m1-draft-b3al6d2j/model.o
+EXIT=0
+COMMAND: qemu-aarch64 -cpu cortex-a53 /tmp/arm-llm-m0-review-sicnxz6s/m1-draft-b3al6d2j/open-probe /mnt/c/.../arm-llm.s/reference/stories15M.bin
+status=0
+EXIT=0
+COMMAND: qemu-aarch64 -cpu cortex-a53 /tmp/arm-llm-m0-review-sicnxz6s/m1-draft-b3al6d2j/open-probe /dev/zero
+status=3
+EXIT=1
+COMMAND: timeout 2s qemu-aarch64 -cpu cortex-a53 /tmp/arm-llm-m0-review-sicnxz6s/m1-draft-b3al6d2j/open-probe /tmp/arm-llm-m0-review-sicnxz6s/m1-draft-b3al6d2j/input.fifo
+EXIT=124
+CONFIRMED: draft model-open blocks on a FIFO with no writer before fstat rejection
+DRAFT_SNAPSHOT=/tmp/arm-llm-m0-review-sicnxz6s/m1-draft-b3al6d2j
+SUPPLEMENT COMPLETED

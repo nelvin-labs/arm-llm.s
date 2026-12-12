@@ -1,0 +1,19 @@
+COMMAND: aarch64-linux-gnu-gcc -static -O1 -ffp-contract=off -mcpu=cortex-a53 -I /tmp/arm-llm-m02-review-6nfd5ova/checkout/tests/harness /tmp/arm-llm-m02-review-6nfd5ova/numeric-probes-rlcvjywi/kernel_finite.c /tmp/arm-llm-m02-review-6nfd5ova/checkout/tests/harness/abi_probe.s /tmp/arm-llm-m02-review-6nfd5ova/checkout/build/test/runc_ref.o /tmp/arm-llm-m02-review-6nfd5ova/checkout/build/obj/arena.o /tmp/arm-llm-m02-review-6nfd5ova/checkout/build/obj/arith.o /tmp/arm-llm-m02-review-6nfd5ova/checkout/build/obj/attention.o /tmp/arm-llm-m02-review-6nfd5ova/checkout/build/obj/forward.o /tmp/arm-llm-m02-review-6nfd5ova/checkout/build/obj/io.o /tmp/arm-llm-m02-review-6nfd5ova/checkout/build/obj/kernels.o /tmp/arm-llm-m02-review-6nfd5ova/checkout/build/obj/mathf.o /tmp/arm-llm-m02-review-6nfd5ova/checkout/build/obj/model.o /tmp/arm-llm-m02-review-6nfd5ova/checkout/build/obj/rope.o /tmp/arm-llm-m02-review-6nfd5ova/checkout/build/obj/state.o /tmp/arm-llm-m02-review-6nfd5ova/checkout/build/obj/str.o /tmp/arm-llm-m02-review-6nfd5ova/checkout/build/obj/sys.o -lm -o /tmp/arm-llm-m02-review-6nfd5ova/numeric-probes-rlcvjywi/kernel_finite
+COMMAND: KTEST_QUICK=1 temporary finite/per-position audit; full 64 forward steps
+math functions (quick mode)
+  expf: 65536 inputs (every 65537th float bit pattern), max 0 ulp, 0 not correctly rounded
+  exp (double): 1.2M inputs on [-745.2, 709.79], max 1 ulp
+  sincos: 1.5M inputs on |x| < 2^20 (incl. near k*pi/2), max abs error 1.11e-16
+  rope tables: 12288 entries vs run.c powf/cosf/sinf, max 1 ulp
+kernels
+forward pass
+  forward valid_gqa_unshared.bin  16 positions: logits bit-identical to op ref at 16/16, KV at 16/16; argmax mismatches vs run.c 0
+    max |err| vs double oracle   logits: asm 1.75e-05 run.c 2.19e-05 (|max| 9.27)   KV: asm 1.22e-05 run.c 1.28e-05   att: asm 9.72e-06 run.c 9.03e-06
+  forward valid_mqa_shared.bin   8 positions: logits bit-identical to op ref at 8/8, KV at 8/8; argmax mismatches vs run.c 0
+    max |err| vs double oracle   logits: asm 2.57e-06 run.c 3.03e-06 (|max| 5.6)   KV: asm 5.46e-07 run.c 5.46e-07   att: asm 3.25e-07 run.c 3.25e-07
+  forward stories15M        64 positions: logits bit-identical to op ref at 64/64, KV at 64/64; argmax mismatches vs run.c 0
+    max |err| vs double oracle   logits: asm 3.97e-05 run.c 3.45e-05 (|max| 25.4)   KV: asm 1.11e-05 run.c 1.11e-05   att: asm 1.65e-06 run.c 1.11e-06
+kernel tests: 1004 passed, 0 failed, 208 ABI-checked calls into assembly
+FINITE_COMPARISON_VALUES=4570016
+EXIT=0
+M02 FINITE AUDIT COMPLETED

@@ -1,0 +1,4 @@
+binary 4dfcd6d55a7a69ae
+n=64 prompt="Once upon a time" exit=0 max_rss_kib=61276 max_rss_mib=59.84 stdout=32680de023a55d9e
+n=255 prompt="Once upon a time" exit=0 max_rss_kib=63468 max_rss_mib=61.98 stdout=aed31b5dccc53ec5
+n=255 prompt="Lily and Tom went to the big forest" exit=0 max_rss_kib=63800 max_rss_mib=62.30 stdout=38ea80d2b4487dfb

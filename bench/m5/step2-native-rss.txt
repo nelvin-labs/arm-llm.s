@@ -1,0 +1,4 @@
+n=64 exit=0 Maximum resident set size (kbytes): 61264 ; achieved tok/s: 35.288127; stdout 32680de023a55d9e
+n=255 exit=0 Maximum resident set size (kbytes): 63440 ; achieved tok/s: 32.106438; stdout aed31b5dccc53ec5
+               total        used        free      shared  buff/cache   available
+Mem:             464         140         114           4         266         323

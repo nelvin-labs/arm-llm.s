@@ -1,0 +1,24 @@
+# Milestone 6 benchmark executables
+compiler: aarch64-linux-gnu-gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+assembler: GNU assembler (GNU Binutils for Ubuntu) 2.42
+c-acc flags: -static -O2 -w -mcpu=cortex-a53
+c-fast flags: -static -Ofast -w -mcpu=cortex-a53
+asm trace wrap: --wrap=llm_signals_init --wrap=llm_forward --wrap=llm_sample --wrap=sys_exit_group
+reference: 350e04fe35433e6d2941dce5a1f53308f87058eb
+matmul: MM_ACC=2 MM_UNROLL=2 MM_ROWS=1 MM_PF=0
+9eaf47b49eee4629ac00a5690548685558897295407759b40c479f462270a15f  c-acc
+1370de1d469741592176ca706a1bc768b8add180b4a8cd2b041a2bc03056ba4e  c-fast
+0ac9725c479052c99ae02aec41c0e6c994cd53f45037a3433adf728db28e4cf3  asm-scalar
+4dfcd6d55a7a69ae47d453459dfc083fddce6c7299f3ea3e7b1d50f19dec11bb  asm-neon
+a76f57392cd7e0c572d5f339c5714cb2833af2d67449ffb10ae88da844bd9023  c-acc-trace
+197509916178ee529274ba77d18021dcab15b6f4ef0e3507bcb8d6265e394f45  c-fast-trace
+b68417314decaccfd060ecfac63b1c96d05704582110416c3f968eb35907983a  asm-scalar-trace
+8d44e4028cbd8a614751d779c0613470178a6d5126c10b7cd574f1e163baeedc  asm-neon-trace
+c-acc 773896 bytes
+c-fast 775088 bytes
+asm-scalar 211520 bytes
+asm-neon 211712 bytes
+c-acc-trace 774360 bytes
+c-fast-trace 775584 bytes
+asm-scalar-trace 216176 bytes
+asm-neon-trace 216368 bytes

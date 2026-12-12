@@ -1,0 +1,9 @@
+cell,mode,cache,round,label,clock_before,clock_after,temp_before,temp_after,throttled_before,throttled_after,exit,tok_s,wall_s,max_rss_kb,major_faults,minor_faults,user_s,sys_s,cpu_pct,vol_cs,invol_cs,stdout_sha256,flag
+p2-w2,perf:G2,warm,1,c-acc,1400000000,1400000000,47.2,52.1,0x0,0x0,0,15.531368,16.5853,NA,NA,NA,NA,NA,NA,NA,NA,38ea80d2b4487dfb2a1b58c1bbf5eea045d3a978c796d73a501fbfcc1546c44b,ok
+p2-w2,perf:G2,warm,1,c-fast,1400000000,1400000000,47.2,51.5,0x0,0x0,0,28.664936,9.0648,NA,NA,NA,NA,NA,NA,NA,NA,38ea80d2b4487dfb2a1b58c1bbf5eea045d3a978c796d73a501fbfcc1546c44b,ok
+p2-w2,perf:G2,warm,1,asm-scalar,1400000000,1400000000,48.3,51.5,0x0,0x0,0,15.570681,16.5514,NA,NA,NA,NA,NA,NA,NA,NA,38ea80d2b4487dfb2a1b58c1bbf5eea045d3a978c796d73a501fbfcc1546c44b,ok
+p2-w2,perf:G2,warm,1,asm-neon,1400000000,1400000000,47.8,51.5,0x0,0x0,0,31.555690,8.2547,NA,NA,NA,NA,NA,NA,NA,NA,38ea80d2b4487dfb2a1b58c1bbf5eea045d3a978c796d73a501fbfcc1546c44b,ok
+p2-w2,perf:G2,warm,2,c-fast,1400000000,1399998000,47.8,51.0,0x0,0x0,0,30.881459,8.4227,NA,NA,NA,NA,NA,NA,NA,NA,38ea80d2b4487dfb2a1b58c1bbf5eea045d3a978c796d73a501fbfcc1546c44b,ok
+p2-w2,perf:G2,warm,2,asm-scalar,1400000000,1400000000,47.8,51.5,0x0,0x0,0,15.561010,16.5573,NA,NA,NA,NA,NA,NA,NA,NA,38ea80d2b4487dfb2a1b58c1bbf5eea045d3a978c796d73a501fbfcc1546c44b,ok
+p2-w2,perf:G2,warm,2,asm-neon,1399998000,1400000000,47.2,51.0,0x0,0x0,0,31.736888,8.2174,NA,NA,NA,NA,NA,NA,NA,NA,38ea80d2b4487dfb2a1b58c1bbf5eea045d3a978c796d73a501fbfcc1546c44b,ok
+p2-w2,perf:G2,warm,2,c-acc,1400000000,1400000000,46.2,51.5,0x0,0x0,0,15.562772,16.5511,NA,NA,NA,NA,NA,NA,NA,NA,38ea80d2b4487dfb2a1b58c1bbf5eea045d3a978c796d73a501fbfcc1546c44b,ok
