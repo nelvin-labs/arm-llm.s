@@ -158,22 +158,6 @@ planted defects the test suite catches.
 Planned later: INT8 weights (the board is bandwidth-bound), an AdvSIMD attention
 kernel for long contexts, and multicore.
 
-## How it is developed
-
-Each milestone is planned, implemented and tested, then committed as a review
-candidate. A separate reviewer re-runs the full test suite from a clean checkout,
-probes for defects and writes a report with a verdict. Every finding is answered in
-a responses file before the next round. The reports, responses and evidence logs
-are committed in `reviews/` as the audit trail.
-
-The implementation is written with Claude Code, and the reviews are done with
-OpenAI Codex. The instruction files for these agents are [CLAUDE.md](CLAUDE.md) and
-[AGENTS.md](AGENTS.md); CLAUDE.md also records the project's hard constraints.
-
-Milestones 0–6 were developed in a private repository. Their history was condensed
-into a single commit for publication. Commit SHAs cited in `reviews/`, PLAN.md and
-PROGRESS.md refer to that private history and do not resolve in this repository.
-Machine-specific paths and host names in the evidence logs are redacted.
 
 ## Acknowledgements
 
