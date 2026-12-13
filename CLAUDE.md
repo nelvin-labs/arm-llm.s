@@ -107,9 +107,11 @@ Every milestone follows these steps in order:
 8. **Re-review.** Request another review of the corrected candidate. Include the previous
    report and the responses file so Codex can check how each finding was handled.
 9. **Publish only after approval.** Finalise the docs (PROGRESS.md, PLAN.md, README.md,
-   ARCHITECTURE.md), commit, check that `origin` is still
-   `github.com/nelvin-labs/arm-llm.s` and still **PRIVATE**
-   (`gh repo view --json visibility`), then push.
+   ARCHITECTURE.md), commit, check that `origin` is still the public repository
+   `github.com/nelvin-labs/arm-llm.s` (`gh repo view --json visibility` shows
+   **PUBLIC**), then push `master` only. Everything pushed is public, so re-check
+   new review logs for personal paths and host names before committing them. The
+   local `private-history` branch holds the pre-publication history: never push it.
 
 Rules:
 
